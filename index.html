@@ -7181,6 +7181,81 @@ A.draw3 = function (c, t, a) {
 };
 A.clear3 = () => { for (const v of VAR.values()) freeV(v); VAR.clear(); PIX = 0; };
 A.mem3 = () => ({ variants: VAR.size, mpx: +(PIX / 1e6).toFixed(1), max: PIX_MAX / 1e6 });
+/* ---------- 3D robots: glossy toy-like models baked into walk-cycle sprites ---------- */
+const RB3 = new Map(); let RB3px = 0;
+function robotModel(type, fr) {
+  const T = {
+    scrapper: { col: '#e8402e', R: 9, eye: '#ffe85a' }, lrunner: { col: '#2a8ae8', R: 9, eye: '#bff6ff' }, lsprinter: { col: '#3ac04a', R: 9.5, eye: '#eaff8a', fins: 1 },
+    zipper: { col: '#ffcf1a', R: 9.5, eye: '#ffffff', jets: 1 }, overclock: { col: '#ff6ac0', R: 10, eye: '#ffffff', ant: 1 },
+    bunker: { col: '#3a3f4e', R: 8.5, eye: '#ff4a3a', box: 1 }, frostbot: { col: '#eef6fc', R: 8.5, eye: '#5ad8ff', ice: 1 }, insulated: { col: '#9a4ae8', R: 9.5, eye: '#ffe85a', coils: 1 },
+    tungsten: { col: '#9aa2ae', R: 11, eye: '#ffb03a', box: 1, tread: 1 }, hazard: { col: '#ffcf1a', R: 10.5, eye: '#ff4a3a', bands: 1 }, prism: { col: '#ff7ad0', R: 11, eye: '#ffffff', facet: 1 },
+    ceramite: { col: '#c8743a', R: 13, eye: '#ffe85a', plates: 1 }, golden: { col: '#ffc81a', R: 9.5, eye: '#ffffff', ant: 1, gold: 1 }
+  }[type]; if (!T) return bigModel(type, fr);
+  const R = T.R, y = R + 6, dk = A.sh(T.col, -.35), lt = A.sh(T.col, .25), P = [], gl = { sp: .95, sh: 70, rim: .7 };
+  const S = (x, yy, z, rx, ry, rz, c, o) => P.push(Object.assign({ g: 'sphere', a: [T.facet ? 6 : 22], p: [x, yy, z], s: [rx, ry, rz], c }, o || {}));
+  const B = (x, yy, z, w, h, d, r, c, o) => P.push(Object.assign({ g: 'rbox', a: [w, h, d, r, 3], p: [x, yy, z], c }, o || {}));
+  // legs (or treads), swinging through the walk cycle
+  if (T.tread) { for (const z of [-R * .75, R * .75]) { B(0, 3.2, z, R * 2.2, 6, 4.4, 2, '#2a2e36', { sp: .3 }); for (let k = -2; k <= 2; k++) B(k * R * .4 + (fr % 2) * 1.2, 3.2, z * 1.08, 1.6, 6.6, 3.6, .6, '#4a505c'); } }
+  else for (const [k, z] of [[0, -3.6], [1, 3.6]]) { const a = Math.sin(fr / 4 * Math.PI * 2 + (k ? Math.PI : 0)) * .5, L = y - R * .55 - 1;
+    B(Math.sin(a) * L / 2, y - R * .55 - Math.cos(a) * L / 2, z, 2.8, L, 2.8, 1.2, '#3a3e48', { r: [0, 0, a], sp: .5 });
+    B(Math.sin(a) * L + 1, 1.3, z, 6, 2.6, 4, 1.2, '#262a32', { sp: .4 }); }
+  // shell
+  if (T.box) B(0, y, 0, R * 2.1, R * 1.85, R * 2, R * .5, T.col, gl);
+  else S(0, y, 0, R, R * .94, R, T.col, gl);
+  if (!T.box && !T.facet) P.push({ g: 'torus', a: [R * .99, .55, 32, 8], p: [0, y - R * .12, 0], s: [1, 1, 1], c: dk, noOutline: true });
+  // visor: dark band with a glowing eye strip, facing +X
+  B(R * .62, y + R * .22, 0, R * .7, R * .48, R * 1.25, R * .2, '#1e222c', { sp: .9, sh: 80 });
+  B(R * .95, y + R * .22, 0, R * .12, R * .2, R * .95, R * .06, T.eye, { e: .9, noOutline: true });
+  // gloss highlight
+  S(-R * .25, y + R * .55, -R * .35, R * .32, R * .18, R * .26, '#ffffff', { e: .9, noOutline: true, sp: 0 });
+  if (T.ant) { P.push({ g: 'lathe', a: [[[.5, 0], [.5, 7]], 8], p: [-R * .3, y + R * .8, 0], c: '#3a3e48' }); S(-R * .3, y + R * .8 + 8, 0, 1.8, 1.8, 1.8, T.gold ? '#fff6b0' : '#ff5a3a', { e: .8 }); }
+  if (T.fins) for (const z of [-1, 1]) P.push({ g: 'extrude', a: [[[0, 0], [-7, 3], [-6, -3]], 1.2], p: [-R * .7, y, z * R * .55], c: lt });
+  if (T.jets) for (const z of [-1, 1]) { P.push({ g: 'lathe', a: [[[2, 0], [2.6, 5], [1.6, 5]], 12], p: [-R * .95, y - 2, z * 3], r: [0, 0, Math.PI / 2], c: '#5a606c' }); S(-R * 1.35, y - 2, z * 3, 1.8, 1.8, 1.8, '#ffb03a', { e: 1, noOutline: true }); }
+  if (T.ice) for (const [x, z, h] of [[-2, -3, 7], [2, 2, 9], [-4, 3, 6]]) P.push({ g: 'lathe', a: [[[2.2, 0], [.1, h]], 6], p: [x, y + R * .7, z], c: '#bff4ff', e: .25, sp: 1 });
+  if (T.coils) for (const dy of [-.35, 0, .35]) P.push({ g: 'torus', a: [R * Math.cos(dy * 1.2) * 1.02, .9, 28, 8], p: [0, y + dy * R, 0], c: '#ffb03a', sp: .9, noOutline: true });
+  if (T.bands) for (const dy of [-.3, .25]) P.push({ g: 'torus', a: [R * Math.cos(dy * 1.4) * 1.01, 1.4, 28, 8], p: [0, y + dy * R, 0], c: '#1e222c', noOutline: true });
+  if (T.plates) { for (const [x, z, ry] of [[0, -R * .9, 0], [0, R * .9, 0], [-R * .85, 0, Math.PI / 2]]) B(x, y, z, R * 1.2, R * 1.1, 3, 1.5, A.sh(T.col, -.18), { r: [0, ry, 0], sp: .6 }); B(0, y + R * .9, 0, R * 1.1, 3, R * 1.1, 1.5, A.sh(T.col, -.18)); }
+  if (T.box) for (const z of [-1, 1]) B(0, y + R * .2, z * R * 1.02, R * 1.5, R * .9, 1.6, .6, A.sh(T.col, .15));
+  return P;
+}
+function bigModel(type, fr) {
+  const D = IS.ENEMY[type]; if (!D || !{ hauler: 1, ltitan: 1, omega: 1, spectre: 1, dreadnought: 1 }[type]) return null;
+  const R = D.r * .95, P = [], gl = { sp: .9, sh: 60, rim: .6 }, col = D.col, dk = A.sh(col, -.3), lt = A.sh(col, .22), ph = fr / 4 * Math.PI * 2;
+  const B = (x, y, z, w, h, d, r, c, o) => P.push(Object.assign({ g: 'rbox', a: [w, h, d, r, 3], p: [x, y, z], c }, o || {}));
+  const S = (x, y, z, rx, ry, rz, c, o) => P.push(Object.assign({ g: 'sphere', a: [22], p: [x, y, z], s: [rx, ry, rz], c }, o || {}));
+  const eye = (x, y, w, h, c) => { B(x, y, 0, R * .18, h * 1.5, w * 1.3, 2, '#1e222c', { sp: .9 }); B(x + R * .1, y, 0, R * .06, h, w, 1, c || '#ffe85a', { e: .95, noOutline: true }); };
+  const treads = (L, z0, h) => { for (const z of [-z0, z0]) { B(0, h / 2, z, L, h, R * .42, h * .45, '#2a2e36', { sp: .3 }); for (let k = -3; k <= 3; k++) B(k * L / 7 + (fr % 2) * L / 14, h / 2, z * 1.04, R * .08, h * 1.08, R * .36, 1, '#4a505c'); } };
+  const legs = (xs, zs, h) => { let i = 0; for (const x of xs) for (const z of zs) { const a = Math.sin(ph + (i++ % 2 ? Math.PI : 0)) * .35; B(x + Math.sin(a) * h / 2, h / 2, z, R * .22, h, R * .22, R * .08, '#3a3e48', { r: [0, 0, a] }); B(x + Math.sin(a) * h, R * .08, z, R * .4, R * .16, R * .34, R * .06, '#262a32'); } };
+  if (type === 'hauler') { treads(R * 2.4, R * .72, R * .5); B(-R * .2, R * .95, 0, R * 1.9, R * .8, R * 1.5, R * .2, col, gl); B(R * .85, R * 1.2, 0, R * .8, R * 1.1, R * 1.3, R * .2, lt, gl); eye(R * 1.25, R * 1.35, R * .9, R * .18);
+    for (const [x, z] of [[-.7, -.35], [-.7, .35], [0, 0]]) B(x * R, R * 1.55, z * R, R * .55, R * .45, R * .55, R * .06, '#c8945a', { sp: .2 }); }
+  if (type === 'ltitan' || type === 'omega') { const big = type === 'omega'; legs([-R * .55, R * .55], [-R * .6, R * .6], R * .7); S(0, R * 1.45, 0, R, R * .85, R, col, gl);
+    P.push({ g: 'torus', a: [R * .98, R * .06, 36, 8], p: [0, R * 1.3, 0], c: dk, noOutline: true }); eye(R * .85, R * 1.6, R * 1.1, R * .2, big ? '#ff3a2a' : '#ffe85a');
+    for (const z of [-1, 1]) { B(0, R * 1.5, z * R * .92, R * 1.1, R * .7, R * .2, R * .08, dk, { sp: .6 }); if (big) { B(R * .2, R * 2.2, z * R * .6, R * 1.2, R * .22, R * .22, R * .08, '#5a606c'); S(-R * .1, R * 2.2, z * R * .6, R * .28, R * .28, R * .28, dk); } }
+    S(-R * .3, R * 1.95, -R * .35, R * .3, R * .16, R * .24, '#ffffff', { e: .9, noOutline: true });
+    if (big) for (let k = 0; k < 5; k++) { const a = -1 + k * .5; P.push({ g: 'lathe', a: [[[R * .12, 0], [.2, R * .4]], 8], p: [Math.sin(a) * R * .5, R * 2.25, Math.cos(a) * R * .2 - R * .1], c: '#c8ccd4' }); } }
+  if (type === 'spectre') { const hov = R * .5 + Math.sin(ph) * R * .06; P.push({ g: 'extrude', a: [[[R * 1.4, 0], [-R, R * .95], [-R * .6, 0], [-R, -R * .95]], R * .5], p: [0, hov + R * .3, 0], r: [Math.PI / 2, 0, 0], c: col, sp: .9, sh: 80, rim: .9 });
+    B(R * .1, hov + R * .55, 0, R * 1.1, R * .4, R * .7, R * .15, A.sh(col, .15), gl); eye(R * .7, hov + R * .6, R * .5, R * .12, '#5affe8');
+    for (const z of [-1, 1]) S(-R * .85, hov + R * .3, z * R * .7, R * .14, R * .14, R * .14, '#5affe8', { e: 1, noOutline: true }); }
+  if (type === 'dreadnought') { treads(R * 2.3, R * .75, R * .45); B(0, R * .85, 0, R * 2.1, R * .75, R * 1.7, R * .2, col, gl); S(0, R * 1.35, 0, R * .75, R * .55, R * .75, lt, gl);
+    for (const z of [-1, 1]) B(R * .75, R * 1.45, z * R * .3, R * 1.3, R * .2, R * .2, R * .08, '#5a606c'); eye(R * .7, R * 1.45, R * .6, R * .14, '#ff4ae8');
+    for (const [x, z] of [[-.8, -.65], [-.8, .65], [.8, -.65], [.8, .65]]) P.push({ g: 'lathe', a: [[[R * .12, 0], [R * .08, R * .55]], 10], p: [x * R, R * 1.2, z * R], c: dk }); }
+  return P;
+}
+const RB_FR = 4, RB_YAW = -.95;
+function robotSprite(type, fr, k) {
+  const key = type + '|' + fr + '|' + k; let v = RB3.get(key); if (v) return v;
+  const P = robotModel(type, fr); if (!P) return null; P.forEach(q => q.c = colorOf(q.c)); const box = boxFor(P, 2), img = T3.render(P, box, k, RB_YAW, { outline: .34 }); if (!img) return null;
+  v = { img, box }; RB3.set(key, v); RB3px += img.width * img.height; if (RB3px > 6e6) { for (const x of RB3.values()) x.img.width = x.img.height = 0; RB3.clear(); RB3px = 0; } return v;
+}
+A.ROBOT3 = new Set(['scrapper', 'lrunner', 'lsprinter', 'zipper', 'overclock', 'bunker', 'frostbot', 'insulated', 'tungsten', 'hazard', 'prism', 'ceramite', 'golden', 'hauler', 'ltitan', 'omega', 'spectre', 'dreadnought']);
+A.drawRobot3 = function (c, e, ph) {
+  if (!T3.ok || T3.lost || !A.ROBOT3.has(e.type)) return false;
+  const m = c.getTransform(), px = Math.hypot(m.a, m.b), k = Math.max(1.5, Math.min(5, Math.round(px * 2) / 2)), fr = ((Math.floor((ph * 2) / (Math.PI * 2) * RB_FR) % RB_FR) + RB_FR) % RB_FR;
+  const v = robotSprite(e.type, fr, k); if (!v) return false; const bob = Math.abs(Math.sin(ph * 2)) * 1.4;
+  const f = e.D && e.D.big ? 1 : 1.18; c.drawImage(v.img, v.box[0] * f, (v.box[1] - bob) * f, v.box[2] * f, v.box[3] * f); return true;
+};
+A.robot3Icon = function (canvas, type) { const P = robotModel(type, 0); if (!P || !T3.ok) return false; P.forEach(q => q.c = colorOf(q.c)); const box = boxFor(P, 3), s = Math.min(canvas.width / box[2], canvas.height / box[3]) * .92, img = T3.render(P, box, s, RB_YAW, { outline: .45 }); if (!img) return false;
+  const g = canvas.getContext('2d'), f = 1.3; g.clearRect(0, 0, canvas.width, canvas.height); g.drawImage(img, (canvas.width - img.width * f) / 2, (canvas.height - img.height * f) / 2 + canvas.height * .04, img.width * f, img.height * f); return true; };
 /* =====================================================================
    HOME3D: the home screen as a live 3D scene (perspective camera, toon light,
    ink outlines, blob shadows, fog). Real tower models from F3, plus a 3D hero,
@@ -8360,7 +8435,7 @@ function drawEnemy(c, e) {
   c.scale(face * sc, sc);
   const ph = (e.anim || 0) * .25;
   if (e.burrowT > 0) { c.restore(); c.save(); c.translate(p.x, p.y); c.beginPath(); c.ellipse(0, -2, 16, 7, 0, 0, TAU); c.fillStyle = '#6a5034'; c.fill(); stroke(c, 1.6); for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(-9 + i * 6, -5 - Math.abs(Math.sin(now * 8 + i)) * 4, 2.4, 0, TAU); c.fillStyle = '#8a6a44'; c.fill(); } c.restore(); return; }
-  EP[e.type](c, e, ph); layerMods(c, e);
+  if (!(window.ART && ART.drawRobot3 && ART.drawRobot3(c, e, ph))) EP[e.type](c, e, ph); layerMods(c, e);
   if (e.hitFlash > 0 && !hidden) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = .45; c.beginPath(); c.ellipse(0, -e.r * .9, e.r, e.r, 0, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.globalCompositeOperation = 'source-over'; }
   c.restore();
   c.save(); c.translate(p.x, p.y - z);
@@ -9470,6 +9545,7 @@ R.drawHeroIcon = function (canvas, type, t, skin) {
   const sv = ORI; ORI = 0; try { c.save(); c.translate(-3, 2); if (skin) ART.skinDraw(c, 80, 100, 40, 92, g => drawHeroBody(g, fake, t || 1, 1), skin, t || 1, 17); else drawHeroBody(c, fake, t || 1, 1); c.restore(); } finally { ORI = sv; }
 };
 R.drawEnemyIcon = function (canvas, type) {
+  if (window.ART && ART.robot3Icon && ART.ROBOT3 && ART.ROBOT3.has(type) && ART.robot3Icon(canvas, type)) return;
   const c = canvas.getContext('2d'), D = IS.ENEMY[type], sc = canvas.width / (D.world ? 210 : D.boss ? 150 : D.layer ? Math.max(48, D.r * 4.4) : D.r > 18 ? 80 : 56); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, canvas.width, canvas.height);
   c.setTransform(sc, 0, 0, sc, canvas.width / 2, canvas.height * .82); c.save(); c.scale(1.2, 1.2); EP[type](c, { tele: 0, hatchT: 9, hp: 1, maxHp: 1, r: D.r }, 1); c.restore();
 };
