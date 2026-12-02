@@ -898,6 +898,8 @@ body.portrait #rot{display:flex}
 .lptip b{color:#8dff5a;-webkit-text-stroke:3px #1e1006}
 .lptip em{color:#ffd23f}
 #tinfo{background:linear-gradient(#8a5a2c,#6a4220)!important;border-color:#2a1808!important}
+.bpown canvas,.bpnx canvas{height:clamp(32px,calc((100vh - 220px) / 4.6),74px)!important;border-radius:0!important;filter:none!important;margin:-4px 0}
+.bpnx{gap:0}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -6323,7 +6325,30 @@ A.glyphFor = glyphFor;
 
 /* the medallion */
 function sunburst(c, r, n, a0, col, alpha) { c.save(); c.globalAlpha = alpha; c.fillStyle = col; for (let i = 0; i < n; i++) { const a = a0 + i * TAU / n; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, a, a + TAU / n / 2); c.closePath(); c.fill(); } c.restore(); }
-function badge(c, w, fam, p, n, name, state) {
+function badge(c, w, fam, p, n, name, state) { // BTD-style: no frame, the art sits on the button with a glow behind it
+  const col = pathCol(fam, p), R0 = w / 2;
+  c.save(); c.translate(R0, R0);
+  // glow + rays behind the subject
+  { const g = c.createRadialGradient(0, 0, 1, 0, 0, R0); const gc = n >= 5 ? '#ffe46a' : n >= 3 ? col : '#ffffff'; g.addColorStop(0, rgba(gc, n >= 3 ? .85 : .55)); g.addColorStop(.55, rgba(gc, n >= 3 ? .35 : .18)); g.addColorStop(1, rgba(gc, 0)); c.fillStyle = g; c.fillRect(-R0, -R0, w, w); }
+  if (n >= 4) { c.save(); c.beginPath(); c.arc(0, 0, R0 * .95, 0, TAU); c.clip(); sunburst(c, R0, n >= 5 ? 16 : 12, -.2, n >= 5 ? '#fff6c0' : '#ffffff', n >= 5 ? .4 : .22); c.restore(); }
+  if (n >= 5) { c.beginPath(); for (let i = 0; i < 20; i++) { const a = -Math.PI / 2 + i * TAU / 20, q = i % 2 ? R0 * .62 : R0 * .94; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); const g = c.createRadialGradient(0, 0, R0 * .2, 0, 0, R0); g.addColorStop(0, 'rgba(255,240,170,.95)'); g.addColorStop(1, 'rgba(255,170,30,.85)'); c.fillStyle = g; c.fill(); c.lineWidth = w * .02; c.strokeStyle = 'rgba(120,60,0,.6)'; c.stroke(); }
+  if (n === 4) for (let i = 0; i < 2; i++) { c.beginPath(); c.ellipse(0, R0 * .2, R0 * (.86 - i * .12), R0 * (.34 - i * .05), -.25, 0, TAU); c.strokeStyle = rgba(i ? '#ffffff' : col, i ? .7 : .95); c.lineWidth = w * (.035 - i * .012); c.stroke(); }
+  // subject on its own layer so it can get a sticker edge and drop shadow
+  const sub = document.createElement('canvas'); sub.width = sub.height = w; const sc = sub.getContext('2d'); let drew = false;
+  if (n >= 3 && window.R && R.towerPortrait && A.iconPortraits) {
+    try { const L = [0, 0, 0, 5, 7, 10][n], T = [0, 0, 0]; T[p] = n; const tw = { id: 7, fam, branch: p, level: L, ultra: n === 5, tiers: T, ang: -.45, recoil: 0, spin: 0, spinAng: .4, charge: .7, cd: 0, disabledT: 0, drones: [], perks: [], s: IS.statsFor(fam, p, L) };
+      const pad = n >= 5 ? .1 : n === 4 ? .04 : .08, im = R.towerPortrait(tw, w, w, pad, pad * .6, 420); sc.drawImage(im, 0, 0); drew = true; } catch (e) {} }
+  if (!drew) { const gname = glyphFor(fam, p, n, name), G_ = GI[gname]; sc.translate(R0, R0 * 1.02); const k = w * (n >= 3 ? .4 : .44); sc.scale(k, k); try { G_(sc, { col, n2: n === 2 || n >= 4, fx: n >= 3, n }); } catch (e) {} sc.setTransform(1, 0, 0, 1, 0, 0); }
+  // white sticker edge, then the subject with a soft shadow
+  const edge = document.createElement('canvas'); edge.width = edge.height = w; const ec = edge.getContext('2d'), rr = Math.max(2, w * .028);
+  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; ec.drawImage(sub, Math.cos(a) * rr, Math.sin(a) * rr); } ec.globalCompositeOperation = 'source-in'; ec.fillStyle = n >= 5 ? '#fff6d0' : '#ffffff'; ec.fillRect(0, 0, w, w);
+  c.save(); c.shadowColor = 'rgba(20,10,0,.45)'; c.shadowBlur = w * .05; c.shadowOffsetY = w * .03; c.drawImage(edge, -R0, -R0); c.restore();
+  c.drawImage(sub, -R0, -R0);
+  if (n >= 4) { for (const [x, y, s_] of [[-.62, -.55, .09], [.6, -.62, .07], [.7, .1, .05]]) { c.save(); c.translate(x * R0, y * R0); c.fillStyle = '#ffffff'; c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? s_ * .35 : s_; c.lineTo(Math.cos(a) * q * w, Math.sin(a) * q * w); } c.closePath(); c.fill(); c.restore(); } }
+  // pips: how many tiers deep this is
+  c.restore();
+}
+function badgeOld(c, w, fam, p, n, name, state) {
   const R0 = w / 2, col = pathCol(fam, p), five = n >= 5, gold = '#ffcf3a';
   c.save(); c.translate(R0, R0);
   if (five) { // ornate gold star-burst frame
@@ -9601,13 +9626,18 @@ function towerPortrait(tw, w, h, pad, padB, OS) {
   OS = OS || 560; const off = document.createElement('canvas'); off.width = OS; off.height = OS; const c = off.getContext('2d', { willReadFrequently: true }), sc = 4.2 * OS / 560;
   c.setTransform(sc, 0, 0, sc, OS / 2, OS * .75); ART.hiRes = true; ART.noShadow = true; const ang = tw.ang; tw.ang = -.45;
   try { R.paintTowerPreview(c, tw, 1.3, false); } catch (e) {} tw.ang = ang; ART.hiRes = false; ART.noShadow = false; c.setTransform(1, 0, 0, 1, 0, 0);
-  ART.stylize(off, { sat: 1.12, con: 1.04, light: .12, ol: Math.max(3, Math.round(5 * OS / 560)) });
+  ART.stylize(off, { sat: 1.22, con: 1.08, light: .14, ol: Math.max(3, Math.round(5 * OS / 560)) });
   const d = c.getImageData(0, 0, OS, OS).data; let x0 = OS, y0 = OS, x1 = 0, y1 = 0;
   for (let y = 0; y < OS; y += 2) for (let x = 0; x < OS; x += 2) if (d[(y * OS + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   const img = document.createElement('canvas'); img.width = w; img.height = h; if (x1 <= x0) return img;
   const bw = x1 - x0 + 4, bh = y1 - y0 + 4, aw = w * (1 - 2 * pad), ah = h * (1 - pad - (padB == null ? pad : padB)), k = Math.min(aw / bw, ah / bh);
   const g = img.getContext('2d'), dx = (w - bw * k) / 2, dy = h * pad + (ah - bh * k) / 2, by = dy + bh * k;
-  { g.save(); g.translate(w / 2 + bw * k * .04, by - bh * k * .06); g.scale(1, .3); const sg = g.createRadialGradient(0, 0, 2, 0, 0, bw * k * .5); sg.addColorStop(0, 'rgba(0,20,50,.34)'); sg.addColorStop(.6, 'rgba(0,20,50,.14)'); sg.addColorStop(1, 'rgba(0,10,30,0)'); g.fillStyle = sg; g.beginPath(); g.arc(0, 0, bw * k * .5, 0, Math.PI * 2); g.fill(); g.restore(); }
+  if (R.pedestal) { const pr = Math.min(w * .4, bw * k * .52), cx_ = w / 2, cy_ = by - bh * k * .05, q = .32, th = pr * .16, col = R.pedestal;
+    g.save(); g.beginPath(); g.ellipse(cx_, cy_ + th + pr * .06, pr * 1.06, pr * q * 1.06, 0, 0, Math.PI * 2); g.fillStyle = 'rgba(20,10,40,.3)'; g.fill();
+    g.beginPath(); g.ellipse(cx_, cy_ + th, pr, pr * q, 0, 0, Math.PI); g.lineTo(cx_ - pr, cy_); g.ellipse(cx_, cy_, pr, pr * q, 0, Math.PI, 0, true); g.closePath(); const sg2 = g.createLinearGradient(0, cy_, 0, cy_ + th + pr * q); sg2.addColorStop(0, '#8a7a6a'); sg2.addColorStop(1, '#4a3e34'); g.fillStyle = sg2; g.fill(); g.lineWidth = Math.max(2, w * .008); g.strokeStyle = '#2a1e16'; g.stroke();
+    g.beginPath(); g.ellipse(cx_, cy_, pr, pr * q, 0, 0, Math.PI * 2); const tg = g.createLinearGradient(0, cy_ - pr * q, 0, cy_ + pr * q); tg.addColorStop(0, '#e8dcc4'); tg.addColorStop(1, '#b8a888'); g.fillStyle = tg; g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(cx_, cy_, pr * .8, pr * q * .8, 0, 0, Math.PI * 2); g.strokeStyle = col; g.lineWidth = Math.max(2, w * .014); g.stroke(); g.restore(); }
+  else { g.save(); g.translate(w / 2 + bw * k * .04, by - bh * k * .06); g.scale(1, .3); const sg = g.createRadialGradient(0, 0, 2, 0, 0, bw * k * .5); sg.addColorStop(0, 'rgba(0,20,50,.34)'); sg.addColorStop(.6, 'rgba(0,20,50,.14)'); sg.addColorStop(1, 'rgba(0,10,30,0)'); g.fillStyle = sg; g.beginPath(); g.arc(0, 0, bw * k * .5, 0, Math.PI * 2); g.fill(); g.restore(); }
   g.imageSmoothingQuality = 'high'; g.drawImage(off, x0 - 2, y0 - 2, bw, bh, dx, dy, bw * k, bh * k);
   return img;
 }
@@ -9615,7 +9645,7 @@ R.towerPortrait = towerPortrait;
 R.drawLiveTower = function (cv, tw, t, pad, padB) {
   const key = [tw.fam, tw.branch, tw.level, tw.ultra ? 1 : 0, (tw.tiers || []).join(''), cv.width, cv.height, tw.skin || '', pad, padB].join('|');
   let img = portraitCache.get(key);
-  if (!img) { img = towerPortrait(tw, cv.width, cv.height, pad == null ? .08 : pad, padB == null ? .2 : padB); if (portraitCache.size > 80) portraitCache.clear(); portraitCache.set(key, img); }
+  if (!img) { R.pedestal = cv.width >= 200 ? (tw.branch != null ? ART.pathCol(tw.fam, tw.branch) : '#ffd23f') : null; try { img = towerPortrait(tw, cv.width, cv.height, pad == null ? .08 : pad, (padB == null ? .2 : padB) + (R.pedestal ? .16 : 0)); } finally { R.pedestal = null; } if (portraitCache.size > 80) portraitCache.clear(); portraitCache.set(key, img); }
   const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(img, 0, 0);
 };
 R.paintTowerPreview = function (c, tw, t, withAura, skin) {
