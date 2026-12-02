@@ -873,6 +873,31 @@ body.portrait #rot{display:flex}
 .hbar{background:#16223a}
 @media (max-height:430px){.hleft{top:58px;gap:6px}.rbtn.sm .rico{width:42px;height:42px}}
 .hscene3{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+/* =================== BTD6-STYLE SKIN: wood panels, coloured tower cards =================== */
+:root{--pan:linear-gradient(#9a6a38,#74491f);--pan2:#5e3c1e;--line:#2a1808;--ol:#2a1808;--mut:#f0dcb8;--wood:linear-gradient(#a8763e,#7c4e22);--woodIn:linear-gradient(#6a4422,#563414);--plum:linear-gradient(#a274ff,#6436d0)}
+#shop{background:linear-gradient(90deg,#8a5a2c,#a06a36 30%,#8a5a2c);border-left:4px solid #3a2210;box-shadow:inset 3px 0 0 rgba(255,220,160,.35),-6px 0 18px rgba(0,0,0,.35)}
+.shname{background:linear-gradient(#5e3c1e,#4a2e14);border-color:#2a1808;box-shadow:inset 0 2px 4px rgba(0,0,0,.35)}
+.shc{border-color:#2a1808;border-radius:12px;box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(0,0,0,.18),0 3px 0 rgba(0,0,0,.35)}
+.shc[data-cat=primary]{background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(255,255,255,.14) 0 10deg,rgba(255,255,255,0) 10deg 30deg),radial-gradient(circle at 50% 30%,#bfeaff,#58b4f0 55%,#2a78c8)!important}
+.shc[data-cat=military]{background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(255,255,255,.14) 0 10deg,rgba(255,255,255,0) 10deg 30deg),radial-gradient(circle at 50% 30%,#d4f5a0,#7ccf4a 55%,#3c8e26)!important}
+.shc[data-cat=magic]{background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(255,255,255,.14) 0 10deg,rgba(255,255,255,0) 10deg 30deg),radial-gradient(circle at 50% 30%,#e4ccff,#a274ff 55%,#6436d0)!important}
+.shc[data-cat=support]{background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(255,255,255,.14) 0 10deg,rgba(255,255,255,0) 10deg 30deg),radial-gradient(circle at 50% 30%,#ffe6b0,#f0a648 55%,#c06a1a)!important}
+.shc .pr{-webkit-text-stroke:4px #2a1808}
+#panel.btd{background:linear-gradient(90deg,#8a5a2c,#a06a36 30%,#8a5a2c)!important;border-color:#3a2210!important}
+.bph{background:var(--plum);border-color:#2a1808;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
+.bpp,.upport{background:repeating-conic-gradient(from 0deg at 50% 60%,rgba(255,255,255,.13) 0 9deg,rgba(255,255,255,0) 9deg 22.5deg),radial-gradient(ellipse at 50% 60%,#d8c4ff,#a07af2 55%,#6a40cc)!important;border-color:#2a1808}
+.bpr{background:var(--woodIn);border-color:#2a1808;box-shadow:inset 0 3px 6px rgba(0,0,0,.35),0 2px 0 rgba(255,220,160,.25)}
+.bpr.closed{background:linear-gradient(#6a4422,#4a2e14)}
+.bpclosed{color:#f0c88a}
+.bpips i{background:#3a2412;border-color:#2a1808}
+.bpown.none span{color:#c8a070}
+.bpnx.max{background:linear-gradient(#a8c8f0,#5a82c4);clip-path:polygon(12% 0,88% 0,100% 50%,88% 100%,12% 100%,0 50%);border:0;box-shadow:none}
+.bpnx.max span{color:#fff}
+.bpv{background:var(--woodIn);border-color:#2a1808;box-shadow:inset 0 3px 6px rgba(0,0,0,.35)}
+.lptip{background:rgba(58,34,16,.94);border-color:#1e1006;box-shadow:0 6px 0 rgba(0,0,0,.3),inset 0 0 0 2px rgba(255,210,150,.18)}
+.lptip b{color:#8dff5a;-webkit-text-stroke:3px #1e1006}
+.lptip em{color:#ffd23f}
+#tinfo{background:linear-gradient(#8a5a2c,#6a4220)!important;border-color:#2a1808!important}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -5130,7 +5155,7 @@ void main(){ vec3 p = aP + aN * uOut; vec4 w = uM * vec4(p, 1.0); vW = w.xyz; vN
   gl_Position = vec4((sx - uV.x) * uV.z, (sy - uV.y) * uV.w, -dz * 0.004, 1.0); }`;
 const FS = `precision highp float; varying vec3 vN; varying vec3 vW; uniform vec3 uC; uniform vec4 uMat; uniform float uOut; uniform vec3 uE;
 void main(){ vec3 V = normalize(vec3(0.0, ${SE.toFixed(4)}, ${CE.toFixed(4)})); vec3 N = normalize(vN);
-  if (uOut > 0.0) { if (dot(N, V) > 0.0) discard; gl_FragColor = vec4(0.07, 0.06, 0.09, 1.0); return; }
+  if (uOut > 0.0) { if (dot(N, V) > 0.0) discard; gl_FragColor = vec4(0.13, 0.09, 0.08, 1.0); return; }
   if (dot(N, V) < -0.05) N = -N;
   vec3 L = normalize(vec3(-0.5, 0.85, 0.55)); vec3 H = normalize(L + V);
   float nl = dot(N, L); float wrap = clamp((nl + 0.3) / 1.3, 0.0, 1.0); float band = smoothstep(0.18, 0.32, wrap);
@@ -7125,7 +7150,7 @@ A.variant3 = function (tw, kpx) {
   const key = keyOf(tw) + '@' + (kpx || KPX); let v = VAR.get(key); if (v) return v;
   const P_ = partsFor(tw); if (!P_) return null; const k = kpx || KPX;
   v = { P: P_, k, bodyBox: boxFor(P_.body, 3), turBox: P_.tur.length ? boxFor(P_.tur, 3) : null, frames: new Array(NF), rot: P_.rot };
-  v.body = T3.render(P_.body, v.bodyBox, k, 0, { outline: .5 }); if (!v.body) return null;
+  v.body = T3.render(P_.body, v.bodyBox, k, 0, { outline: .38 }); if (!v.body) return null;
   v.px = v.body.width * v.body.height; PIX += v.px; v.use = performance.now(); VAR.set(key, v); trim(); return v;
 };
 /* memory budget: phones cap total canvas memory, and past it new canvases come out blank (towers vanish).
@@ -7138,13 +7163,13 @@ T3.onRestore = () => { for (const v of VAR.values()) freeV(v); VAR.clear(); PIX 
 let budgetT = 0, budgetN = 0, budgetMs = 0;
 function lazyFrame(v, ang) { const i = ((Math.round(-ang / TAU * NF) % NF) + NF) % NF; v.lz = v.lz || []; if (v.lz[i]) return v.lz[i];
   const now = performance.now(); if (now - budgetT > 14) { budgetT = now; budgetN = 0; budgetMs = 0; }
-  if ((T3.soft ? budgetN < 1 : budgetMs < 4) || !v.lz.some(Boolean)) { budgetN++; const t0 = performance.now(), im = T3.render(v.P.tur, v.turBox, v.k, i / NF * TAU, { outline: .5 }); budgetMs += performance.now() - t0; if (!im) return null; v.px += im.width * im.height; PIX += im.width * im.height; v.lz[i] = { img: im, sx: 0, sy: 0, sw: im.width, sh: im.height }; trim(); return v.lz[i]; }
+  if ((T3.soft ? budgetN < 1 : budgetMs < 4) || !v.lz.some(Boolean)) { budgetN++; const t0 = performance.now(), im = T3.render(v.P.tur, v.turBox, v.k, i / NF * TAU, { outline: .38 }); budgetMs += performance.now() - t0; if (!im) return null; v.px += im.width * im.height; PIX += im.width * im.height; v.lz[i] = { img: im, sx: 0, sy: 0, sw: im.width, sh: im.height }; trim(); return v.lz[i]; }
   for (let d = 1; d < NF; d++) { const a = v.lz[(i + d) % NF] || v.lz[(i - d + NF) % NF]; if (a) return a; } return null; }
 A.turFrame3 = function (v, ang) {
-  if (!v.turBox) return null; if (T3.soft || !A.ATLAS3) return lazyFrame(v, ang); if (!v.atlas) { v.atlas = T3.renderAtlas(v.P.tur, v.turBox, v.k, NF, { outline: .5 }) || null; if (!v.atlas) return null; }
+  if (!v.turBox) return null; if (T3.soft || !A.ATLAS3) return lazyFrame(v, ang); if (!v.atlas) { v.atlas = T3.renderAtlas(v.P.tur, v.turBox, v.k, NF, { outline: .38 }) || null; if (!v.atlas) return null; }
   const i = ((Math.round(-ang / TAU * NF) % NF) + NF) % NF, A_ = v.atlas; return { img: A_, sx: (i % A_.cols) * A_.cw, sy: Math.floor(i / A_.cols) * A_.ch, sw: A_.cw, sh: A_.ch };
 };
-function oneFrame(v, ang) { const i = ((Math.round(-ang / TAU * NF) % NF) + NF) % NF; v.one = v.one || {}; if (!v.one[i]) { const im = T3.render(v.P.tur, v.turBox, v.k, i / NF * TAU, { outline: .5 }); if (!im) return null; v.px += im.width * im.height; PIX += im.width * im.height; v.one[i] = { img: im, sx: 0, sy: 0, sw: im.width, sh: im.height }; } return v.one[i]; }
+function oneFrame(v, ang) { const i = ((Math.round(-ang / TAU * NF) % NF) + NF) % NF; v.one = v.one || {}; if (!v.one[i]) { const im = T3.render(v.P.tur, v.turBox, v.k, i / NF * TAU, { outline: .38 }); if (!im) return null; v.px += im.width * im.height; PIX += im.width * im.height; v.one[i] = { img: im, sx: 0, sy: 0, sw: im.width, sh: im.height }; } return v.one[i]; }
 const GS = 1.5; A.GS3 = GS;
 A.draw3 = function (c, t, a) {
   const m = c.getTransform(), px = Math.hypot(m.a, m.b) * GS, k = A.hiRes ? 7 : Math.max(1.5, Math.min(5, Math.round(px * 2) / 2));
@@ -7344,7 +7369,7 @@ const R = window.R = {};
 /* equipped cosmetics, resolved by the UI: { skin(fam), trail(fam), impact(fam), kill, hero(type), reactor } */
 R.COS = { skin: () => null, trail: () => null, impact: () => null, kill: null, hero: () => null, reactor: null };
 const pickc = a => a[(Math.random() * a.length) | 0];
-const W = IS.W, H = IS.H, TAU = Math.PI * 2, OL = '#1a1410';
+const W = IS.W, H = IS.H, TAU = Math.PI * 2; let OL = '#241a20'; const TOL = 'rgba(70,46,24,.55)'; // soft painterly ink for the map, darker ink for units
 let Q = .78;
 const REACTOR_ = () => IS.REACTOR;
 const { sh, rgba, cyl, cone, box, dome, orb, gem, glow, poly, rr, light, line, stroke } = ART;
@@ -7423,7 +7448,8 @@ function drawFoundation(c, B, ghost, tw) {
 /* ---------------- terrain bake ---------------- */
 R.shake = v => { shake = Math.max(shake, v); };
 R.loadMap = function (mi) { mapIndex = mi; terrainKey = ''; bakeTerrain(); R.clear(); };
-function bakeTerrain() {
+function bakeTerrain() { const o_ = OL; OL = TOL; try { bakeTerrain0(); } finally { OL = o_; } }
+function bakeTerrain0() {
   if (!cv) return;
   const map = IS.MAPS[mapIndex]; if (!map) return;
   towerSig = tSig();
@@ -7550,6 +7576,9 @@ function bakeTerrain() {
   c.setTransform(1, 0, 0, 1, 0, 0);
   const vg = c.createRadialGradient(tw / 2, th / 2, Math.min(tw, th) * .35, tw / 2, th / 2, Math.max(tw, th) * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.35)');
   c.fillStyle = vg; c.fillRect(0, 0, tw, th);
+  // colour grade toward the bright, warm, saturated look of a painted map
+  try { const g2 = document.createElement('canvas'); g2.width = tw; g2.height = th; const gc = g2.getContext('2d'); gc.filter = 'saturate(1.3) brightness(1.04) contrast(1.04)'; gc.drawImage(terrain, 0, 0); if (gc.filter !== 'none') { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, tw, th); c.drawImage(g2, 0, 0); } g2.width = g2.height = 0; } catch (e) {}
+  c.globalCompositeOperation = 'soft-light'; c.fillStyle = 'rgba(255,214,150,.22)'; c.fillRect(0, 0, tw, th); c.globalCompositeOperation = 'source-over';
 }
 function drawItem(c, it, B) {
   const q = P(it.x, it.y), x = q.x, y = q.y - it.z, sc = it.sc, r = rng(it.seed * 1e6 | 0);
@@ -9813,6 +9842,8 @@ window.IS.hooks.sfx = (n, t) => A.play(n, t);
 const IS = window.IS, R = window.R, SND = window.SND;
 const $ = s => document.querySelector(s);
 const esc = v => String(v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+/* tower categories, BTD-style colour coding in the shop */
+const TCAT = { ballistic: 'primary', scatter: 'primary', needle: 'primary', disc: 'primary', flame: 'primary', mines: 'primary', missile: 'military', gauss: 'military', harpoon: 'military', orbital: 'military', meteor: 'military', drone: 'military', energy: 'magic', cryo: 'magic', sonic: 'magic', chrono: 'magic', photon: 'magic', acid: 'magic', storm: 'magic', void: 'magic', welder: 'magic', salvage: 'support', aegis: 'support', hive: 'support', command: 'support' };
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
 const UI = { sel: null, buildPick: null, specPick: null, sellArm: 0, aim: null, aimPos: null, rally: null, speed: 1, paused: false, sig: '', ended: false };
@@ -10451,7 +10482,7 @@ function renderShop(force) {
   const sig = keys.map(k => famLocked(k) ? 'L' : G.credits >= IS.buildCost(k) ? '1' : '0').join('') + '|' + UI.place;
   if (!force && sig === UI.shopSig) return; UI.shopSig = sig;
   $('#shGrid').innerHTML = keys.map(k => { const F = IS.FAM[k], c = IS.buildCost(k), lk = famLocked(k), ok = G.credits >= c;
-    return `<button class="shc ${lk ? 'lk' : ''} ${ok ? '' : 'poor'} ${UI.place === k ? 'on' : ''}" data-k="${k}" style="--fc:${F.color}" title="${esc(F.name)}"><canvas width="120" height="120" data-ico="${k}"></canvas><span class="pr">${lk ? '🔒' : c}</span></button>`; }).join('');
+    return `<button class="shc ${lk ? 'lk' : ''} ${ok ? '' : 'poor'} ${UI.place === k ? 'on' : ''}" data-k="${k}" data-cat="${TCAT[k] || 'primary'}" style="--fc:${F.color}" title="${esc(F.name)}"><canvas width="120" height="120" data-ico="${k}"></canvas><span class="pr">${lk ? '🔒' : c}</span></button>`; }).join('');
   $('#shGrid').querySelectorAll('canvas[data-ico]').forEach(c => R.drawIcon(c, c.dataset.ico, null, 1));
   $('#shName').textContent = UI.place ? IS.FAM[UI.place].short.toUpperCase() : 'TOWERS';
 }
