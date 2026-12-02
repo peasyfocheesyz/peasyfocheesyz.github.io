@@ -7124,6 +7124,256 @@ F3.command = mk({
 });
 
 /* ---------- tier hardware: real 3D kit per path (left flank, right flank, back mast) ---------- */
+/* =====================================================================
+   V2 TOWER MODELS: every path's tier changes its own part of the tower.
+   build(T, k) gets the full tier array, so tier 1 and 2 of each path are visible,
+   tier 3 sets the silhouette, 4 makes it heavier, 5 transforms it.
+   ===================================================================== */
+const F4 = A.F4 = {};
+const CATC = { primary: '#3a8ee8', military: '#5cb23a', magic: '#8a5ae8', support: '#f0a030' };
+const CAT4 = { ballistic: 'primary', scatter: 'primary', missile: 'military', energy: 'magic', cryo: 'magic' };
+const mainOf = T => { let m = 0; for (let p = 1; p < 3; p++) if (T[p] > T[m]) m = p; return T[m] >= 3 ? m : -1; };
+const tube4 = (r, len, p, c, x, up) => P(lathe([[r, 0], [r, len]], 18), p, c, Object.assign({ r: [0, 0, -PI / 2 + (up || 0)] }, x || {}));
+const ringX = (R, r, p, c, x) => P({ g: 'torus', a: [R, r, 26, 8] }, p, c, Object.assign({ r: [0, 0, PI / 2] }, x || {}));
+const bolts = (R, y, n, c, rr) => Array.from({ length: n }, (_, i) => ball(rr || .7, [Math.cos(i / n * TAU + .2) * R, y, Math.sin(i / n * TAU + .2) * R], c, { sp: .9 }));
+const at = (v, a) => [v[0] + Math.cos(a), v[1], v[2]];
+/* shared V2 foundation: octagonal armoured plinth, category band, bolts, buttresses; grows with the top tier */
+function base4(T, th, fam) {
+  const m = Math.max(T[0], T[1], T[2]), mp = mainOf(T), cat = CATC[CAT4[fam] || 'primary'], acc = mp >= 0 ? A.pathCol(fam, mp) : cat;
+  const R = 13 + (m >= 3 ? 1 : 0) + (m >= 5 ? 1.4 : 0), h = 5 + (m >= 3 ? 1 : 0) + (m >= 5 ? 1.4 : 0), hull = th.hull, o = [];
+  o.push(plinth(8, R * 1.08, 2.6, [0, 0, 0], '#3a3f4e', { sp: .2 }));
+  o.push(plinth(8, R, h, [0, 1.2, 0], hull, { sp: .35 }));
+  o.push(P({ g: 'torus', a: [R * .985, 1.05, 8, 8] }, [0, 1.2 + h * .5, 0], cat, { r: [0, PI / 8, 0], sp: .6 }));
+  o.push(plinth(8, R * .84, 2.2, [0, h + .8, 0], mix(hull, '#ffffff', .18), { sp: .3 }));
+  o.push(...bolts(R * .78, h + 3, 8, '#c8d0dc', .75));
+  for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + PI / 4; o.push(box(4.4, h + 1, 4, [Math.cos(a) * R * .93, (h + 1) / 2 + .6, Math.sin(a) * R * .93], sh(hull, -.28), { r: [0, -a, 0], sp: .4 }, 1));
+    o.push(box(4.8, 1, 4.4, [Math.cos(a) * R * .93, h + 1.6, Math.sin(a) * R * .93], m >= 5 ? GOLD : '#c8d0dc', { r: [0, -a, 0], sp: .8 }, .4)); }
+  // front: a lit panel in the active path colour, vents either side
+  o.push(box(1.2, 2.6, 6, [R * .98, 1.2 + h * .5, 0], '#1e222c', { sp: .8 }, .4), box(.8, 1.4, 4.6, [R * 1.03, 1.2 + h * .5, 0], acc, Object.assign({ noOutline: true }, glowC(acc, .9))));
+  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) o.push(box(.8, .7, 3.4, [Math.cos(s * .62) * R * .96, 1.2 + h * (.34 + k * .14), Math.sin(s * .62) * R * .96], '#1e222c', { r: [0, -s * .62, 0] }, .2));
+  if (m >= 4) for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + PI / 8; o.push(box(.9, h * .7, 2.6, [Math.cos(a) * R * 1.02, 1.2 + h * .45, Math.sin(a) * R * 1.02], acc, { r: [0, -a, 0], e: .35, ec: acc, sp: .5 }, .3)); }
+  if (m >= 5) o.push(P({ g: 'torus', a: [R * .84, .9, 8, 8] }, [0, h + 3, 0], GOLD, { r: [0, PI / 8, 0], sp: 1, sh: 70 }));
+  o.push(cyl(R * .5, 2, [0, h + 2.8, 0], '#2a2e38', { sp: .4 }), P({ g: 'torus', a: [R * .5, .6, 28, 8] }, [0, h + 4.6, 0], '#c8d0dc', { sp: .8 }));
+  return { parts: o, h: h + 4.8, R, m, mp, acc };
+}
+
+/* ---------------- BALLISTIC ---------------- */
+F4.ballistic = { rot: () => true, build(T, th) {
+  const B = base4(T, th, 'ballistic'), y = B.h, hull = th.hull, mp = B.mp, gold = T[mp] >= 5, tur = [], body = B.parts.slice();
+  const c0 = A.pathCol('ballistic', 0), c1 = A.pathCol('ballistic', 1), c2 = A.pathCol('ballistic', 2), trim = gold ? GOLD : '#c8d0dc';
+  let guns = [], top = [0, y + 12, 0], left = [-1, y + 5, 9], right = [-9, y + 9, 0], back = [-8, y + 8, 0];
+  if (mp === 0) { // RAILGUN SPIRE: angular head, twin rails with a glowing core
+    const n = T[0], len = n >= 5 ? 44 : n >= 4 ? 36 : 30, head = n >= 5 ? WHITE : hull;
+    tur.push(box(17, 11, 13, [-1, y + 5.5, 0], head, { sp: .5 }), box(12, 3, 11, [-2, y + 12, 0], sh(head, .12), { sp: .5 }), box(8, 7, 9, [-10, y + 6, 0], sh(head, -.2), { sp: .4 }));
+    tur.push(box(1.6, 3, 9, [7.6, y + 7, 0], '#1e222c', { sp: .9 }), box(.8, 1.4, 7, [8.4, y + 7, 0], c0, Object.assign({ noOutline: true }, glowC(c0, .9))));
+    for (const z of [-3, 3]) tur.push(box(len, 2.8, 2, [7 + len / 2, y + 6, z], n >= 5 ? WHITE : STEEL, { sp: .9, sh: 70 }, .6), box(len * .9, .8, 2.2, [7 + len / 2, y + 7.6, z], gold ? GOLD : c0, { sp: .8 }, .3));
+    tur.push(box(len - 4, 1.2, 3.6, [8 + len / 2, y + 6, 0], c0, glowC(c0, 1)));
+    const nc = n >= 4 ? 5 : 3; for (let i = 0; i < nc; i++) tur.push(ringX(n >= 4 ? 5 : 4.4, n >= 4 ? 1.3 : 1, [12 + i * (len - 10) / (nc - 1), y + 6, 0], n >= 4 ? '#ee8c42' : trim, { sp: .8 }));
+    if (n >= 4) for (const z of [-5.2, 5.2]) tur.push(cyl(2.4, 9, [-10, y + 3, z], '#2a2e38'), ball(2.2, [-10, y + 13, z], c0, glowC(c0, .9)));
+    if (n >= 5) { for (let i = 0; i < 3; i++) tur.push(ringX(7 + i, .9, [22 + i * 9, y + 6, 0], c0, Object.assign({ noOutline: true }, glowC(c0, 1))));
+      tur.push(fin([[0, 0], [-8, 9], [-11, 9], [-6, 0]], 1.4, [-4, y + 13.5, -.7], GOLD, { sp: 1 }), ball(3.4, [-12, y + 10, 0], c0, glowC(c0, 1)), box(18, 1, 14, [-1, y + 1, 0], GOLD, { sp: 1 }, .4)); }
+    guns = [[7 + len, y + 6, 0]]; top = [-3, y + 13.6, 0]; back = [-14, y + 6, 0];
+  } else if (mp === 1) { // GATLING BASTION: armoured box with rotary cannons
+    const n = T[1], cols = n >= 5 ? 2 : 1, rows = n >= 4 ? 2 : 1, w = 12 + rows * 5, bl = n >= 5 ? 26 : 22, head = gold ? mix(hull, GOLD, .4) : hull;
+    tur.push(box(17, 12, w, [-1, y + 6, 0], head, { sp: .45 }), box(13, 3, w - 3, [-2, y + 13, 0], sh(head, .12)), box(2.4, 12, w + 2, [7.6, y + 6, 0], gold ? GOLD : STEEL, { sp: .8 }, .6));
+    for (const s of [-1, 1]) tur.push(box(14, 9, 2.2, [-1, y + 6, s * (w / 2 + 1)], sh(head, -.2), { r: [0, 0, 0], sp: .5 }, .8));
+    const zs = rows === 2 ? [-5.2, 5.2] : [0], ys = cols === 2 ? [y + 3.6, y + 9.6] : [y + 6.4];
+    for (const z of zs) for (const yy of ys) { tur.push(tube4(4.2, 6, [8, yy, z], '#2a2e38', { sp: .5 }));
+      for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; tur.push(tube4(1.05, bl, [12, yy + Math.sin(a) * 2.5, z + Math.cos(a) * 2.5], i % 2 ? LIGHT : STEEL, { sp: .9, sh: 60 })); }
+      tur.push(ringX(3.6, .9, [12 + bl * .5, yy, z], '#2a2e38'), ringX(3.6, 1, [12 + bl, yy, z], gold ? GOLD : '#2a2e38', { sp: .8 })); guns.push([12 + bl, yy, z]); }
+    for (const s of (n >= 4 ? [-1, 1] : [-1])) { tur.push(cyl(5.4, 5, [-3, y + 3.5, s * (w / 2 + 5.6)], c1, { r: [PI / 2, 0, 0], sp: .7 }), ringX(5.5, .7, [-3, y + 3.5, s * (w / 2 + 3.4)], BRASS, { r: [PI / 2, 0, 0] }), ringX(5.5, .7, [-3, y + 3.5, s * (w / 2 + 7.8)], BRASS, { r: [PI / 2, 0, 0] })); }
+    if (n >= 5) tur.push(box(10, 3, 8, [-6, y + 15.5, 0], GOLD, { sp: 1 }), ball(2.2, [-6, y + 18, 0], c1, glowC(c1, 1)));
+    top = [-3, y + 14.6, 0]; left = [-1, y + 6, w / 2 + 9]; right = [-12, y + 13, 0];
+  } else if (mp === 2) { // FLAK BATTERY: guns tilted at the sky, radar
+    const n = T[2], nb = n >= 5 ? 6 : n >= 4 ? 4 : 2, up = .42, head = gold ? mix(hull, GOLD, .35) : hull;
+    tur.push(box(15, 10, 15, [-2, y + 5, 0], head, { sp: .45 }), box(11, 3, 12, [-3, y + 11, 0], sh(head, .12)));
+    if (n >= 5) for (let i = 0; i < 4; i++) tur.push(box(3, 3.6, 3, [-3 + (i % 2 ? 5 : -5), y + 13.6, i < 2 ? -5 : 5], GOLD, { sp: .9 }, .5));
+    for (let i = 0; i < nb; i++) { const z = (i - (nb - 1) / 2) * 3.4, len = 18 + (n >= 4 ? 2 : 0), yy = y + 7 + (i % 2) * (nb > 2 ? 1.2 : 0);
+      tur.push(tube4(1.5, len, [4, yy, z], STEEL, { sp: .9, sh: 60 }, up), P(lathe([[1.5, 0], [2.3, .5], [2.3, 3.6], [1.5, 4]], 16), [4 + Math.cos(up) * (len - 1), yy + Math.sin(up) * (len - 1), z], '#2a2e38', { r: [0, 0, -PI / 2 + up] }));
+      guns.push([4 + Math.cos(up) * (len + 3), yy + Math.sin(up) * (len + 3), z]); }
+    tur.push(box(6, 7, nb * 3.4 + 2, [5, y + 6, 0], sh(head, -.25), { sp: .5 }));
+    const rr = n >= 5 ? 8 : n >= 4 ? 6.5 : 5; tur.push(cyl(.9, 7, [-8, y + 10, 0], '#3a3f4a'), P({ g: 'dome', a: [24], s: [rr, 2.2, rr] }, [-8, y + 17, 0], WHITE, { r: [0, 0, PI / 2 - .45], sp: .8 }), ball(1.2, [-7, y + 17.4, 0], c2, glowC(c2, 1)));
+    if (n >= 4) tur.push(box(1, 8, 12, [-14, y + 16, 0], '#3a3f4a', { r: [0, 0, .2] }, .3), box(.6, 7, 11, [-13.4, y + 16, 0], c2, { r: [0, 0, .2], e: .4, ec: c2 }, .2));
+    for (const s of [-1, 1]) tur.push(...[0, 1].map(k => cyl(1.6, 5, [-4 + k * 3.6, y + 2, s * 9.4], RED, { sp: .6 })), ...[0, 1].map(k => P({ g: 'dome', a: [12], s: [1.6, 1.1, 1.6] }, [-4 + k * 3.6, y + 7, s * 9.4], '#ffd23f')));
+    top = [-8, y + 20, 0]; back = [-14, y + 6, 0];
+  } else { // base turret: rounded head, visor, side ammo box, single barrel
+    tur.push(box(15, 10, 13, [-1, y + 5, 0], hull, { sp: .5 }), P({ g: 'dome', a: [24], s: [6.2, 3.4, 5.8] }, [-2, y + 10, 0], sh(hull, .15), { sp: .6 }));
+    tur.push(box(1.6, 3, 9, [6.8, y + 6.5, 0], '#1e222c', { sp: .9 }, .6), box(.8, 1.3, 7.4, [7.6, y + 6.5, 0], '#7ff4ff', Object.assign({ noOutline: true }, glowC('#7ff4ff', .9))));
+    const bl = T[0] >= 2 ? 22 : T[0] >= 1 ? 19 : 15, br = T[0] >= 1 ? 2.5 : 1.9; tur.push(tube4(2.8, 5, [6.5, y + 4.6, 0], '#2a2e38', { sp: .5 }), muzzle(br, bl, [10, y + 4.6, 0], LIGHT, { sp: .9, sh: 60 }));
+    if (T[0] >= 1) tur.push(box(bl * .6, .9, br * 2 + .5, [10 + bl * .45, y + 4.6 + br, 0], c0, { sp: .7 }, .3));
+    if (T[0] >= 2) for (let i = 0; i < 3; i++) tur.push(ringX(br + .6, .55, [14 + i * 4.5, y + 4.6, 0], '#2a2e38', { sp: .8 }));
+    guns = [[10 + bl, y + 4.6, 0]]; top = [-2, y + 13.4, 0];
+    if (!T[1]) tur.push(box(6, 5, 4, [-2, y + 4, 8.2], BRASS, { sp: .6 }), box(6.4, 1, 4.4, [-2, y + 6.8, 8.2], '#8a5a22'));
+  }
+  // ---- secondary paths (tier 1-2) dress whatever silhouette is in charge ----
+  if (mp !== 0 && T[0] >= 1) for (const g of guns) tur.push(box(4.4, 4.4, 4.6, [g[0] + 1.6, g[1], g[2]], '#2a2e38', { sp: .6 }, .8), box(4.6, 1.2, 4.8, [g[0] + 1.6, g[1] + 1.6, g[2]], c0, glowC(c0, .6), .3));
+  if (mp !== 0 && T[0] >= 2) tur.push(cyl(.9, 2.6, [top[0], top[1], top[2]], '#3a3f4a'), tube4(1.9, 13, [top[0] - 4, top[1] + 3.6, top[2]], STEEL, { sp: .9 }), ringX(2.3, .7, [top[0] + 2, top[1] + 3.6, top[2]], '#2a2e38'), ringX(2.3, .7, [top[0] + 7, top[1] + 3.6, top[2]], '#2a2e38'), cyl(2, .5, [top[0] + 9, top[1] + 3.6, top[2]], '#7ff4ff', Object.assign({ r: [0, 0, -PI / 2] }, glowC('#7ff4ff', 1))));
+  if (mp === 0 && T[0] < 5) {} // rails already carry their own optics
+  if (mp !== 1 && T[1] >= 1) { const L_ = left; tur.push(box(7, 6, 4.6, [L_[0] - 3, L_[1] - 1, L_[2] - 1.6], c1, { sp: .6 }, .8)); for (let i = 0; i < 7; i++) { const t = i / 6, x = L_[0] - 1 + t * 11, z = L_[2] - 1.6 - t * 3.4; tur.push(box(1.8, 1.8, 1.4, [x, L_[1] + 1.6 - Math.sin(t * PI) * 1.4, z], BRASS, { sp: .8 }, .3)); } }
+  if (mp !== 1 && T[1] >= 2) tur.push(cyl(5.2, 4.4, [left[0] - 6, left[1] + 1, left[2] - 1], c1, { r: [PI / 2, 0, 0], sp: .7 }), ringX(5.3, .7, [left[0] - 6, left[1] + 1, left[2] - 1], BRASS, { r: [PI / 2, 0, 0] }), ringX(5.3, .7, [left[0] - 6, left[1] + 1, left[2] + 3.2], BRASS, { r: [PI / 2, 0, 0] }), ball(1.4, [left[0] - 6, left[1] + 1, left[2] + 3.8], '#2a2e38'));
+  if (mp !== 2 && T[2] >= 1) { const b_ = mp === 0 ? [back[0], back[1] + 5, back[2]] : back; tur.push(cyl(.7, 5, b_, '#3a3f4a'), P({ g: 'dome', a: [20], s: [3.4, 1.4, 3.4] }, [b_[0], b_[1] + 5, b_[2]], WHITE, { r: [0, 0, PI / 2 - .5], sp: .8 }), ball(.8, [b_[0] + .6, b_[1] + 5.3, b_[2]], c2, glowC(c2, 1))); }
+  if (mp !== 2 && T[2] >= 2) { tur.push(box(6, 2, 11, [right[0], right[1] - 1, right[2]], '#3a3f4a', {}, .5)); for (let k = 0; k < 4; k++) tur.push(cyl(1.5, 5, [right[0], right[1], right[2] - 4.5 + k * 3], RED, { sp: .6 }), P({ g: 'dome', a: [12], s: [1.5, 1, 1.5] }, [right[0], right[1] + 5, right[2] - 4.5 + k * 3], '#ffd23f')); }
+  return { body, tur: scaleAbout(tur, 1.28, B.h), R: B.R };
+} };
+
+const missile4 = (p, up, len, r, nose) => { const c = Math.cos(up), sn = Math.sin(up), o = [cyl(r, len * .72, p, WHITE, { r: [0, 0, -PI / 2 + up], sp: .6 }), cone(r, len * .28, [p[0] + c * len * .72, p[1] + sn * len * .72, p[2]], nose, { r: [0, 0, -PI / 2 + up], sp: .6 }), ring(r, .35, [p[0] + c * len * .45, p[1] + sn * len * .45, p[2]], nose, { r: [0, 0, PI / 2 + up] })];
+  for (const s_ of [-1, 1]) o.push(fin([[0, 0], [-3.4, r * 1.8], [-4.2, r * 1.8], [-3, 0]], .5, [p[0] + c * 3.4, p[1] + sn * 3.4 + (s_ > 0 ? 0 : 0), p[2] + s_ * .2], nose, { r: [s_ > 0 ? 0 : PI, 0, up] }));
+  return o; };
+/* shared V2 builder: base4 + main-path silhouette + tier 1-2 dressing from the other paths */
+function build4(fam, T, th, D) {
+  if (D.hull) th = Object.assign({}, th, { hull: D.hull });
+  const B = base4(T, th, fam), y = B.h, mp = B.mp, C = [0, 1, 2].map(p => A.pathCol(fam, p)), ctx = { y, hull: th.hull, C, T, mp, gold: mp >= 0 && T[mp] >= 5 };
+  const r = mp >= 0 ? D.main[mp](T[mp], ctx) : D.base(ctx), tur = r.parts.slice(), S = Object.assign({ top: [0, y + 12, 0], side: [0, y + 5, 9], back: [-9, y + 8, 0], guns: [] }, r.slots || {});
+  for (let p = 0; p < 3; p++) if (p !== mp && T[p] >= 1) tur.push(...D.sec[p](Math.min(2, T[p]), S, ctx));
+  const body = B.parts.concat(r.body || []);
+  return { body, tur: scaleAbout(tur, 1.28, B.h), R: B.R };
+}
+const tank4 = (r, h, p, c, x) => [cyl(r, h, p, c, Object.assign({ sp: .8 }, x || {})), P({ g: 'dome', a: [18], s: [r, r * .6, r] }, [p[0], p[1] + h, p[2]], c, { sp: .8 }), P({ g: 'torus', a: [r, .4, 20, 6] }, [p[0], p[1] + h * .5, p[2]], '#2a2e38')];
+const crystal4 = (r, h, p, c, x) => P(lathe([[0, 0], [r, h * .3], [r * .7, h * .85], [0, h]], 6), p, c, Object.assign({ sp: 1.2, sh: 80, e: .35, ec: c, rim: 1 }, x || {}));
+const glass = (c) => ({ sp: 1.3, sh: 90, e: .3, ec: c, rim: 1 });
+const sideRot = { r: [PI / 2, 0, 0] };
+
+/* ---------------- MISSILE ---------------- */
+CAT4.missile = 'military';
+F4.missile = { rot: () => true, build(T, th) { return build4('missile', T, th, {
+  base(x) { const { y, hull } = x, o = [], up = .22; // launch rails with two missiles riding on top
+    o.push(box(12, 7, 12, [-2, y + 3.6, 0], hull, { sp: .35 }), box(18, 3, 12, [2, y + 8, 0], '#3a4a2a', { r: [0, 0, up], sp: .3 }, .8));
+    for (const z of [-3.2, 3.2]) o.push(...missile4([2 + Math.cos(up) * -6, y + 11 + Math.sin(up) * -6, z], up, 17, 1.7, RED));
+    o.push(box(2, 6, 13, [-6, y + 6, 0], '#3a3f4a', {}, .6), box(1.2, 1.4, 6, [-2, y + 7.2, 6.6], '#ffd23f', glowC('#ffd23f', .6), .4));
+    return { parts: o, slots: { top: [-5, y + 9, 0], side: [-1, y + 4, 7.5], back: [-9, y + 6, 0], guns: [[14, y + 15, 0]] } }; },
+  main: [
+    (n, x) => { const { y, hull, C, gold } = x, o = [], up = .3, nb = n >= 5 ? 3 : n >= 4 ? 2 : 1, len = 26 + n * 3, rr = 2.6 + n * .25; // SIEGE ARTILLERY: howitzer barrels behind a shield
+      o.push(box(16, 10, 15 + nb * 2, [-3, y + 5, 0], gold ? mix(hull, GOLD, .35) : hull, { sp: .45 }), box(4, 12, 17 + nb * 3, [6, y + 7, 0], gold ? GOLD : sh(hull, -.15), { r: [0, 0, -.25], sp: .5 }, 1));
+      for (let i = 0; i < nb; i++) { const z = (i - (nb - 1) / 2) * 6.4; o.push(tube4(rr + 1.2, 7, [5, y + 8, z], '#2a2e38', { sp: .5 }, up), tube4(rr, len, [8, y + 9.6, z], STEEL, { sp: .9, sh: 60 }, up), P(lathe([[rr, 0], [rr + 1.4, .5], [rr + 1.4, 4], [rr, 4.4]], 18), [8 + Math.cos(up) * (len - 3), y + 9.6 + Math.sin(up) * (len - 3), z], '#2a2e38', { r: [0, 0, -PI / 2 + up] }));
+        o.push(cyl(.9, 9, [2, y + 2.4, z + rr + .6], LIGHT, { r: [0, 0, -PI / 2 + up + .3] })); }
+      if (n >= 4) for (let k = 0; k < 4; k++) o.push(cyl(1.7, 7, [-9 + k * 3.8, y + 1, 10], BRASS, { sp: .7 }), cone(1.7, 2.6, [-9 + k * 3.8, y + 8, 10], RED));
+      if (n >= 5) o.push(box(8, 5, 6, [-10, y + 12, 0], GOLD, { sp: 1 }), ball(2.4, [-10, y + 15.6, 0], C[0], glowC(C[0], 1)));
+      return { parts: o, slots: { top: [-6, y + 11, 0], side: [-4, y + 4, 10], back: [-12, y + 7, 0], guns: [[8 + len, y + 15, 0]] } }; },
+    (n, x) => { const { y, hull, C, gold } = x, o = [], pods = n >= 5 ? 4 : n >= 4 ? 2 : 1, up = .3; // SWARM LAUNCHER: honeycomb pods full of mini-missiles
+      o.push(box(12, 8, 12, [-3, y + 4, 0], hull, { sp: .45 }));
+      const zs = pods === 1 ? [0] : pods === 2 ? [-6.6, 6.6] : [-6.6, 6.6, -6.6, 6.6], ys = pods === 4 ? [0, 0, 7, 7] : [0, 0];
+      for (let i = 0; i < pods; i++) { const z = zs[i], yy = y + 7 + ys[i] * .9; o.push(box(11, 7, 11, [2, yy, z], gold ? GOLD : '#d8a040', { sp: .25 }, 1.6), box(11.6, 1.4, 11.6, [2, yy + 3.4, z], gold ? '#fff2b0' : '#3a4a2a', { sp: .2 }, .5));
+        for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) { const px = 2 + (a - 1) * 3.2, pz = z + (b - 1) * 3.2; o.push(cyl(1.25, .6, [px, yy + 3.8, pz], '#1e222c'), cone(1.05, 3.4, [px, yy + 4.2, pz], (a + b) % 2 ? WHITE : RED, { sp: .5 }), ball(.45, [px, yy + 4.2, pz + 1.1], C[1], Object.assign({ noOutline: true }, glowC(C[1], 1)))); } }
+      if (n >= 5) for (const s of [-1, 1]) o.push(fin([[0, 0], [-10, 7], [-12, 5], [-4, -1]], 1.2, [-4, y + 8, s * 14], GOLD, { sp: 1 }));
+      return { parts: o, slots: { top: [-4, y + 9, 0], side: [-3, y + 3, pods > 1 ? 13 : 8], back: [-10, y + 6, 0], guns: [[12, y + 14, 0]] } }; },
+    (n, x) => { const { y, hull, C, gold } = x, o = [], h = 16 + n * 3; // EMP PLATFORM: one big warhead upright on a rail, tesla rings
+      o.push(box(13, 6, 13, [-1, y + 3, 0], hull, { sp: .45 }), box(3, h, 3, [-5, y + 6 + h / 2, 0], '#3a3f4a', {}, .6));
+      o.push(cyl(3.4, h * .7, [0, y + 6, 0], WHITE, { sp: .8 }), cone(3.4, h * .3, [0, y + 6 + h * .7, 0], C[2], { sp: .8, e: .3, ec: C[2] }));
+      for (let i = 0; i < 3; i++) o.push(ring(4.4 + i * .3, .7, [0, y + 9 + i * h * .2, 0], C[2], Object.assign({ noOutline: true }, glowC(C[2], .9))));
+      if (n >= 4) for (const s of [-1, 1]) o.push(cyl(.9, h * .8, [3, y + 6, s * 9], '#3a3f4a'), ball(2, [3, y + 6 + h * .8, s * 9], C[2], glowC(C[2], 1)));
+      if (n >= 5) for (let i = 0; i < 3; i++) o.push(ring(8 + i * 2.4, .8, [0, y + 10 + i * 5, 0], gold ? GOLD : C[2], { sp: 1, r: [.25, 0, .1] }));
+      return { parts: o, slots: { top: [-5, y + 6 + h, 0], side: [0, y + 3, 9], back: [-9, y + 5, 0], guns: [[0, y + 6 + h, 0]] } }; }
+  ],
+  sec: [
+    (n, S, x) => n >= 2 ? [cyl(.8, 3, S.top, '#3a3f4a'), box(9, 3.6, 3.6, [S.top[0] + 1, S.top[1] + 4, S.top[2]], STEEL, { sp: .9 }, 1), cyl(1.6, .5, [S.top[0] + 5.8, S.top[1] + 4, S.top[2]], '#ff7a2a', Object.assign({ r: [0, 0, -PI / 2] }, glowC('#ff7a2a', 1)))].concat([box(5, 3, 3, [S.back[0], S.back[1], S.back[2] + 5], RED, {}, .8)]) : [box(5, 3, 3, [S.back[0], S.back[1], S.back[2] + 5], RED, { sp: .6 }, .8), cone(1.4, 2.4, [S.back[0] + 2.4, S.back[1], S.back[2] + 5], '#ffd23f', { r: [0, 0, -PI / 2] })],
+    (n, S, x) => { const o = [box(9, 1.4, 2.4, [S.side[0], S.side[1] + 4, S.side[2]], '#3a3f4a', {}, .4)]; for (let k = 0; k < 3; k++) o.push(cyl(.9, 4, [S.side[0] - 3 + k * 3, S.side[1] + 4.4, S.side[2]], WHITE), cone(.9, 1.4, [S.side[0] - 3 + k * 3, S.side[1] + 8.4, S.side[2]], n >= 2 ? '#7ad8ff' : RED, n >= 2 ? glowC('#7ad8ff', 1) : {})); if (n >= 2) o.push(cyl(.4, 6, [S.top[0] - 3, S.top[1], S.top[2] - 3], '#3a3f4a'), ball(.8, [S.top[0] - 3, S.top[1] + 6, S.top[2] - 3], '#7ad8ff', glowC('#7ad8ff', 1))); return o; },
+    (n, S, x) => n >= 2 ? [cyl(.7, 4, S.top, '#3a3f4a'), P({ g: 'dome', a: [20], s: [3.6, 1.4, 3.6] }, [S.top[0], S.top[1] + 4, S.top[2]], WHITE, { r: [0, 0, PI / 2 - .5], sp: .8 }), ball(1, [S.top[0] + .6, S.top[1] + 4.3, S.top[2]], x.C[2], glowC(x.C[2], 1)), ring(2.4, .6, [S.back[0], S.back[1] + 2, S.back[2]], x.C[2], glowC(x.C[2], .9))] : [cyl(2, 3, [S.back[0], S.back[1], S.back[2]], '#3a3f4a'), ring(2.4, .6, [S.back[0], S.back[1] + 2, S.back[2]], x.C[2], glowC(x.C[2], .9))]
+  ] }); } };
+
+/* ---------------- SCATTER ---------------- */
+const SCC = ['#ff7a3a', '#7ad8ff', '#ff5ab4'], GUNM = '#56606e';
+F4.scatter = { rot: () => true, build(T, th) { return build4('scatter', T, th, {
+  base(x) { const { y } = x, hull = GUNM, o = []; // wide breech with two stubby barrels and a shell belt
+    o.push(box(15, 9, 15, [-2, y + 4.6, 0], hull, { sp: .45 }), box(10, 3, 12, [-3, y + 10, 0], sh(hull, .12)));
+    for (const z of [-2.8, 2.8]) o.push(muzzle(2.4, 13, [6, y + 5, z], LIGHT, { sp: .9, sh: 60 }));
+    o.push(box(4, 6, 10, [6, y + 5, 0], '#2a2e38', {}, .8));
+    for (let k = 0; k < 5; k++) o.push(cyl(.9, 3, [-7 + k * 2.4, y + 9.2, 7.8], RED, { r: [PI / 2, 0, 0] }), cyl(.95, .8, [-7 + k * 2.4, y + 9.2, 10.4], BRASS, { r: [PI / 2, 0, 0] }));
+    return { parts: o, slots: { top: [-3, y + 11.6, 0], side: [-1, y + 4, 8.5], back: [-10, y + 6, 0], guns: [[19, y + 5, -2.8], [19, y + 5, 2.8]] } }; },
+  main: [
+    (n, x) => { const { y, gold } = x, C = SCC, hull = GUNM, o = [], rr = 3.6 + n * .5, len = 20 + n * 3; // BREACHER: one huge bore
+      o.push(box(17, 11, 16, [-3, y + 5.5, 0], gold ? mix(hull, GOLD, .35) : hull, { sp: .45 }), tube4(rr + 1.6, 8, [4, y + 6, 0], '#2a2e38', { sp: .5 }), muzzle(rr, len, [10, y + 6, 0], gold ? WHITE : STEEL, { sp: .9, sh: 60 }));
+      o.push(box(len * .7, 1.2, rr * 2 + .6, [10 + len * .45, y + 6 + rr, 0], C[0], { sp: .6 }, .4), P(lathe([[rr, 0], [rr + 1.6, .6], [rr + 1.6, 5], [rr - .4, 5.6]], 20), [10 + len - 5, y + 6, 0], gold ? GOLD : '#2a2e38', { r: [0, 0, -PI / 2], sp: .7 }));
+      if (n >= 4) for (const s of [-1, 1]) o.push(cyl(1.4, 14, [0, y + 6, s * 7.4], LIGHT, { r: [0, 0, -PI / 2], sp: .9 }), cyl(2.2, 6, [-6, y + 6, s * 7.4], '#2a2e38', { r: [0, 0, -PI / 2] }));
+      if (n >= 5) o.push(box(10, 4, 10, [-6, y + 13, 0], GOLD, { sp: 1 }), ball(2.6, [-6, y + 16.4, 0], C[0], glowC(C[0], 1)));
+      return { parts: o, slots: { top: [-5, y + 11.5, 0], side: [-3, y + 4, 9.5], back: [-12, y + 6, 0], guns: [[10 + len, y + 6, 0]] } }; },
+    (n, x) => { const { y, gold } = x, C = SCC, hull = GUNM, o = [], nb = n >= 5 ? 8 : n >= 4 ? 6 : 4, len = 16 + n; // HAILSTORM: barrels in a ring
+      o.push(box(15, 11, 15, [-3, y + 5.5, 0], gold ? mix(hull, GOLD, .35) : hull, { sp: .45 }), tube4(6.4, 5, [4, y + 6, 0], '#2a2e38', { sp: .5 }));
+      for (let i = 0; i < nb; i++) { const a = i / nb * TAU; o.push(muzzle(1.6, len, [8, y + 6 + Math.sin(a) * 4, Math.cos(a) * 4], i % 2 ? LIGHT : STEEL, { sp: .9 })); }
+      o.push(ringX(5.6, .9, [8 + len * .6, y + 6, 0], gold ? GOLD : '#2a2e38'));
+      if (n >= 4) o.push(cyl(5.6, 4.4, [-4, y + 6, 11.2], C[1], { r: [PI / 2, 0, 0], sp: .7 }), ringX(5.7, .7, [-4, y + 6, 11.2], BRASS, { r: [PI / 2, 0, 0] }));
+      if (n >= 5) o.push(cyl(5.6, 4.4, [-4, y + 6, -15.6], C[1], { r: [PI / 2, 0, 0], sp: .7 }), box(9, 3, 9, [-5, y + 12.6, 0], GOLD, { sp: 1 }));
+      return { parts: o, slots: { top: [-5, y + 11.5, 0], side: [-3, y + 3, n >= 4 ? 16 : 9], back: [-12, y + 6, 0], guns: [[8 + len, y + 6, 0]] } }; },
+    (n, x) => { const { y, gold } = x, C = SCC, hull = GUNM, o = []; // RICOCHET: deflector panels around a central gun
+      o.push(box(14, 10, 14, [-2, y + 5, 0], hull, { sp: .45 }), muzzle(2.6, 16, [6, y + 5.4, 0], LIGHT, { sp: .9 }));
+      const np = n >= 5 ? 6 : n >= 4 ? 4 : 3; for (let i = 0; i < np; i++) { const a = (i / np) * TAU + .4; o.push(box(1.2, 8, 7, [Math.cos(a) * 12, y + 8, Math.sin(a) * 12], gold ? GOLD : C[2], { r: [0, -a, .2], sp: 1, sh: 70 }, .4), cyl(.6, 6, [Math.cos(a) * 9, y + 3, Math.sin(a) * 9], '#3a3f4a', { r: [0, 0, .5] })); }
+      if (n >= 4) for (const z of [-6, 6]) o.push(ball(2.4, [2, y + 12, z], '#ff4a6a', { sp: 1, sh: 80 }), ring(2.6, .6, [2, y + 10.6, z], WHITE));
+      if (n >= 5) o.push(ring(14, .9, [0, y + 13, 0], GOLD, { sp: 1 }), ring(11, .7, [0, y + 15, 0], C[2], glowC(C[2], .9)));
+      return { parts: o, slots: { top: [-4, y + 10.5, 0], side: [-2, y + 3, 8], back: [-10, y + 6, 0], guns: [[22, y + 5.4, 0]] } }; }
+  ],
+  sec: [
+    (n, S, x) => S.guns.map(g => box(n >= 2 ? 6 : 3.6, 4.6, 4.6, [g[0] - 2, g[1], g[2]], '#2a2e38', { sp: .6 }, .8)).concat(n >= 2 ? S.guns.map(g => box(4, 2.4, 5, [g[0] - 2, g[1] + 3, g[2]], RED, {}, .6)) : []),
+    (n, S, x) => S.guns.map(g => P(lathe([[1.6, 0], [3.2, 3]], 16), [g[0], g[1], g[2]], '#ffd23f', { r: [0, 0, -PI / 2], sp: .8 })).concat(n >= 2 ? [cyl(2.2, 10, [S.side[0] - 4, S.side[1] + 4, S.side[2]], RED, { r: [0, 0, -PI / 2], sp: .6 }), ringX(2.3, .5, [S.side[0], S.side[1] + 4, S.side[2]], BRASS)] : []),
+    (n, S, x) => [P({ g: 'torus', a: [1.6, .6, 12, 6] }, [S.back[0], S.back[1], S.back[2]], '#c8d0dc', { r: [PI / 2, 0, 0] }), P({ g: 'torus', a: [1.6, .6, 12, 6] }, [S.back[0], S.back[1] + 1.6, S.back[2]], '#c8d0dc', { r: [PI / 2, 0, 0] })].concat(n >= 2 ? [box(1, 6, 8, [S.side[0] + 4, S.side[1] + 4, S.side[2]], SCC[2], { r: [0, .6, 0], sp: 1 }, .3)] : [])
+  ] }); } };
+
+/* ---------------- ENERGY ---------------- */
+F4.energy = { rot: () => true, build(T, th) { return build4('energy', T, th, { hull: '#4a62c8',
+  base(x) { const { y, hull } = x, o = [], cc = '#7aa8ff'; // floating crystal in a cradle, lens emitter in front
+    o.push(cyl(4.4, 5, [0, y, 0], hull, { sp: .5 }), P({ g: 'torus', a: [6, 1, 24, 8] }, [0, y + 6, 0], '#c8d0dc', { sp: .8 }));
+    for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; o.push(box(1.4, 7, 1.4, [Math.cos(a) * 5.6, y + 8, Math.sin(a) * 5.6], STEEL, { r: [0, -a, .25] }, .4)); }
+    o.push(crystal4(3.4, 12, [0, y + 6, 0], cc), tube4(1.8, 8, [3, y + 4, 0], '#3a3f4a', { sp: .6 }), P({ g: 'sphere', a: [18], s: [1.6, 2.4, 2.4] }, [11.4, y + 4, 0], '#dff4ff', glass(cc)));
+    return { parts: o, slots: { top: [0, y + 18, 0], side: [-1, y + 2, 7.5], back: [-7, y + 3, 0], guns: [[11.4, y + 4, 0]] } }; },
+  main: [
+    (n, x) => { const { y, hull, C, gold } = x, o = [], len = 22 + n * 3, nl = n >= 4 ? 3 : 1, cc = gold ? '#fff6c8' : '#ffc83a'; // PRISM LANCE
+      o.push(box(12, 8, 12, [-3, y + 4, 0], hull, { sp: .5 }), P({ g: 'torus', a: [5, 1, 24, 8] }, [4, y + 7, 0], '#c8d0dc', { r: [0, 0, PI / 2] }));
+      for (let i = 0; i < nl; i++) { const a = nl > 1 ? (i - 1) * .32 : 0; o.push(P(lathe([[0, 0], [3, len * .2], [2.4, len * .8], [0, len]], 6), [4, y + 7, 0], cc, Object.assign({ r: [0, a, -PI / 2] }, glass(cc), { e: .5 }))); }
+      if (n >= 5) { o.push(ball(4.4, [-6, y + 16, 0], '#fff8d0', glowC('#ffd84a', 1))); for (let i = 0; i < 2; i++) o.push(ring(7 + i * 2.4, .9, [-6, y + 16, 0], GOLD, { r: [PI / 2 + i * .5, 0, .2], sp: 1 })); }
+      return { parts: o, slots: { top: [-3, y + 8.5, 0], side: [-3, y + 2, 7.5], back: [-10, y + 3, 0], guns: [[4 + len, y + 7, 0]] } }; },
+    (n, x) => { const { y, hull, C, gold } = x, o = [], cols = n >= 4 ? 3 : 1; // TESLA NEXUS: stacked coil towers
+      const coil = (px, pz, h, r) => { const q = [cyl(r * .55, h, [px, y, pz], '#3a3f4a', { sp: .4 })]; for (let k = 0; k < Math.floor(h / 2.6); k++) q.push(P({ g: 'torus', a: [r, r * .26, 20, 8] }, [px, y + 1.6 + k * 2.6, pz], '#ee8c42', { sp: .9, sh: 60 })); q.push(ball(r * 1.15, [px, y + h + r * .8, pz], gold ? '#fff2a8' : C[1], glowC(C[1], 1))); return q; };
+      o.push(...coil(0, 0, 14 + n * 2, 3.4)); if (cols === 3) for (const z of [-8, 8]) o.push(...coil(-2, z, 9 + n, 2.2));
+      if (n >= 5) { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; o.push(cone(1.6, 7, [Math.cos(a) * 11, y, Math.sin(a) * 11], GOLD, { sp: 1 })); } o.push(ring(6, .8, [0, y + 26, 0], GOLD, { sp: 1 }), ring(8, .6, [0, y + 26, 0], C[1], Object.assign({ noOutline: true, r: [.4, 0, .2] }, glowC(C[1], 1)))); }
+      return { parts: o, slots: { top: [-5, y + 8, 0], side: [0, y + 2, cols > 1 ? 12 : 7], back: [-7, y + 3, 0], guns: [[0, y + 18 + n * 2, 0]] } }; },
+    (n, x) => { const { y, hull, C, gold } = x, o = [], r = 5.4 + n * .4, len = 16 + n * 2; // PLASMA FURNACE: glowing chamber barrel
+      o.push(box(10, 8, 12, [-6, y + 4, 0], hull, { sp: .5 }), tube4(r, len, [-2, y + 7, 0], gold ? '#fff2b0' : '#3a3550', { sp: .6 }));
+      for (let k = 0; k < 3; k++) o.push(ringX(r + .25, .9, [1 + k * (len - 6) / 2, y + 7, 0], C[2], Object.assign({ noOutline: true }, glowC(C[2], 1))));
+      o.push(P(lathe([[r, 0], [r * .6, 4], [r * .6, 6]], 20), [len - 2, y + 7, 0], '#3a3f4a', { r: [0, 0, -PI / 2] }), ball(r * .45, [len + 4, y + 7, 0], C[2], glowC(C[2], 1)));
+      if (n >= 4) for (const z of [-4, 4]) o.push(cyl(1.6, 10, [-8, y + 8, z], '#3a3f4a'), cyl(2, 1, [-8, y + 18, z], C[2], glowC(C[2], .8)));
+      if (n >= 5) { o.push(ball(5, [-2, y + 22, 0], '#fff4fc', glowC('#ffb0f0', 1))); for (let i = 0; i < 3; i++) o.push(ring(7.4 + i, .8, [-2, y + 22, 0], GOLD, { r: [i * .9, i * .6, .3], sp: 1 })); }
+      return { parts: o, slots: { top: [-6, y + 8.5, 0], side: [-4, y + 2, 8], back: [-11, y + 3, 0], guns: [[len + 4, y + 7, 0]] } }; }
+  ],
+  sec: [
+    (n, S, x) => S.guns.map(g => ringX(3.2, .8, [g[0] + 1, g[1], g[2]], '#fff2a8', glowC('#fff2a8', .9))).concat(n >= 2 ? [crystal4(1.6, 6, [S.side[0], S.side[1] + 6, S.side[2]], '#fff2a8'), crystal4(1.4, 5, [S.back[0], S.back[1] + 7, S.back[2] + 4], '#fff2a8')] : []),
+    (n, S, x) => [...tank4(1.8, 6, [S.back[0], S.back[1], S.back[2] - 2.4], WHITE), ...tank4(1.8, 6, [S.back[0], S.back[1], S.back[2] + 2.4], WHITE), ring(1.9, .4, [S.back[0], S.back[1] + 3, S.back[2] - 2.4], x.C[1], glowC(x.C[1], 1))].concat(n >= 2 ? [cyl(.9, 6, [S.top[0], S.top[1], S.top[2]], '#3a3f4a'), ...[0, 1, 2].map(k => P({ g: 'torus', a: [1.8, .45, 14, 6] }, [S.top[0], S.top[1] + 1.4 + k * 1.6, S.top[2]], '#ee8c42')), ball(1.3, [S.top[0], S.top[1] + 7, S.top[2]], x.C[1], glowC(x.C[1], 1))] : []),
+    (n, S, x) => [0, 1, 2].map(k => box(3, 1, 1.2, [S.side[0] - 3 + k * 3, S.side[1] + 4, S.side[2]], x.C[2], Object.assign({ noOutline: true }, glowC(x.C[2], 1)), .3)).concat(n >= 2 ? [cyl(2.6, 7, [S.back[0] - 1, S.back[1], S.back[2]], '#f0e6ff', glass(x.C[2])), ball(1.4, [S.back[0] - 1, S.back[1] + 3.5, S.back[2]], x.C[2], glowC(x.C[2], 1)), ring(2.7, .5, [S.back[0] - 1, S.back[1] + 7, S.back[2]], STEEL)] : [])
+  ] }); } };
+
+/* ---------------- CRYO ---------------- */
+CAT4.cryo = 'magic';
+F4.cryo = { rot: () => true, build(T, th) { return build4('cryo', T, th, { hull: '#3a7ab8',
+  base(x) { const { y } = x, o = [], ice = '#9ff0ff'; // frost cannon: rounded chamber, flared nozzle, fins
+    o.push(egg(7, 6, 6.6, [-1, y + 5.4, 0], '#dff2fc', { sp: .8, sh: 60 }), ringX(6.8, .9, [-1, y + 5.4, 0], '#1a88c8'));
+    o.push(tube4(2.6, 6, [5, y + 5, 0], '#7ab8d8', { sp: .7 }), P(lathe([[2.6, 0], [4.4, 4], [4, 4.4], [2, 1]], 20), [10.6, y + 5, 0], '#eef6fc', { r: [0, 0, -PI / 2], sp: .8 }), cyl(2.2, .4, [15, y + 5, 0], ice, Object.assign({ r: [0, 0, -PI / 2] }, glowC(ice, 1))));
+    for (const s of [-1, 1]) o.push(fin([[0, 0], [-6, 4], [-8, 4], [-5, 0]], 1, [-4, y + 6, s * 6.2], '#7ab8d8', { r: [s > 0 ? 0 : PI, 0, 0] }));
+    return { parts: o, slots: { top: [-1, y + 11, 0], side: [-1, y + 2, 7.5], back: [-8, y + 4, 0], guns: [[15, y + 5, 0]] } }; },
+  main: [
+    (n, x) => { const { y, C, gold } = x, o = [], ice = C[0]; // CRYO REACTOR: drum with coolant tanks, crystal crown
+      o.push(cyl(7, 12, [-1, y, 0], '#bfe2f4', { sp: .8 }), ...[2, 6, 10].map(h => P({ g: 'torus', a: [7.2, .8, 26, 8] }, [-1, y + h, 0], '#1ab8f0', Object.assign({ noOutline: true }, glowC('#1ab8f0', .5)))));
+      o.push(tube4(3, 10, [5, y + 6, 0], '#7ab8d8'), P(lathe([[3, 0], [5, 4], [4.4, 4.6]], 20), [14.6, y + 6, 0], '#eef6fc', { r: [0, 0, -PI / 2] }));
+      for (const z of [-9, 9]) o.push(...tank4(2.4, 8, [-3, y, z], '#d8f4ff'));
+      if (n >= 4) for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; o.push(crystal4(1.8, 8 + (i % 2) * 3, [-1 + Math.cos(a) * 3.4, y + 12, Math.sin(a) * 3.4], ice, { r: [Math.sin(a) * .3, 0, -Math.cos(a) * .3] })); }
+      if (n >= 5) { o.push(crystal4(3.6, 22, [-1, y + 12, 0], '#ffffff', { e: .5, ec: ice })); for (let i = 0; i < 2; i++) o.push(ring(6 + i * 2, .7, [-1, y + 20 + i * 6, 0], gold ? GOLD : '#c8d0dc', { sp: 1 })); }
+      return { parts: o, slots: { top: [-1, y + 13, 0], side: [-1, y + 2, 12], back: [-9, y + 4, 0], guns: [[19, y + 6, 0]] } }; },
+    (n, x) => { const { y, C, gold } = x, o = [], r = 4.6 + n * .7, cy = y + 11 + n; // GRAVITY WELL: black sphere caged in rings
+      o.push(cyl(3, cy - y - r, [0, y, 0], '#3a3f4a'), ball(r, [0, cy, 0], '#1a1424', { sp: 1.2, sh: 80, rim: 1.2 }), ball(r * .35, [-r * .3, cy + r * .35, r * .5], '#b59cff', Object.assign({ noOutline: true }, glowC(C[1], .8))));
+      const nr = n >= 4 ? 3 : 2; for (let i = 0; i < nr; i++) o.push(ring(r + 2 + i * 1.4, .8, [0, cy, 0], gold ? GOLD : '#8a4aff', Object.assign({ r: [i * 1.1 + .3, i * .7, .4] }, gold ? { sp: 1 } : glowC('#8a4aff', .4))));
+      if (n >= 4) o.push(P({ g: 'torus', a: [r + 5, 1.4, 32, 6] }, [0, cy, 0], '#b06aff', Object.assign({ s: [1, .25, 1], noOutline: true }, glowC('#b06aff', .45))));
+      return { parts: o, slots: { top: [0, cy + r + 1, 0], side: [0, y + 2, 7.5], back: [-7, y + 2, 0], guns: [[r + 2, cy, 0]] } }; },
+    (n, x) => { const { y, C, gold } = x, o = [], g = C[2], len = 14 + n * 2; // NANITE CORRUPTOR: glass vat cannon of green goo
+      o.push(box(10, 8, 12, [-6, y + 4, 0], '#5a6470', { sp: .5 }), tube4(3.8, len - 2, [-1, y + 7, 0], '#3ad84a', glowC('#3ad84a', .45))); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; o.push(tube4(.55, len, [-2, y + 7 + Math.sin(a) * 4.4, Math.cos(a) * 4.4], '#5a6470', { sp: .7 })); }
+      for (let k = 0; k < 3; k++) o.push(ringX(4.8, .7, [0 + k * (len - 4) / 2, y + 7, 0], '#5a6470'));
+      o.push(P(lathe([[3, 0], [2, 3], [2.6, 5]], 16), [len - 2, y + 7, 0], '#5a6470', { r: [0, 0, -PI / 2] }));
+      for (const z of [-1, 1]) o.push(P({ g: 'torus', a: [5, .7, 20, 6] }, [-5, y + 9, z * 6], '#5a6470', { r: [0, 0, 0], s: [1, 1, .4] }));
+      if (n >= 4) o.push(egg(6, 5, 6, [-7, y + 12, 0], '#8a929c', { sp: 1, sh: 80 }), ball(1.4, [-4, y + 15, 3], g, glowC(g, 1)), ball(1, [-9, y + 16, -2], g, glowC(g, 1)));
+      if (n >= 5) for (const z of [-9, 9]) o.push(cyl(2.4, 10, [-6, y, z], '#e8fff0', glass(g)), ring(2.5, .6, [-6, y + 10, z], GOLD, { sp: 1 }));
+      return { parts: o, slots: { top: [-6, y + 8.5, 0], side: [-4, y + 2, 9], back: [-11, y + 3, 0], guns: [[len + 3, y + 7, 0]] } }; }
+  ],
+  sec: [
+    (n, S, x) => [crystal4(1.5, 5, [S.top[0] - 2, S.top[1], S.top[2] - 1], '#c8f7ff'), crystal4(1.2, 4, [S.top[0] + 1, S.top[1], S.top[2] + 1.6], '#c8f7ff')].concat(n >= 2 ? [P(lathe([[.8, 0], [.8, 9]], 10), [S.side[0] - 4, S.side[1] + 3, S.side[2]], '#c8f7ff', { r: [0, 0, -PI / 2], e: .4, ec: '#c8f7ff' }), P({ g: 'torus', a: [2.4, .8, 16, 6, .5] }, [S.side[0] + 5, S.side[1] + 5.4, S.side[2]], '#7ab8d8', { r: [PI / 2, 0, 0] })] : []),
+    (n, S, x) => [cyl(.7, 3, S.top, '#3a3f4a'), ball(n >= 2 ? 2.4 : 1.8, [S.top[0], S.top[1] + 4.6, S.top[2]], '#1a1424', { sp: 1.2, rim: 1.2 })].concat(n >= 2 ? [ring(3.6, .5, [S.top[0], S.top[1] + 4.6, S.top[2]], x.C[1], Object.assign({ r: [.5, 0, .3] }, glowC(x.C[1], 1)))] : []),
+    (n, S, x) => [cyl(2, 5, [S.side[0], S.side[1], S.side[2]], '#e8fff0', glass(x.C[2])), ring(2.1, .5, [S.side[0], S.side[1] + 5, S.side[2]], '#5a6470')].concat(n >= 2 ? [cyl(.5, 8, [S.back[0], S.back[1], S.back[2]], '#5a6470'), ball(1.3, [S.back[0], S.back[1] + 8.4, S.back[2]], x.C[2], glowC(x.C[2], 1)), ring(2, .4, [S.back[0], S.back[1] + 6, S.back[2]], x.C[2], glowC(x.C[2], .8))] : [])
+  ] }); } };
+
 const K3 = {
   scope: (n, c) => [tube(1.6, 7 + n * 1.6, [-3, 3, 0], STEEL, { sp: .9 }), cyl(2, .5, [4 + n * 1.6, 3, 0], '#7ad8ff', Object.assign({ r: [0, 0, -PI / 2] }, glowC('#7ad8ff', .6))), cyl(.8, 3, [0, 0, 0], DARK)],
   drum: (n, c) => Array.from({ length: n >= 4 ? 2 : 1 }, (_, i) => [cyl(2.6 + n * .35, 4 + n, [i * 5, 0, 0], c, { sp: .7 }), ring(2.7 + n * .35, .5, [i * 5, 2 + n / 2, 0], BRASS)]).flat(),
@@ -7159,6 +7409,11 @@ const NF = 32, KPX = 2.4, VAR = new Map();
 function colorOf(x) { return typeof x === 'string' && x[0] === '#' ? x : '#888888'; }
 function scaleAbout(parts, k, y0) { return parts.map(q => { const o = Object.assign({}, q), s = q.s || [1, 1, 1]; o.s = [s[0] * k, s[1] * k, s[2] * k]; o.p = [q.p[0] * k, y0 + (q.p[1] - y0) * k, q.p[2] * k]; return o; }); }
 function partsFor(tw) {
+  if (F4[tw.fam] && !tw.sub && !tw.cosmic) { const th = A.THEME[tw.fam] || A.THEME.ballistic, T = ((IS.tiersOf ? IS.tiersOf(tw) : tw.tiers) || [0, 0, 0]).slice(), D4 = F4[tw.fam];
+    if (!T.some(Boolean) && tw.branch != null && tw.level >= 5) T[tw.branch] = tw.level >= 10 ? 5 : tw.level >= 7 ? 4 : 3;
+    const r = D4.build(T, th); let body = r.body, tur = r.tur; body.forEach(q => q.c = colorOf(q.c)); tur.forEach(q => q.c = colorOf(q.c));
+    if (tw.ultra) { const b = tw.branch != null ? tw.branch : mainOf(T); const U = IS.ULTRA[tw.fam + ':' + IS.FAM[tw.fam].branches[Math.max(0, b)].key]; body = ultra(body, U); tur = ultra(tur, U); }
+    return { body, tur, rot: D4.rot(mainOf(T)), R: r.R }; }
   const fam = tw.fam, D = F3[fam]; if (!D) return null; const th = A.THEME[fam] || A.THEME.ballistic, L = Math.min(10, tw.level), b = tw.branch, acc = L >= 4 ? A.pathCol(fam, b) : IS.FAM[fam].color;
   const B = base(L, acc, th); let body = B.parts.concat(scaleAbout(D.extra(L, b, acc, th), 1.14, B.h), hardware(tw, L, B.R)), tur = scaleAbout(D.tur(L, b, acc, th), 1.32, B.h + 6);
   body.forEach(q => q.c = colorOf(q.c)); tur.forEach(q => q.c = colorOf(q.c));
@@ -9623,9 +9878,12 @@ R.drawPreview = function (canvas, fam, branch, time) {
 const portraitCache = new Map();
 /* posed, hi-res, fully finished tower picture auto-framed to fill (w x h): used by the panel, shop and upgrade screens */
 function towerPortrait(tw, w, h, pad, padB, OS) {
-  OS = OS || 560; const off = document.createElement('canvas'); off.width = OS; off.height = OS; const c = off.getContext('2d', { willReadFrequently: true }), sc = 4.2 * OS / 560;
-  c.setTransform(sc, 0, 0, sc, OS / 2, OS * .75); ART.hiRes = true; ART.noShadow = true; const ang = tw.ang; tw.ang = -.45;
-  try { R.paintTowerPreview(c, tw, 1.3, false); } catch (e) {} tw.ang = ang; ART.hiRes = false; ART.noShadow = false; c.setTransform(1, 0, 0, 1, 0, 0);
+  OS = OS || 560; const off = document.createElement('canvas'); off.width = OS; off.height = OS; const c = off.getContext('2d', { willReadFrequently: true }); let sc = (ART.F4 && ART.F4[tw.fam] ? 3.1 : 4.2) * OS / 560;
+  for (let tries = 0; tries < 3; tries++) { // long models (rails, cannons) get a smaller camera instead of being cropped
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, OS, OS); c.setTransform(sc, 0, 0, sc, OS / 2, OS * .72); ART.hiRes = true; ART.noShadow = true; const ang = tw.ang; tw.ang = -.45;
+    try { R.paintTowerPreview(c, tw, 1.3, false); } catch (e) {} tw.ang = ang; ART.hiRes = false; ART.noShadow = false; c.setTransform(1, 0, 0, 1, 0, 0);
+    const e = c.getImageData(0, 0, OS, OS).data; let hit = false; for (let i = 0; i < OS && !hit; i += 3) for (const [x, y] of [[i, 1], [i, OS - 2], [1, i], [OS - 2, i]]) if (e[(y * OS + x) * 4 + 3] > 20) { hit = true; break; }
+    if (!hit) break; sc *= .72; }
   ART.stylize(off, { sat: 1.22, con: 1.08, light: .14, ol: Math.max(3, Math.round(5 * OS / 560)) });
   const d = c.getImageData(0, 0, OS, OS).data; let x0 = OS, y0 = OS, x1 = 0, y1 = 0;
   for (let y = 0; y < OS; y += 2) for (let x = 0; x < OS; x += 2) if (d[(y * OS + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
