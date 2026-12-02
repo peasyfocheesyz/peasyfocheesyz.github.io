@@ -1,0 +1,19 @@
+{
+  "name": "Iron Sentinel",
+  "short_name": "Iron Sentinel",
+  "description": "Sci-fi tower defense: pop layered robots before they reach your reactor.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#10295a",
+  "theme_color": "#10295a",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512m.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
