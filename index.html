@@ -7226,7 +7226,7 @@ function build4(fam, T, th, D) {
   const r = mp >= 0 ? D.main[mp](T[mp], ctx) : D.base(ctx), tur = r.parts.slice(), S = Object.assign({ top: [0, y + 12, 0], side: [0, y + 5, 9], back: [-9, y + 8, 0], guns: [] }, r.slots || {});
   for (let p = 0; p < 3; p++) if (p !== mp && T[p] >= 1) tur.push(...D.sec[p](Math.min(2, T[p]), S, ctx));
   const body = B.parts.concat(r.body || []);
-  return { body, tur: scaleAbout(tur, 1.28, B.h), R: B.R };
+  return { body, tur: scaleAbout(tur, D.k || 1.28, B.h), R: B.R };
 }
 const tank4 = (r, h, p, c, x) => [cyl(r, h, p, c, Object.assign({ sp: .8 }, x || {})), P({ g: 'dome', a: [18], s: [r, r * .6, r] }, [p[0], p[1] + h, p[2]], c, { sp: .8 }), P({ g: 'torus', a: [r, .4, 20, 6] }, [p[0], p[1] + h * .5, p[2]], '#2a2e38')];
 const crystal4 = (r, h, p, c, x) => P(lathe([[0, 0], [r, h * .3], [r * .7, h * .85], [0, h]], 6), p, c, Object.assign({ sp: 1.2, sh: 80, e: .35, ec: c, rim: 1 }, x || {}));
@@ -7594,7 +7594,7 @@ F4.photon = { rot: () => true, build(T, th) { return build4('photon', T, th, { h
   ] }); } };
 
 /* ---------------- STORM ---------------- */
-F4.storm = { rot: () => false, build(T, th) { return build4('storm', T, th, { hull: '#3a5a8a',
+F4.storm = { rot: () => false, build(T, th) { return build4('storm', T, th, { hull: '#3a5a8a', k: 1.4,
   base(x) { const { y, hull } = x, o = []; // weather station: mast, anemometer, a small cloud on top
     o.push(box(8, 6, 8, [-3, y + 3, 0], hull, {}, 1.4), cyl(.9, 12, [0, y + 4, 0], '#c8ccd4'), ...cloud4([0, y + 18, 0], 4.2, '#e8f0f8'), bolt4([1, y + 15, 1.6], .9, '#ffe23a'));
     for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; o.push(box(4, .4, .4, [-3 + Math.cos(a) * 2, y + 8, Math.sin(a) * 2], '#3a3f4a', { r: [0, -a, 0] }, .1), P({ g: 'dome', a: [10], s: [1, 1, 1] }, [-3 + Math.cos(a) * 4, y + 8, Math.sin(a) * 4], WHITE, { r: [0, 0, PI / 2] })); }
@@ -7658,7 +7658,7 @@ F4.harpoon = { rot: () => true, build(T, th) { return build4('harpoon', T, th, {
 
 /* ---------------- MINES ---------------- */
 const stripe4 = (p, w, h, d) => [box(w, h, d, p, '#ffd23f', { sp: .4 }, .6), ...[-1, 0, 1].map(i => box(w * .14, h + .1, d + .1, [p[0] + i * w * .3, p[1], p[2]], '#1e222c', { r: [0, 0, .5] }, .1))];
-F4.mines = { rot: () => false, build(T, th) { return build4('mines', T, th, { hull: '#5a5a4a',
+F4.mines = { rot: () => false, build(T, th) { return build4('mines', T, th, { hull: '#5a5a4a', k: 1.4,
   base(x) { const { y, hull } = x, o = []; // mine depot: striped crate, a mine on top, a ramp down
     o.push(...stripe4([-2, y + 3.5, 0], 12, 7, 10), box(10, 1.2, 8, [-2, y + 7.6, 0], '#3a3f4a', {}, .4), ...mine4([-2, y + 8.2, 0], 1.3, '#4a5260'));
     o.push(box(8, .8, 6, [7, y + 2, 0], '#3a3f4a', { r: [0, 0, -.4] }, .3), ...mine4([10, y + .4, 4], .8, '#4a5260'));
@@ -7718,6 +7718,282 @@ F4.acid = { rot: () => true, build(T, th) { return build4('acid', T, th, { hull:
     (n, S, x) => [cyl(1.4, .6, [S.side[0], S.side[1] + 3, S.side[2]], '#e8e8e8', { r: [PI / 2, 0, 0] }), box(.3, 1, .2, [S.side[0], S.side[1] + 3.4, S.side[2] + .4], RED, { r: [0, 0, .6] }, .1)].concat(n >= 2 ? acidTank([S.back[0], S.back[1], S.back[2]], 1.8, 5, ACC[0]) : []),
     (n, S, x) => [0, 1].map(i => cyl(1, 3.4, [S.back[0] + i * 2.2, S.back[1], S.back[2] - 2], '#5a606c')).concat([0, 1].map(i => P({ g: 'dome', a: [12], s: [1, 1.2, 1] }, [S.back[0] + i * 2.2, S.back[1] + 3.4, S.back[2] - 2], ACC[1], glowC(ACC[1], .7)))).concat(n >= 2 ? [cyl(1, 3.4, [S.back[0] + 4.4, S.back[1], S.back[2] - 2], '#5a606c'), P({ g: 'dome', a: [12], s: [1, 1.2, 1] }, [S.back[0] + 4.4, S.back[1] + 3.4, S.back[2] - 2], ACC[1], glowC(ACC[1], .7))] : []),
     (n, S, x) => [cyl(.9, 4, [S.top[0], S.top[1], S.top[2]], '#5a606c'), ball(1.4, [S.top[0], S.top[1] + 5, S.top[2]], ACC[2], glowC(ACC[2], .8))].concat(n >= 2 ? [P({ g: 'torus', a: [1.4, .5, 12, 6] }, [S.side[0], S.side[1] + 4, S.side[2]], '#1e222c', { r: [PI / 2, 0, 0] }), ball(.8, [S.side[0] + 2, S.side[1] + 6, S.side[2]], ACC[2], glowC(ACC[2], .8))] : [])
+  ] }); } };
+
+Object.assign(CAT4, { hive: 'support', orbital: 'military', chrono: 'magic', disc: 'primary', welder: 'magic', meteor: 'military', void: 'magic', salvage: 'support', aegis: 'support', command: 'support' });
+const bee4 = (p, s, body, eye) => [egg(1.8 * s, 1.3 * s, 1.3 * s, p, body, { sp: .8 }), ring(1.15 * s, .35 * s, [p[0] - .3 * s, p[1], p[2]], '#1e222c', { r: [0, 0, PI / 2] }), ring(1, .3 * s, [p[0] + .6 * s, p[1], p[2]], '#1e222c', { r: [0, 0, PI / 2], s: [s, s, s] }), ball(.5 * s, [p[0] + 1.6 * s, p[1] + .2 * s, p[2]], eye, glowC(eye, .8)),
+  ...[-1, 1].map(sd => P({ g: 'sphere', a: [10], s: [1.4 * s, .2 * s, .8 * s] }, [p[0] - .2 * s, p[1] + 1.2 * s, p[2] + sd * 1 * s], '#dff4ff', { r: [sd * .5, 0, 0], sp: 1.2, rim: 1 }))];
+const hexHive = (p, r, h, c) => [P(lathe([[r * .7, 0], [r, h * .3], [r, h * .75], [r * .6, h], [0, h + r * .2]], 6), p, c, { sp: .7 }), ...[.3, .55].map(k => P({ g: 'torus', a: [r * 1.01, .45, 6, 6] }, [p[0], p[1] + h * k, p[2]], '#8a5a1a')), cyl(r * .3, .6, [p[0] + r * .95, p[1] + h * .45, p[2]], '#1e222c', { r: [0, 0, -PI / 2] })];
+const gear4 = (p, r, c, x) => { const o = [disk(r, 1.4, p, c, Object.assign({ sp: .9 }, x || {}), 24)]; const n = Math.max(8, Math.round(r * 2)); for (let i = 0; i < n; i++) { const a = i / n * TAU; o.push(box(r * .22, 1.4, r * .22, [p[0] + Math.cos(a) * r, p[1] + .7, p[2] + Math.sin(a) * r], c, { r: [0, -a, 0] }, .1)); } o.push(cyl(r * .25, 1.8, [p[0], p[1] - .2, p[2]], '#3a3f4a')); return o; };
+const rock4 = (p, r, c) => [P({ g: 'sphere', a: [7], s: [r, r * .85, r * .95] }, p, c || '#7a5a4a', { sp: .2 }), ...[0, 1, 2].map(i => ball(r * .3, [p[0] + Math.cos(i * 2.1) * r * .7, p[1] + r * .4, p[2] + Math.sin(i * 2.1) * r * .7], '#ff7a1a', glowC('#ff6a1a', .6)))];
+const obelisk = (p, r, h, c, x) => P(lathe([[0, 0], [r, h * .15], [r * .8, h * .85], [0, h]], 6), p, c, Object.assign({ sp: 1.1, sh: 80, rim: .9 }, x || {}));
+
+/* ---------------- HIVE ---------------- */
+F4.hive = { rot: () => false, build(T, th) { return build4('hive', T, th, { hull: '#8a6a3a', k: 1.6,
+  base(x) { const { y } = x, o = []; o.push(...hexHive([-1, y, 0], 6, 11, '#e8a832'), ...bee4([7, y + 12, 3], 1, '#ffc81a', '#1e222c'), ...bee4([-7, y + 9, 6], .8, '#ffc81a', '#1e222c'));
+    return { parts: o, slots: { top: [-1, y + 12.4, 0], side: [-1, y + 2, 8], back: [-9, y + 3, 0], guns: [] } }; },
+  main: [
+    (n, x) => { const { y, C, gold } = x, o = [], nb = n >= 4 ? 6 : 4; o.push(...hexHive([-1, y, 0], 6.6, 10, '#e8a832'), ...hexHive([-1, y + 10, 0], 5.4, 8, '#d8962a'));
+      for (let i = 0; i < nb; i++) { const a = i / nb * TAU; o.push(...bee4([-1 + Math.cos(a) * 10, y + 10 + (i % 3) * 3, Math.sin(a) * 10], .9, '#ffb81a', '#ff2a2a')); }
+      if (n >= 5) o.push(...bee4([-1, y + 22, 0], 2, GOLD, '#ff2a2a'), ...[0, 1, 2, 3, 4].map(i => cone(.6, 2, [-1 + Math.cos(i * 1.26) * 1.6, y + 24.4, Math.sin(i * 1.26) * 1.6], GOLD)));
+      return { parts: o, slots: { top: [-1, y + 18.4, 0], side: [-1, y + 2, 9], back: [-10, y + 3, 0], guns: [] } }; },
+    (n, x) => { const { y, C, gold } = x, o = [], s = 1 + (n - 3) * .2, sc = gold ? GOLD : '#2a6a5a'; o.push(...hexHive([-5, y, -3], 5, 9, '#e8a832'));
+      o.push(P({ g: 'dome', a: [24], s: [7 * s, 5 * s, 6 * s] }, [4, y, 3], sc, { sp: 1.2, sh: 80, rim: .8 }), box(.6, 5 * s, 12 * s, [4, y + 2.6 * s, 3], '#1e222c', {}, .2), ball(2.4 * s, [4 + 7 * s, y + 2 * s, 3], sh(sc, -.2), { sp: .8 }));
+      for (const sd of [-1, 1]) o.push(P({ g: 'torus', a: [2 * s, .5 * s, 12, 6, 2.4] }, [6 + 8 * s, y + 2 * s, 3 + sd * 1.4 * s], '#3a3f4a', { r: [PI / 2, 0, sd > 0 ? 0 : PI] }));
+      if (n >= 4) for (let k = 0; k < 3; k++) for (const sd of [-1, 1]) o.push(box(.6, 4 * s, .6, [1 + k * 3 * s, y + 1.4, 3 + sd * 6 * s], '#1e222c', { r: [sd * .8, 0, 0] }, .2));
+      return { parts: o, slots: { top: [-5, y + 10.4, -3], side: [-5, y + 2, 4], back: [-10, y + 3, -3], guns: [] } }; },
+    (n, x) => { const { y, C, gold } = x, o = [], hc = '#ffa81a'; o.push(...hexHive([-3, y, 0], 6, 10, '#e8a832'));
+      for (const z of [-7, 7]) o.push(cyl(3, 7, [5, y, z], '#c8945a', { sp: .4 }), cyl(2.6, .6, [5, y + 7, z], hc, glowC(hc, .4)), ...[0, 1].map(k => P(lathe([[.8, 0], [.5, -1.4], [0, -2.2]], 8), [5 + (k ? 1.6 : -1), y + 7, z + 2.6], hc, glowC(hc, .4))));
+      o.push(...bee4([4, y + 13, 0], 1.6, '#ffc81a', '#1e222c'), ...mine4([4, y + 10.4, 0], .5, hc, hc));
+      if (n >= 4) for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + .4; o.push(crystal4(1.8, 5, [Math.cos(a) * 11, y, Math.sin(a) * 11], '#ffa81a', { e: .3, ec: '#ff8a1a' })); }
+      if (n >= 5) o.push(P({ g: 'sphere', a: [7], s: [5, 6, 5] }, [-3, y + 15, 0], '#ffb83a', Object.assign({ sp: 1.3, sh: 90 }, glowC('#ff9a1a', .3))));
+      return { parts: o, slots: { top: [-3, y + 11.4, 0], side: [-3, y + 2, 8], back: [-11, y + 3, 0], guns: [] } }; }
+  ],
+  sec: [
+    (n, S, x) => bee4([S.top[0] + 5, S.top[1] + 2, S.top[2] - 4], .8, '#ffb81a', '#ff2a2a').concat(n >= 2 ? hexHive([S.back[0], S.back[1] - 1, S.back[2]], 2.6, 5, '#d8962a') : []),
+    (n, S, x) => [P({ g: 'dome', a: [16], s: [2.4, 1.6, 2], }, [S.side[0], S.side[1] - 1, S.side[2]], '#2a6a5a', { sp: 1.2, sh: 80 })].concat(n >= 2 ? [box(4, .6, .6, [S.side[0] + 2.6, S.side[1], S.side[2] + .8], '#3a3f4a', { r: [0, .4, 0] }, .2), box(4, .6, .6, [S.side[0] + 2.6, S.side[1], S.side[2] - .8], '#3a3f4a', { r: [0, -.4, 0] }, .2)] : []),
+    (n, S, x) => [cyl(1.4, 3, [S.side[0] + 4, S.side[1] - 1, S.side[2]], '#c8945a'), cyl(1.2, .4, [S.side[0] + 4, S.side[1] + 2, S.side[2]], '#ffa81a', glowC('#ffa81a', .4))].concat(n >= 2 ? [P(lathe([[1.2, 0], [.6, -1.4], [0, -2.4]], 8), [S.top[0] + 3, S.top[1] - 2, S.top[2] + 4], '#ffa81a', glowC('#ffa81a', .4))] : [])
+  ] }); } };
+
+/* ---------------- ORBITAL ---------------- */
+const sat4 = (p, s, c, acc) => [box(4 * s, 3 * s, 3 * s, p, c, { sp: .8 }, .6 * s), ...[-1, 1].map(sd => box(1.6 * s, .3 * s, 7 * s, [p[0], p[1], p[2] + sd * 5.6 * s], '#2a4a8a', { sp: 1.2, sh: 80 }, .1)), ...[-1, 1].map(sd => box(1.8 * s, .1, .3, [p[0], p[1] + .2, p[2] + sd * 5.6 * s], '#c8ccd4', {}, .05)), cyl(.8 * s, 2 * s, [p[0], p[1] - 3.4 * s, p[2]], acc, glowC(acc, .6))];
+F4.orbital = { rot: () => false, build(T, th) { return build4('orbital', T, th, { hull: '#3a4a6a', k: 1.5,
+  base(x) { const { y, hull } = x, o = []; o.push(box(10, 5, 10, [-2, y + 2.5, 0], hull, {}, 1.4), cyl(.9, 4, [-2, y + 5, 0], '#3a3f4a'), P({ g: 'dome', a: [24], s: [6, 2.2, 6] }, [-2, y + 9, 0], WHITE, { r: [PI, 0, 0], sp: .8 }), cyl(.5, 5, [-2, y + 9, 0], '#3a3f4a'), ball(1, [-2, y + 14, 0], '#6ab8ff', glowC('#6ab8ff', .7)), ...sat4([4, y + 20, 2], .8, '#d8dce4', '#6ab8ff'));
+    return { parts: o, slots: { top: [3, y + 5, 4], side: [-2, y + 2, 6], back: [-8, y + 4, 0], guns: [] } }; },
+  main: [
+    (n, x) => { const { y, hull, C, gold } = x, o = [], ic = '#3a9aff'; o.push(box(12, 6, 12, [0, y + 3, 0], hull, {}, 1.6));
+      for (const [dx, dz, r] of [[0, 0, 7 + n * .6], [-8, 6, 3.4], [7, -6, 3.4]].slice(0, n >= 4 ? 3 : 1)) o.push(cyl(.8, 5, [dx, y + 6, dz], '#3a3f4a'), P({ g: 'dome', a: [28], s: [r, r * .36, r] }, [dx, y + 11, dz], gold ? GOLD : WHITE, { r: [PI, 0, 0], sp: .8 }), cyl(.4, r * .8, [dx, y + 11, dz], '#3a3f4a'), ball(r * .2, [dx, y + 11 + r * .8, dz], ic, glowC(ic, .8)));
+      if (n >= 5) for (let i = 0; i < 2; i++) o.push(ring(9 + i * 3, .7, [0, y + 20 + i * 3, 0], ic, Object.assign({ noOutline: true }, glowC(ic, .7))));
+      return { parts: o, slots: { top: [6, y + 6, 6], side: [0, y + 2, 7], back: [-8, y + 4, 0], guns: [] } }; },
+    (n, x) => { const { y, hull, C, gold } = x, o = [], h = 18 + n * 2, rc = gold ? GOLD : '#c8ccd4'; o.push(cyl(6, 7, [0, y, 0], hull), ring(6, .8, [0, y + 7, 0], '#ffd23f'), cyl(4, .6, [0, y + 7, 0], '#1e222c'));
+      for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; o.push(box(1.4, h, 1.4, [Math.cos(a) * 5, y + 7 + h / 2, Math.sin(a) * 5], '#5a606c', { r: [0, -a, 0] }, .3)); }
+      o.push(cyl(1.6, h * .8, [0, y + 9, 0], rc, { sp: 1, sh: 80 }), cone(1.6, 4, [0, y + 9, 0], rc, { r: [PI, 0, 0] }), ring(2.4, .6, [0, y + 9 + h * .8, 0], C[1], glowC(C[1], .5)));
+      return { parts: o, slots: { top: [6, y + 6, 6], side: [0, y + 2, 7.5], back: [-8, y + 4, 0], guns: [] } }; },
+    (n, x) => { const { y, hull, C, gold } = x, o = [], lc = '#ff3ac8'; o.push(box(10, 5, 10, [-2, y + 2.5, 0], hull, {}, 1.4), cyl(.6, 10, [-2, y + 5, 0], '#3a3f4a'), ...dish4([-2, y + 15, 0], 3, WHITE, -.6));
+      const ns = n >= 5 ? 3 : n >= 4 ? 2 : 1; for (let i = 0; i < ns; i++) o.push(...sat4([5 - i * 9, y + 20 + i * 3, (i - 1) * 6], 1.1, gold ? GOLD : '#d8dce4', lc));
+      return { parts: o, slots: { top: [3, y + 5, 4], side: [-2, y + 2, 6], back: [-8, y + 4, 0], guns: [] } }; }
+  ],
+  sec: [
+    (n, S, x) => [cyl(.5, 3, S.top, '#3a3f4a'), P({ g: 'dome', a: [16], s: [2.4, 1, 2.4] }, [S.top[0], S.top[1] + 3, S.top[2]], WHITE, { r: [PI, 0, 0] })].concat(n >= 2 ? [ball(.8, [S.top[0], S.top[1] + 4.6, S.top[2]], '#3a9aff', glowC('#3a9aff', .8))] : []),
+    (n, S, x) => [cyl(.9, 6, [S.side[0], S.side[1], S.side[2]], '#c8ccd4', { sp: 1 }), cone(.9, 1.6, [S.side[0], S.side[1] + 6, S.side[2]], '#c8ccd4')].concat(n >= 2 ? [cyl(.9, 6, [S.side[0] + 2.4, S.side[1], S.side[2]], '#5a606c', { sp: 1 }), cone(.9, 1.6, [S.side[0] + 2.4, S.side[1] + 6, S.side[2]], '#5a606c')] : []),
+    (n, S, x) => sat4([S.back[0], S.back[1] + 12, S.back[2]], .6, '#d8dce4', '#ff3ac8').concat(n >= 2 ? sat4([S.back[0] + 4, S.back[1] + 16, S.back[2] + 6], .6, '#d8dce4', '#ff3ac8') : [])
+  ] }); } };
+
+/* ---------------- CHRONO ---------------- */
+const TEAL = '#1ac8a8';
+const hourglass = (p, s, c) => [disk(3 * s, .8 * s, p, '#8a5a2a', {}, 16), disk(3 * s, .8 * s, [p[0], p[1] + 9 * s, p[2]], '#8a5a2a', {}, 16), ...[0, 1, 2].map(i => cyl(.35 * s, 9 * s, [p[0] + Math.cos(i * 2.1) * 2.6 * s, p[1], p[2] + Math.sin(i * 2.1) * 2.6 * s], '#8a5a2a')),
+  P(lathe([[.2, 0], [2.2, 1.2], [2.2, 3], [.3, 4.4], [2.2, 5.8], [2.2 * 1, 7.6], [.2, 8.6]], 18), [p[0], p[1] + .4 * s, p[2]], '#c8f4ec', Object.assign({ s: [s, s, s] }, glass(c))), P(lathe([[.1, 0], [1.6, .3], [.2, 2.4]], 14), [p[0], p[1] + 1.2 * s, p[2]], c, Object.assign({ s: [s, s, s] }, glowC(c, .4)))];
+F4.chrono = { rot: () => false, build(T, th) { return build4('chrono', T, th, { hull: '#2a5a6a', k: 1.45,
+  base(x) { const { y, hull } = x, o = []; o.push(box(9, 12, 6, [-1, y + 6, 0], hull, { sp: .5 }, 1.4), disk(4, 1, [-1, y + 9, 3.2], '#f4f0e0', { r: [PI / 2, 0, 0] }, 24), ring(4.1, .5, [-1, y + 9, 3.6], '#ffd23f', { r: [PI / 2, 0, 0] }));
+    o.push(box(.5, 3, .4, [-1, y + 10.2, 4], '#1e222c', {}, .1), box(2.4, .5, .4, [0, y + 9, 4], '#1e222c', {}, .1), P(lathe([[0, 0], [4.6, 0], [0, 4]], 4), [-1, y + 12, 0], sh(hull, .15), { r: [0, PI / 4, 0] }), ball(.9, [-1, y + 16.4, 0], TEAL, glowC(TEAL, .7)));
+    return { parts: o, slots: { top: [6, y + 4, 4], side: [5, y + 2, 4], back: [-8, y + 4, 0], guns: [] } }; },
+  main: [
+    (n, x) => { const { y, hull, C, gold } = x, o = [], s = 1.1 + (n - 3) * .2; o.push(cyl(7, 2, [0, y, 0], hull), ...hourglass([0, y + 2, 0], s, TEAL));
+      for (let i = 0; i < (n >= 4 ? 3 : 2); i++) o.push(ring(5.4 + i * 1.6, .55, [0, y + 4 + i * 3 * s, 0], gold ? GOLD : TEAL, Object.assign({ r: [.2 + i * .3, i, .1], noOutline: !gold }, gold ? { sp: 1 } : glowC(TEAL, .5))));
+      if (n >= 5) for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; o.push(crystal4(1.6, 6, [Math.cos(a) * 10, y, Math.sin(a) * 10], '#9ff0ff')); }
+      return { parts: o, slots: { top: [7, y + 3, 6], side: [0, y + 1, 8], back: [-9, y + 2, 0], guns: [] } }; },
+    (n, x) => { const { y, hull, C, gold } = x, o = []; o.push(box(12, 6, 10, [-2, y + 3, 0], hull, {}, 1.4));
+      o.push(...gear4([-2, y + 7, 0], 6 + n * .4, gold ? GOLD : '#c8a050'), ...gear4([-2, y + 9.6, 0], 3.6, '#d8dce4'), ...gear4([6, y + 7, 5], 3, '#c8a050'));
+      o.push(cyl(.6, 6, [-2, y + 11, 0], '#3a3f4a'), ball(1.6, [-2, y + 17, 0], TEAL, glowC(TEAL, .7)));
+      if (n >= 4) o.push(ring(9, .7, [-2, y + 12, 0], TEAL, Object.assign({ r: [.5, 0, .2] }, glowC(TEAL, .5))), ring(9, .7, [-2, y + 12, 0], TEAL, Object.assign({ r: [-.5, 0, -.2] }, glowC(TEAL, .5))));
+      return { parts: o, slots: { top: [6, y + 9, 5], side: [-2, y + 2, 6], back: [-10, y + 4, 0], guns: [] } }; },
+    (n, x) => { const { y, hull, C, gold } = x, o = [], h = 16 + n * 2; o.push(cyl(5, 3, [0, y, 0], hull));
+      for (const s of [-1, 1]) o.push(box(1.4, h, 1.4, [0, y + 3 + h / 2, s * 5], '#c8a050', { sp: .8 }, .3));
+      o.push(box(1.6, 1.6, 12, [0, y + 3 + h, 0], '#c8a050', {}, .3), cyl(.4, h * .7, [0, y + 3 + h * .3, 0], '#3a3f4a', { r: [.35, 0, 0] }), ball(2.4, [0, y + 3 + h * .3, -h * .24], gold ? GOLD : '#d8dce4', { sp: 1, sh: 80 }));
+      for (let i = 0; i < (n >= 4 ? 4 : 2); i++) o.push(ring(3 + i * 1.6, .5, [0, y + 6, 0], TEAL, Object.assign({ noOutline: true }, glowC(TEAL, .6))));
+      if (n >= 5) o.push(...gear4([0, y + 4 + h, 0], 4, GOLD));
+      return { parts: o, slots: { top: [6, y + 3, 6], side: [0, y + 1, 8], back: [-8, y + 2, 0], guns: [] } }; }
+  ],
+  sec: [
+    (n, S, x) => hourglass([S.side[0], S.side[1] - 1, S.side[2]], .4, TEAL).concat(n >= 2 ? [ring(2.4, .4, [S.side[0], S.side[1] + 2, S.side[2]], TEAL, glowC(TEAL, .6))] : []),
+    (n, S, x) => gear4([S.top[0], S.top[1], S.top[2]], 2, '#c8a050').concat(n >= 2 ? gear4([S.top[0] + 2.4, S.top[1] + 1, S.top[2] - 2.4], 1.4, '#d8dce4') : []),
+    (n, S, x) => [cyl(.3, 5, [S.back[0], S.back[1], S.back[2]], '#3a3f4a'), ball(1, [S.back[0], S.back[1], S.back[2]], '#c8a050')].concat(n >= 2 ? [ring(1.8, .35, [S.back[0], S.back[1] + 5, S.back[2]], TEAL, glowC(TEAL, .7))] : [])
+  ] }); } };
+
+/* ---------------- DISC ---------------- */
+const DC = '#1ab8a0';
+const boomer = (p, s, c, x) => fin([[0, 0], [6, -4], [8, -3], [2, 1], [8, 5], [6, 6]], .8, p, c, Object.assign({ s: [s, s, 1], sp: 1, sh: 80 }, x || {}));
+F4.disc = { rot: () => true, build(T, th) { return build4('disc', T, th, { hull: '#3a5a6a', k: 1.35,
+  base(x) { const { y, hull } = x, o = []; o.push(box(12, 6, 10, [-2, y + 3, 0], hull, {}, 1.4), box(14, 1.6, 3, [5, y + 7, 0], '#3a3f4a', {}, .4), ...sawBlade(4.4, [10, y + 8.4, 0], '#d8dce4', { sp: 1, sh: 80 }), ball(.9, [10, y + 8.8, 0], DC, glowC(DC, .6)));
+    for (const s of [-1, 1]) o.push(box(8, 3, 1, [2, y + 7.6, s * 4], DC, { sp: .6 }, .4));
+    return { parts: o, slots: { top: [-4, y + 6.5, 0], side: [-2, y + 2, 6], back: [-9, y + 4, 0], guns: [[14, y + 8, 0]] } }; },
+  main: [
+    (n, x) => { const { y, hull, C, gold } = x, o = [], R_ = 5 + n * .6; o.push(box(13, 7, 12, [-3, y + 3.5, 0], hull, {}, 1.6));
+      for (let i = 0; i < (n >= 4 ? 2 : 1); i++) o.push(box(16, 1.6, 2, [6, y + 7 + i * 3, 0], '#3a3f4a', {}, .4), ...sawBlade(R_, [12, y + 8.4 + i * 3, 0], gold ? GOLD : '#d8dce4', { sp: 1, sh: 80 }));
+      o.push(cyl(4, 3, [-4, y + 7, 0], DC, { sp: .7 }), ball(1.4, [-4, y + 10.4, 0], DC, glowC(DC, .6)));
+      if (n >= 5) for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; o.push(...sawBlade(2.6, [Math.cos(a) * 12, y + 4 + i, Math.sin(a) * 12], GOLD, { sp: 1 })); }
+      return { parts: o, slots: { top: [-4, y + 10.5, 0], side: [-3, y + 2, 7], back: [-11, y + 4, 0], guns: [[12 + R_, y + 8, 0]] } }; },
+    (n, x) => { const { y, hull, C, gold } = x, o = []; o.push(box(12, 7, 11, [-3, y + 3.5, 0], hull, {}, 1.6), box(4, 6, 8, [5, y + 6, 0], '#3a3f4a', {}, .8));
+      o.push(boomer([6, y + 10, -1], 1.3, gold ? GOLD : DC), boomer([0, y + 12, -2], 1, '#9affe0'));
+      if (n >= 4) o.push(ring(10, .6, [0, y + 9, 0], DC, Object.assign({ noOutline: true, r: [.2, 0, .1] }, glowC(DC, .5))), boomer([-10, y + 10, 6], .8, DC));
+      if (n >= 5) o.push(ring(3.4, .8, [-2, y + 18, -2.4], GOLD, { r: [PI / 2, 0, 0], sp: 1 }), ring(3.4, .8, [-2, y + 18, 2.4], GOLD, { r: [PI / 2, 0, 0], sp: 1 }));
+      return { parts: o, slots: { top: [-5, y + 7.5, 0], side: [-3, y + 2, 7], back: [-11, y + 4, 0], guns: [[9, y + 6, 0]] } }; },
+    (n, x) => { const { y, hull, C, gold } = x, o = []; o.push(box(14, 3, 14, [0, y + 1.5, 0], hull, {}, 1));
+      for (let i = 0; i < (n >= 4 ? 3 : 2); i++) { const z = (i - (n >= 4 ? 1 : .5)) * 5.5; o.push(cyl(2.2, 13, [-6.5, y + 5, z], gold ? GOLD : '#8a929c', { r: [0, 0, -PI / 2], sp: .8 })); for (let k = 0; k < 6; k++) for (let j = 0; j < 4; j++) { const a = j / 4 * TAU + k * .5; o.push(cone(.5, 1.4, [-5 + k * 2, y + 5 + Math.sin(a) * 2.2, z + Math.cos(a) * 2.2], '#d8dce4', { r: [a - PI / 2, 0, 0] })); } }
+      if (n >= 5) for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; o.push(...sawBlade(2.4, [Math.cos(a) * 11, y + 1, Math.sin(a) * 11], '#d8dce4', { sp: 1 })); }
+      return { parts: o, slots: { top: [-4, y + 8, -6], side: [0, y + 1, 8], back: [-9, y + 3, 0], guns: [[8, y + 5, 0]] } }; }
+  ],
+  sec: [
+    (n, S, x) => S.guns.map(g => ring(2.6, .5, [g[0] - 3, g[1] + .6, g[2]], '#ff5a3a')).concat(n >= 2 ? sawBlade(2, [S.top[0], S.top[1] + 1, S.top[2]], '#d8dce4', { sp: 1 }) : []),
+    (n, S, x) => [boomer([S.side[0], S.side[1] + 2, S.side[2]], .6, DC)].concat(n >= 2 ? [boomer([S.back[0], S.back[1] + 4, S.back[2]], .6, '#9affe0')] : []),
+    (n, S, x) => [cyl(1.2, 5, [S.side[0] - 2, S.side[1], S.side[2]], '#8a929c', { r: [0, 0, -PI / 2] }), ...[0, 1, 2].map(k => cone(.4, 1, [S.side[0] - 1 + k * 1.6, S.side[1] + 1.2, S.side[2]], '#d8dce4'))].concat(n >= 2 ? [...[0, 1, 2].map(k => cone(.4, 1, [S.side[0] - 1 + k * 1.6, S.side[1] - 1.2, S.side[2]], '#d8dce4', { r: [PI, 0, 0] }))] : [])
+  ] }); } };
+
+/* ---------------- WELDER ---------------- */
+const arm4 = (p, c) => [cyl(2.4, 3, p, '#3a3f4a'), box(2.6, 10, 2.6, [p[0] - 1, p[1] + 7, p[2]], c, { r: [0, 0, .25], sp: .5 }, .8), ball(2, [p[0] - 2.4, p[1] + 12, p[2]], '#3a3f4a'), box(12, 2.4, 2.4, [p[0] + 3.4, p[1] + 12.4, p[2]], c, { r: [0, 0, -.12], sp: .5 }, .8)];
+F4.welder = { rot: () => true, build(T, th) { return build4('welder', T, th, { hull: '#8a5a2a', k: 1.35,
+  base(x) { const { y, hull } = x, o = [], fc = '#3ab8ff'; o.push(box(10, 5, 10, [-3, y + 2.5, 0], hull, {}, 1.4), ...arm4([-2, y + 5, 0], '#ffa83a'), box(4, 3, 3, [10, y + 16, 0], '#5a606c', {}, .6), cone(1, 3, [12, y + 16, 0], '#c8ccd4', { r: [0, 0, -PI / 2] }), cone(.9, 3, [15, y + 16, 0], fc, Object.assign({ r: [0, 0, -PI / 2], noOutline: true }, glowC(fc, .6))));
+    o.push(box(4, 4, 6, [-8, y + 7, 0], '#3a3f4a', {}, .6), ...tank4(1.6, 5, [-8, y + 9, -2], RED), ...tank4(1.6, 5, [-8, y + 9, 2], '#3ab8ff'));
+    return { parts: o, slots: { top: [-3, y + 18, 0], side: [-3, y + 2, 6], back: [-11, y + 4, 0], guns: [[16, y + 16, 0]] } }; },
+  main: [
+    (n, x) => { const { y, hull, C, gold } = x, o = [], fc = '#3ab8ff', s = 1 + (n - 3) * .15; o.push(box(12, 6, 12, [-3, y + 3, 0], gold ? mix(hull, GOLD, .4) : hull, {}, 1.6), ...arm4([-2, y + 6, 0], gold ? GOLD : '#ffa83a'));
+      o.push(box(7 * s, 5 * s, 6 * s, [11, y + 18, 0], '#5a606c', {}, 1), P(lathe([[2.4 * s, 0], [1.4 * s, 3 * s], [.6 * s, 4 * s]], 16), [14.4, y + 18, 0], '#c8ccd4', { r: [0, 0, -PI / 2] }), cone(1.4 * s, 6 * s, [18.4, y + 18, 0], fc, Object.assign({ r: [0, 0, -PI / 2], noOutline: true }, glowC(fc, .6))));
+      if (n >= 5) o.push(...[0, 1, 2, 3].map(i => box(1, 8, 1, [22, y + 18, 0], '#ffffff', Object.assign({ r: [i * PI / 4, 0, 0], noOutline: true }, glowC(fc, .6)), .3)));
+      return { parts: o, slots: { top: [-3, y + 19, 0], side: [-3, y + 2, 7], back: [-12, y + 4, 0], guns: [[22, y + 18, 0]] } }; },
+    (n, x) => { const { y, hull, C, gold } = x, o = [], ac = '#9ab8ff'; o.push(box(12, 6, 12, [-3, y + 3, 0], hull, {}, 1.6), cyl(2.4, 10, [2, y + 6, 0], '#3a3f4a'), ball(3, [2, y + 18, 0], '#dff0ff', glowC(ac, .6)));
+      const np = n >= 4 ? 4 : 3; for (let i = 0; i < np; i++) { const a = i / np * TAU; o.push(box(1.2, 14, 1.2, [2 + Math.cos(a) * 6, y + 13, Math.sin(a) * 6], '#c8945a', { r: [Math.sin(a) * .3, 0, -Math.cos(a) * .3] }, .3), ball(1.2, [2 + Math.cos(a) * 8, y + 20, Math.sin(a) * 8], ac, glowC(ac, .7))); }
+      for (let k = 0; k < 3; k++) o.push(P({ g: 'torus', a: [3, .6, 16, 6] }, [2, y + 8 + k * 2.4, 0], '#ee8c42'));
+      if (n >= 5) o.push(ring(9, .8, [2, y + 20, 0], GOLD, { sp: 1 }));
+      return { parts: o, slots: { top: [-6, y + 6.5, 0], side: [-3, y + 2, 7], back: [-11, y + 4, 0], guns: [[2, y + 18, 0]] } }; },
+    (n, x) => { const { y, hull, C, gold } = x, o = [], len = 13 + n * 2, fc = '#ff8a1a'; o.push(box(14, 7, 12, [-3, y + 3.5, 0], hull, {}, 1.6), tube4(2, len, [3, y + 8, 0], gold ? GOLD : '#d8dce4', { sp: 1 }), cone(2, 4, [3 + len, y + 8, 0], fc, Object.assign({ r: [0, 0, -PI / 2] }, glowC(fc, .5))));
+      for (let i = 0; i < (n >= 4 ? 4 : 2); i++) o.push(cyl(1.6, 5, [-6 + i * 3, y + 7, 7], WHITE, { sp: .8 }), ring(1.7, .4, [-6 + i * 3, y + 10, 7], fc, glowC(fc, .5)));
+      if (n >= 5) o.push(ball(4, [-4, y + 16, 0], '#ffd84a', glowC(fc, .7)), ring(5.6, .8, [-4, y + 16, 0], GOLD, { r: [.4, 0, .2], sp: 1 }));
+      return { parts: o, slots: { top: [-5, y + 7.5, -3], side: [-3, y + 2, 7], back: [-12, y + 4, 0], guns: [[3 + len + 3, y + 8, 0]] } }; }
+  ],
+  sec: [
+    (n, S, x) => [cone(1, 2.4, [S.top[0], S.top[1], S.top[2]], '#3ab8ff', glowC('#3ab8ff', .6))].concat(n >= 2 ? [box(3, 3, 3, [S.back[0], S.back[1], S.back[2]], '#5a606c', {}, .5), cyl(1.2, .5, [S.back[0], S.back[1] + 1.5, S.back[2] + 1.6], '#ffd23f', { r: [PI / 2, 0, 0] })] : []),
+    (n, S, x) => [P({ g: 'torus', a: [1.6, .45, 12, 6] }, [S.side[0], S.side[1] + 2, S.side[2]], '#ee8c42'), P({ g: 'torus', a: [1.6, .45, 12, 6] }, [S.side[0], S.side[1] + 3.6, S.side[2]], '#ee8c42')].concat(n >= 2 ? [cyl(.6, 4, [S.top[0] + 2, S.top[1], S.top[2]], '#3a3f4a'), ball(1, [S.top[0] + 2, S.top[1] + 4, S.top[2]], '#9ab8ff', glowC('#9ab8ff', .7))] : []),
+    (n, S, x) => [cyl(1.4, 4, [S.side[0] + 3, S.side[1], S.side[2]], WHITE), ring(1.5, .4, [S.side[0] + 3, S.side[1] + 3, S.side[2]], '#ff8a1a', glowC('#ff8a1a', .5))].concat(n >= 2 ? S.guns.map(g => ringX(2.6, .7, [g[0] - 4, g[1], g[2]], '#ff8a1a', glowC('#ff8a1a', .5))) : [])
+  ] }); } };
+
+/* ---------------- METEOR ---------------- */
+F4.meteor = { rot: () => false, build(T, th) { return build4('meteor', T, th, { hull: '#6a3a2a', k: 1.5,
+  base(x) { const { y, hull } = x, o = []; o.push(cyl(6, 4, [0, y, 0], hull), P(lathe([[2, 0], [6, 3], [6.4, 3.6]], 20), [0, y + 4, 0], '#5a606c', { sp: .7 }));
+    for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; o.push(box(1, 9, 1, [Math.cos(a) * 5.6, y + 8, Math.sin(a) * 5.6], '#c8945a', { r: [Math.sin(a) * .3, 0, -Math.cos(a) * .3] }, .3)); }
+    o.push(...rock4([0, y + 16, 0], 3.6), ring(6, .5, [0, y + 12, 0], '#ff6a1a', Object.assign({ noOutline: true }, glowC('#ff6a1a', .6))));
+    return { parts: o, slots: { top: [6, y + 4, 6], side: [0, y + 1, 7], back: [-8, y + 3, 0], guns: [] } }; },
+  main: [
+    (n, x) => { const { y, hull, C, gold } = x, o = []; o.push(cyl(7, 4, [0, y, 0], hull), P(lathe([[2, 0], [7, 3], [7.4, 3.6]], 20), [0, y + 4, 0], gold ? GOLD : '#5a606c', { sp: .7 }));
+      const nr = n >= 4 ? 4 : 3; for (let i = 0; i < nr; i++) { const a = i / nr * TAU; o.push(...rock4([Math.cos(a) * 6, y + 13 + (i % 2) * 4, Math.sin(a) * 6], 2.6)); }
+      if (n >= 5) o.push(...rock4([0, y + 24, 0], 6, '#5a3a2a'));
+      return { parts: o, slots: { top: [7, y + 4, 7], side: [0, y + 1, 8], back: [-9, y + 3, 0], guns: [] } }; },
+    (n, x) => { const { y, hull, C, gold } = x, o = [], s = 1 + (n - 3) * .25; o.push(cyl(6, 6, [0, y, 0], hull), cyl(1, 10, [0, y + 6, 0], '#3a3f4a'));
+      o.push(ball(3.4 * s, [0, y + 20, 0], gold ? '#ffe08a' : '#cfe8ff', glowC('#7ac8ff', .5)), cone(3.2 * s, 14 * s, [-1, y + 20, 0], '#9ad8ff', Object.assign({ r: [0, 0, PI / 2 + .5], alpha: .9, noOutline: true }, glowC('#7ac8ff', .5))));
+      if (n >= 5) o.push(ring(7, 1, [0, y + 20, 0], GOLD, { r: [.4, 0, .3], sp: 1 }));
+      return { parts: o, slots: { top: [6, y + 6, 6], side: [0, y + 1, 7], back: [-8, y + 3, 0], guns: [] } }; },
+    (n, x) => { const { y, hull, C, gold } = x, o = [], r = 7 + n * .5; o.push(cyl(3, 4, [0, y, 0], hull), P(lathe([[2, 0], [r, 4], [r + .6, 5], [r - .4, 5]], 24), [0, y + 4, 0], gold ? GOLD : '#5a4a3a', { sp: .6 }));
+      for (let i = 0; i < 7; i++) { const a = i * 2.4, rr = (i % 3) * 1.8; o.push(ball(1.4, [Math.cos(a) * rr, y + 8.4, Math.sin(a) * rr], i % 2 ? '#ff6a1a' : '#ffb03a', glowC('#ff6a1a', .6))); }
+      for (let i = 0; i < (n >= 4 ? 4 : 2); i++) o.push(cone(1.4, 6, [(i - 1.5) * 2, y + 9, (i % 2) * 2 - 1], '#ff8a1a', Object.assign({ noOutline: true }, glowC('#ff6a1a', .6))));
+      return { parts: o, slots: { top: [r + 1, y + 4, r], side: [0, y + 1, r + 1], back: [-r - 1, y + 3, 0], guns: [] } }; }
+  ],
+  sec: [
+    (n, S, x) => rock4([S.top[0], S.top[1] + 3, S.top[2]], 1.4).concat(n >= 2 ? rock4([S.back[0], S.back[1] + 8, S.back[2] + 3], 1.2) : []),
+    (n, S, x) => [ball(1.2, [S.side[0], S.side[1] + 8, S.side[2]], '#cfe8ff', glowC('#7ac8ff', .5))].concat(n >= 2 ? [cone(1, 5, [S.side[0] - 1, S.side[1] + 8, S.side[2]], '#9ad8ff', Object.assign({ r: [0, 0, PI / 2 + .5], noOutline: true }, glowC('#7ac8ff', .5)))] : []),
+    (n, S, x) => [P(lathe([[.6, 0], [2.2, 1.6], [2.4, 2]], 14), [S.back[0], S.back[1], S.back[2]], '#5a4a3a'), ball(.8, [S.back[0], S.back[1] + 1.6, S.back[2]], '#ff6a1a', glowC('#ff6a1a', .7))].concat(n >= 2 ? [cone(.8, 3, [S.back[0], S.back[1] + 1.8, S.back[2]], '#ff8a1a', Object.assign({ noOutline: true }, glowC('#ff6a1a', .6)))] : [])
+  ] }); } };
+
+/* ---------------- VOID ---------------- */
+const VC = '#9a4aff';
+F4.void = { rot: () => false, build(T, th) { return build4('void', T, th, { hull: '#2a1a3a', k: 1.5,
+  base(x) { const { y, hull } = x, o = []; o.push(cyl(5, 2, [0, y, 0], hull), ...[0, 1, 2].map(i => crystal4(1.2, 4, [Math.cos(i * 2.1) * 5, y + 1, Math.sin(i * 2.1) * 5], VC)), obelisk([0, y + 5, 0], 3, 14, '#3a2a5a'), ring(4, .6, [0, y + 10, 0], VC, Object.assign({ noOutline: true, r: [.3, 0, .1] }, glowC(VC, .6))));
+    return { parts: o, slots: { top: [6, y + 3, 5], side: [0, y + 1, 7], back: [-7, y + 3, 0], guns: [] } }; },
+  main: [
+    (n, x) => { const { y, hull, C, gold } = x, o = [], h = 18 + n * 2; o.push(cyl(6, 3, [0, y, 0], hull), obelisk([0, y + 3, 0], 3.4, h, gold ? GOLD : '#3a2a5a'));
+      o.push(ball(3 + n * .3, [0, y + 3 + h + 4, 0], '#120818', { sp: 1.3, sh: 90, rim: 1.4 }), ring(5 + n * .4, .7, [0, y + 3 + h + 4, 0], VC, Object.assign({ r: [.5, 0, .2] }, glowC(VC, .7))));
+      if (n >= 4) o.push(ring(7 + n * .4, .6, [0, y + 3 + h + 4, 0], '#d08aff', Object.assign({ r: [-.6, 0, .3] }, glowC(VC, .6))));
+      if (n >= 5) o.push(P({ g: 'torus', a: [10, 1.4, 32, 8] }, [0, y + 3 + h + 4, 0], GOLD, { r: [PI / 2, 0, 0], sp: 1 }));
+      return { parts: o, slots: { top: [6, y + 3, 6], side: [0, y + 1, 7.5], back: [-8, y + 3, 0], guns: [] } }; },
+    (n, x) => { const { y, hull, C, gold } = x, o = [], sc = '#3ae88a'; o.push(cyl(5, 3, [0, y, 0], hull), obelisk([0, y + 3, 0], 3, 16, '#2a3a2a'));
+      for (let i = 0; i < (n >= 4 ? 5 : 3); i++) { const a = i / (n >= 4 ? 5 : 3) * TAU; o.push(egg(1.2, 2, 1.2, [Math.cos(a) * 7, y + 10 + (i % 2) * 4, Math.sin(a) * 7], sc, glowC(sc, .5)), cone(.8, 2.4, [Math.cos(a) * 7, y + 8, Math.sin(a) * 7], sc, Object.assign({ r: [PI, 0, 0], noOutline: true }, glowC(sc, .4)))); }
+      o.push(box(1, 18, 1, [6, y + 9, 0], '#3a3f4a', { r: [0, 0, -.2] }, .3), fin([[0, 0], [-8, 2], [-11, -2], [-6, -1]], .8, [8, y + 18, -.4], gold ? GOLD : '#c8ccd4', { sp: 1, sh: 80 }));
+      return { parts: o, slots: { top: [-6, y + 3, 6], side: [0, y + 1, 7.5], back: [-8, y + 3, 0], guns: [] } }; },
+    (n, x) => { const { y, hull, C, gold } = x, o = []; o.push(cyl(5, 3, [0, y, 0], hull), obelisk([0, y + 3, 0], 3, 14, '#3a2a5a'));
+      for (let i = 0; i < (n >= 4 ? 4 : 3); i++) o.push(ring(5 + i * 2.2, .5, [0, y + 6 + i * 3, 0], i % 2 ? '#d0a0ff' : VC, Object.assign({ noOutline: true }, glowC(VC, .6))));
+      if (n >= 5) for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; o.push(obelisk([Math.cos(a) * 11, y, Math.sin(a) * 11], 1.2, 7, GOLD)); }
+      return { parts: o, slots: { top: [6, y + 3, 6], side: [0, y + 1, 7.5], back: [-8, y + 3, 0], guns: [] } }; }
+  ],
+  sec: [
+    (n, S, x) => [ball(1.2, [S.top[0], S.top[1] + 4, S.top[2]], '#120818', { sp: 1.3, rim: 1.4 })].concat(n >= 2 ? [ring(2, .4, [S.top[0], S.top[1] + 4, S.top[2]], VC, Object.assign({ r: [.5, 0, 0] }, glowC(VC, .8)))] : []),
+    (n, S, x) => [egg(.8, 1.4, .8, [S.side[0], S.side[1] + 5, S.side[2]], '#3ae88a', glowC('#3ae88a', .5))].concat(n >= 2 ? [egg(.8, 1.4, .8, [S.back[0], S.back[1] + 7, S.back[2]], '#3ae88a', glowC('#3ae88a', .5))] : []),
+    (n, S, x) => [ring(2, .35, [S.back[0], S.back[1], S.back[2]], VC, glowC(VC, .7))].concat(n >= 2 ? [ring(2.8, .35, [S.back[0], S.back[1] + 1, S.back[2]], '#d0a0ff', glowC(VC, .7))] : [])
+  ] }); } };
+
+/* ---------------- SALVAGE ---------------- */
+const scrap4 = (p, s) => [box(3 * s, 2 * s, 2.4 * s, p, '#8a6a4a', { r: [.3, .5, .2] }, .3), box(2.4 * s, 1.6 * s, 3 * s, [p[0] + 1.6 * s, p[1] + .6 * s, p[2] - 1 * s], '#6a7a8a', { r: [-.4, 1.2, .3] }, .3), cyl(.9 * s, 3 * s, [p[0] - 1.4 * s, p[1] + .4 * s, p[2] + 1.4 * s], '#5a8a5a', { r: [0, 0, 1.2] }), ...gear4([p[0] + .4, p[1] + 1.4 * s, p[2] + .6], 1.1 * s, '#c8a050')];
+F4.salvage = { rot: mp => mp !== 0, build(T, th) { return build4('salvage', T, th, { hull: '#5a6a3a', k: 1.45,
+  base(x) { const { y, hull } = x, o = []; o.push(box(10, 5, 10, [-3, y + 2.5, 0], hull, {}, 1.4), ...scrap4([5, y, 4], 1), box(1.6, 12, 1.6, [-3, y + 11, 0], '#ffd23f', {}, .3), box(16, 1.4, 1.4, [3, y + 17, 0], '#ffd23f', {}, .3), cyl(.2, 6, [10, y + 11, 0], '#3a3f4a'), ...hook4([10, y + 10, 0], .4, '#c8ccd4').slice(0, 1), P({ g: 'torus', a: [1.2, .4, 10, 6, 4] }, [10, y + 10, 0], '#c8ccd4', { r: [PI / 2, 0, 0] }), tube4(1, 7, [-2, y + 6, -4], '#3a3f4a'));
+    return { parts: o, slots: { top: [-3, y + 18, 0], side: [-3, y + 2, 6], back: [-9, y + 4, 0], guns: [[5, y + 6, -4]] } }; },
+  main: [
+    (n, x) => { const { y, hull, C, gold } = x, o = []; o.push(box(12, 10, 10, [-2, y + 5, 0], gold ? mix(hull, GOLD, .4) : '#7a5a3a', { sp: .4 }, 1.6), box(6, 4, 1, [-2, y + 4, 5.2], '#ff7a1a', glowC('#ff6a1a', .6), .6), cyl(1.8, 10, [-5, y + 10, -2], '#5a606c'), ring(1.9, .5, [-5, y + 20, -2], RED));
+      for (let i = 0; i < (n >= 4 ? 6 : 3); i++) o.push(box(3, 1.2, 1.6, [7 + (i % 3) * .4, y + .6 + Math.floor(i / 3) * 1.2, -3 + (i % 3) * 2], GOLD, { sp: 1.2, sh: 80 }, .3));
+      if (n >= 5) o.push(cyl(1.8, 10, [1, y + 10, -2], GOLD, { sp: 1 }), ring(4, .8, [-2, y + 12, 0], GOLD, { sp: 1 }));
+      return { parts: o, slots: { top: [1, y + 10.5, 2], side: [-2, y + 2, 7], back: [-10, y + 4, 0], guns: [] } }; },
+    (n, x) => { const { y, hull, C, gold } = x, o = [], s = 1 + (n - 3) * .2; o.push(box(10, 6, 10, [-4, y + 3, 0], hull, {}, 1.4), box(1.6, 13, 1.6, [-4, y + 12, 0], '#ffd23f', {}, .3), box(18, 1.6, 1.6, [3, y + 19, 0], '#ffd23f', {}, .3));
+      o.push(cyl(.3, 3, [11, y + 16, 0], '#3a3f4a'), P(lathe([[0, 0], [4 * s, 0], [4 * s, 2 * s], [0, 2 * s]], 24), [11, y + 13 - 2 * s, 0], gold ? GOLD : '#c8302a', { sp: .6 }), ring(4 * s, .5, [11, y + 13 - s, 0], '#c8ccd4'), ...scrap4([11, y + 4, 0], .7 * s));
+      return { parts: o, slots: { top: [-4, y + 6.5, -4], side: [-4, y + 2, 6], back: [-10, y + 4, 0], guns: [] } }; },
+    (n, x) => { const { y, hull, C, gold } = x, o = [], r = 3 + n * .5, len = 16 + n * 2; o.push(box(14, 8, 12, [-3, y + 4, 0], hull, {}, 1.6), ...scrap4([-6, y + 8, 3], .8), tube4(r, len, [3, y + 7, 0], gold ? GOLD : '#7a8a6a', { sp: .6 }));
+      for (let i = 0; i < 3; i++) o.push(ringX(r + .4, .8, [5 + i * len * .35, y + 7, 0], i % 2 ? '#8a6a4a' : '#5a606c'));
+      o.push(box(2, 3, 3, [3 + len * .4, y + 7 + r, 0], '#8a6a4a', { r: [.3, 0, .2] }, .3));
+      if (n >= 5) for (const s of [-1, 1]) o.push(box(3, 10, 3, [-3, y - 1, s * 8], '#5a606c', { r: [s * .3, 0, 0] }, .6), box(5, 2, 4, [-2, y - 5, s * 9.6], '#3a3f4a', {}, .5));
+      return { parts: o, slots: { top: [-5, y + 12, -3], side: [-3, y + 2, 7], back: [-11, y + 4, 0], guns: [[3 + len, y + 7, 0]] } }; }
+  ],
+  sec: [
+    (n, S, x) => [box(3, 1.2, 1.6, [S.side[0], S.side[1], S.side[2]], GOLD, { sp: 1.2 }, .3)].concat(n >= 2 ? [box(3, 1.2, 1.6, [S.side[0], S.side[1] + 1.2, S.side[2]], GOLD, { sp: 1.2 }, .3), box(3, 1.2, 1.6, [S.side[0] + 2, S.side[1], S.side[2] - 1], GOLD, { sp: 1.2 }, .3)] : []),
+    (n, S, x) => [P(lathe([[0, 0], [1.6, 0], [1.6, 1], [0, 1]], 16), [S.top[0], S.top[1], S.top[2]], '#c8302a')].concat(n >= 2 ? [ring(1.6, .3, [S.top[0], S.top[1] + .5, S.top[2]], '#c8ccd4'), ...scrap4([S.top[0], S.top[1] - 2.6, S.top[2]], .3)] : []),
+    (n, S, x) => scrap4([S.back[0], S.back[1], S.back[2]], .5).concat(n >= 2 ? S.guns.map(g => ringX(1.6, .6, [g[0] - 1, g[1], g[2]], '#8a6a4a')) : [])
+  ] }); } };
+
+/* ---------------- AEGIS ---------------- */
+const AC = '#ffc81a';
+const hexPlate = (p, r, c, x) => P(lathe([[r, 0], [r, .6]], 6), p, c, Object.assign({ sp: 1, sh: 70 }, x || {}));
+F4.aegis = { rot: mp => mp === 1, build(T, th) { return build4('aegis', T, th, { hull: '#6a5a3a', k: 1.45,
+  base(x) { const { y, hull } = x, o = []; o.push(cyl(5, 4, [0, y, 0], hull), ...[0, 1, 2, 3].map(i => box(1.4, 8, 1.4, [Math.cos(i * PI / 2 + .78) * 4.6, y + 7, Math.sin(i * PI / 2 + .78) * 4.6], '#c8ccd4', { r: [Math.sin(i * PI / 2 + .78) * .25, 0, -Math.cos(i * PI / 2 + .78) * .25] }, .3)), crystal4(2.4, 8, [0, y + 5, 0], AC, { e: .3 }), ring(6, .6, [0, y + 10, 0], AC, Object.assign({ noOutline: true }, glowC(AC, .5))));
+    return { parts: o, slots: { top: [6, y + 3, 5], side: [0, y + 1, 7], back: [-7, y + 3, 0], guns: [] } }; },
+  main: [
+    (n, x) => { const { y, hull, C, gold } = x, o = [], R_ = 9 + n * .6; o.push(cyl(5, 5, [0, y, 0], hull), crystal4(2.6, 9, [0, y + 5, 0], AC, { e: .3 }));
+      for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; o.push(P({ g: 'torus', a: [R_, .5, 32, 6] }, [0, y, 0], gold ? GOLD : AC, Object.assign({ r: [PI / 2, a, 0], s: [1, 1, 1] }, glowC(AC, .4)))); }
+      o.push(ring(R_, .9, [0, y + .5, 0], gold ? GOLD : '#c8ccd4', { sp: .8 }));
+      if (n >= 5) o.push(...[0, 1, 2, 3].map(i => box(2, 10, 2, [Math.cos(i * PI / 2) * (R_ + 1), y + 5, Math.sin(i * PI / 2) * (R_ + 1)], GOLD, { sp: 1 }, .5)));
+      return { parts: o, slots: { top: [R_, y + 2, 3], side: [0, y + 1, R_ + 1], back: [-R_ - 1, y + 3, 0], guns: [] } }; },
+    (n, x) => { const { y, hull, C, gold } = x, o = [], s = 1 + (n - 3) * .2; o.push(box(12, 8, 12, [-3, y + 4, 0], hull, {}, 1.6), tube4(1.6, 8 * s, [3, y + 7, 0], '#c8ccd4', { sp: 1 }), tube4(2.6, 4, [1, y + 7, 0], '#3a3f4a'));
+      o.push(box(2.4, 12 * s, 12 * s, [11 * s + 3, y + 7, 0], gold ? GOLD : AC, { sp: .9, sh: 70 }, 1), box(.6, 8 * s, 8 * s, [12.4 * s + 3, y + 7, 0], '#fff4c0', glowC(AC, .5), .4));
+      for (const z of [-1, 1]) o.push(cyl(1, 6, [-6, y + 8, z * 4], '#3a3f4a'), ball(1.2, [-6, y + 14, z * 4], AC, glowC(AC, .6)));
+      return { parts: o, slots: { top: [-5, y + 8.5, 0], side: [-3, y + 2, 7], back: [-11, y + 4, 0], guns: [[14 * s + 3, y + 7, 0]] } }; },
+    (n, x) => { const { y, hull, C, gold } = x, o = []; o.push(cyl(5, 4, [0, y, 0], hull), cyl(1, 10, [0, y + 4, 0], '#c8ccd4'), ball(2.2, [0, y + 15, 0], '#fff4c0', glowC(AC, .6)));
+      const nd = n >= 4 ? 6 : 4; for (let i = 0; i < nd; i++) { const a = i / nd * TAU; o.push(hexPlate([Math.cos(a) * 9, y + 8 + (i % 2) * 3, Math.sin(a) * 9], 2.6, gold ? GOLD : AC, { r: [PI / 2, -a + PI / 2, 0] }), ball(.8, [Math.cos(a) * 9, y + 8 + (i % 2) * 3, Math.sin(a) * 9], '#fff4c0', glowC(AC, .6))); }
+      if (n >= 5) o.push(ring(11, .8, [0, y + 10, 0], GOLD, { sp: 1 }));
+      return { parts: o, slots: { top: [6, y + 3, 5], side: [0, y + 1, 7], back: [-7, y + 3, 0], guns: [] } }; }
+  ],
+  sec: [
+    (n, S, x) => [ring(2.4, .4, [S.top[0], S.top[1] + 1, S.top[2]], AC, glowC(AC, .5))].concat(n >= 2 ? [ring(3.2, .4, [S.top[0], S.top[1] + 1, S.top[2]], AC, glowC(AC, .5))] : []),
+    (n, S, x) => [box(1, 4, 4, [S.side[0] + 2, S.side[1] + 2, S.side[2]], AC, { sp: .9 }, .4)].concat(n >= 2 ? [cyl(.8, 3, [S.side[0], S.side[1] + 2, S.side[2]], '#c8ccd4', { r: [0, 0, -PI / 2] })] : []),
+    (n, S, x) => [hexPlate([S.back[0], S.back[1] + 6, S.back[2]], 1.8, AC, { r: [PI / 2, PI / 2, 0] })].concat(n >= 2 ? [hexPlate([S.side[0] + 3, S.side[1] + 8, S.side[2]], 1.8, AC, { r: [PI / 2, 0, 0] })] : [])
+  ] }); } };
+
+/* ---------------- COMMAND ---------------- */
+const flag4 = (p, h, c) => [cyl(.35, h, p, '#c8ccd4'), fin([[0, 0], [5, -.6], [4, -1.8], [5, -3], [0, -3]], .3, [p[0], p[1] + h, p[2]], c, { sp: .3 })];
+const plane4 = (p, s, c) => [egg(5 * s, 1.2 * s, 1.2 * s, p, c, { sp: .8 }), box(2 * s, .4 * s, 11 * s, [p[0], p[1], p[2]], c, {}, .2), box(1.4 * s, .3 * s, 4 * s, [p[0] - 4 * s, p[1] + .4 * s, p[2]], c, {}, .1), fin([[0, 0], [-1.6, 2.4], [-2.4, 2.4], [-1.6, 0]], .3, [p[0] - 3.4 * s, p[1], p[2]], c, { s: [s, s, 1] }), egg(1.4 * s, .6 * s, .7 * s, [p[0] + 2.4 * s, p[1] + .8 * s, p[2]], '#5ad8ff', { sp: 1 })];
+F4.command = { rot: mp => mp === 1, build(T, th) { return build4('command', T, th, { hull: '#5a5a3a', k: 1.55,
+  base(x) { const { y, hull } = x, o = []; o.push(box(13, 6, 11, [-1, y + 3, 0], '#6a7a4a', { sp: .3 }, 1.2), box(13.4, 1.4, 11.4, [-1, y + 6, 0], '#4a5a3a', {}, .4), box(4, 3, 1, [2, y + 3, 5.6], '#1e222c', {}, .3));
+    o.push(cyl(2, 2, [-1, y + 6.6, 0], '#3a3f4a'), box(5, 3, 4, [-1, y + 9.6, 0], hull, {}, .8), tube4(.9, 7, [1.4, y + 9.8, 0], '#c8ccd4', { sp: .9 }), ...flag4([-7, y + 6.6, -4], 9, '#e8402e'));
+    return { parts: o, slots: { top: [4, y + 7, -3], side: [-1, y + 2, 6.5], back: [-8, y + 4, 3], guns: [[8.4, y + 9.8, 0]] } }; },
+  main: [
+    (n, x) => { const { y, hull, C, gold } = x, o = []; o.push(box(13, 6, 11, [-1, y + 3, 0], '#6a7a4a', {}, 1.2), cyl(1, 14 + n, [-1, y + 6, 0], '#5a606c'));
+      for (let i = 0; i < (n >= 4 ? 4 : 2); i++) { const a = i / (n >= 4 ? 4 : 2) * TAU; o.push(...horn4([-1 + Math.cos(a) * 1.4, y + 16 + n - (i % 2) * 3, Math.sin(a) * 1.4], 8, 3.4, gold ? GOLD : '#c8ccd4', .25).map(q => Object.assign({}, q, { p: [q.p[0], q.p[1], q.p[2]] }))); }
+      o.push(...flag4([-7, y + 6, -4], 10, '#e8402e'), ...flag4([5, y + 6, 4], 8, '#e8402e'));
+      if (n >= 5) o.push(...flag4([-7, y + 6, 4], 12, GOLD), ball(1.6, [-1, y + 22 + n, 0], GOLD, { sp: 1 }));
+      return { parts: o, slots: { top: [4, y + 7, -3], side: [-1, y + 2, 7], back: [-8, y + 4, 3], guns: [] } }; },
+    (n, x) => { const { y, hull, C, gold } = x, o = [], r = 6 + n; o.push(box(12, 6, 11, [-2, y + 3, 0], '#6a7a4a', {}, 1.2), cyl(1, 6, [-2, y + 6, 0], '#3a3f4a'), box(2, r * 2, r * .4, [-2, y + 13, 0], gold ? GOLD : '#e8e8e8', { r: [0, 0, .25], sp: .8 }, .6), box(.6, r * 1.8, .6, [-1, y + 13, 0], '#ff5a5a', Object.assign({ r: [0, 0, .25] }, glowC('#ff5a5a', .6)), .2));
+      if (n >= 4) o.push(...plane4([4, y + 22, -4], .9, '#c8ccd4'), cyl(4, .6, [4, y + 23.4, -4], '#3a3f4a'));
+      return { parts: o, slots: { top: [3, y + 6.5, -4], side: [-2, y + 2, 6.5], back: [-9, y + 4, 3], guns: [] } }; },
+    (n, x) => { const { y, hull, C, gold } = x, o = []; o.push(cyl(9, 1.4, [0, y, 0], '#3a3f4a'), P({ g: 'torus', a: [8, .6, 28, 6] }, [0, y + 1.4, 0], '#ffd23f', { noOutline: true }), box(6, 6, 6, [-7, y + 3, -6], '#6a7a4a', {}, 1), ...dish4([-7, y + 6, -6], 2.6, WHITE, .5));
+      const np = n >= 5 ? 3 : n >= 4 ? 2 : 1; for (let i = 0; i < np; i++) o.push(...plane4([2 - i * 6, y + 14 + i * 3, (i - 1) * 7], 1.3, gold ? GOLD : '#7a8a5a'), ...mine4([2 - i * 6, y + 11 + i * 3, (i - 1) * 7], .3, '#3a3f4a'));
+      return { parts: o, slots: { top: [6, y + 2, 4], side: [0, y + 1, 9], back: [-7, y + 9, -6], guns: [] } }; }
+  ],
+  sec: [
+    (n, S, x) => flag4([S.top[0], S.top[1], S.top[2]], 6, '#e8402e').concat(n >= 2 ? horn4([S.back[0], S.back[1] + 4, S.back[2]], 5, 2, '#c8ccd4', .3) : []),
+    (n, S, x) => [cyl(.4, 4, S.side, '#3a3f4a'), box(1, 3, 1.2, [S.side[0], S.side[1] + 5, S.side[2]], '#e8e8e8', { r: [0, 0, .25] }, .2)].concat(n >= 2 ? [ball(.7, [S.side[0], S.side[1] + 7, S.side[2]], '#ff5a5a', glowC('#ff5a5a', .8))] : []),
+    (n, S, x) => [box(3, .6, 3, [S.top[0], S.top[1], S.top[2]], '#3a3f4a', {}, .2), box(2, .2, .4, [S.top[0], S.top[1] + .4, S.top[2]], '#ffd23f', {}, .05)].concat(n >= 2 ? plane4([S.top[0], S.top[1] + 9, S.top[2]], .6, '#7a8a5a') : [])
   ] }); } };
 
 const K3 = {
