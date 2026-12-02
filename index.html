@@ -7018,15 +7018,15 @@ A.variant3 = function (tw, kpx) {
   if (VAR.size > 140) VAR.clear(); VAR.set(key, v); return v;
 };
 let budgetT = 0, budgetN = 0;
-function lazyFrame(v, ang) { const i = ((Math.round(ang / TAU * NF) % NF) + NF) % NF; v.lz = v.lz || []; if (v.lz[i]) return v.lz[i];
+function lazyFrame(v, ang) { const i = ((Math.round(-ang / TAU * NF) % NF) + NF) % NF; v.lz = v.lz || []; if (v.lz[i]) return v.lz[i];
   const now = performance.now(); if (now - budgetT > 14) { budgetT = now; budgetN = 0; }
   if (budgetN < 1 || !v.lz.some(Boolean)) { budgetN++; const im = T3.render(v.P.tur, v.turBox, v.k, i / NF * TAU, { outline: .5 }); return v.lz[i] = { img: im, sx: 0, sy: 0, sw: im.width, sh: im.height }; }
   for (let d = 1; d < NF; d++) { const a = v.lz[(i + d) % NF] || v.lz[(i - d + NF) % NF]; if (a) return a; } return null; }
 A.turFrame3 = function (v, ang) {
   if (!v.turBox) return null; if (T3.soft) return lazyFrame(v, ang); if (!v.atlas) { v.atlas = T3.renderAtlas(v.P.tur, v.turBox, v.k, NF, { outline: .5 }) || null; if (!v.atlas) return null; }
-  const i = ((Math.round(ang / TAU * NF) % NF) + NF) % NF, A_ = v.atlas; return { img: A_, sx: (i % A_.cols) * A_.cw, sy: Math.floor(i / A_.cols) * A_.ch, sw: A_.cw, sh: A_.ch };
+  const i = ((Math.round(-ang / TAU * NF) % NF) + NF) % NF, A_ = v.atlas; return { img: A_, sx: (i % A_.cols) * A_.cw, sy: Math.floor(i / A_.cols) * A_.ch, sw: A_.cw, sh: A_.ch };
 };
-function oneFrame(v, ang) { const i = ((Math.round(ang / TAU * NF) % NF) + NF) % NF; v.one = v.one || {}; if (!v.one[i]) { const im = T3.render(v.P.tur, v.turBox, v.k, i / NF * TAU, { outline: .5 }); v.one[i] = { img: im, sx: 0, sy: 0, sw: im.width, sh: im.height }; } return v.one[i]; }
+function oneFrame(v, ang) { const i = ((Math.round(-ang / TAU * NF) % NF) + NF) % NF; v.one = v.one || {}; if (!v.one[i]) { const im = T3.render(v.P.tur, v.turBox, v.k, i / NF * TAU, { outline: .5 }); v.one[i] = { img: im, sx: 0, sy: 0, sw: im.width, sh: im.height }; } return v.one[i]; }
 const GS = 1.5; A.GS3 = GS;
 A.draw3 = function (c, t, a) {
   const m = c.getTransform(), px = Math.hypot(m.a, m.b) * GS, k = A.hiRes ? 7 : Math.max(1.5, Math.min(5, Math.round(px * 2) / 2));
