@@ -3618,7 +3618,7 @@ function spawn(type, wave0, routeKey, offset, mods) {
   const shm = (D.fixed ? (wave > 20 ? hpMul(wave) / hpMul(20) : 1) : hpMul(wave)) * tm;
   const e = { id: nid(), type, D, wave: wave0, route: R, rkey: ri, d: offset || 0, seg: 0, x: -50, y: 0, ang: 0,
     hp: D.hp * m, maxHp: D.hp * m, shield: (D.shield || 0) * shm, maxShield: (D.shield || 0) * shm,
-    armor: Math.min(.85, D.armor + (G.rules.armor || 0) + Math.min(THREAT.armorMax, Math.max(0, th - THREAT.armorStart) * THREAT.armor)), spd: D.spd * (D.air ? 1 : MAP.spd) * (1 + Math.min(.15, .008 * (wave - 1))) * (1 + Math.min(THREAT.spdMax, th * THREAT.spd)) * G.diff.spd * (G.rules.spd || 1), r: D.r, baseAir: !!D.air, air: !!D.air, boss: !!D.boss,
+    armor: Math.min(.85, D.armor + (G.rules.armor || 0) + Math.min(THREAT.armorMax, Math.max(0, th - THREAT.armorStart) * THREAT.armor)), spd: D.spd * (D.air ? 1 : MAP.spd) * (D.layer && !D.boss ? btdSpd(wave) : 1 + Math.min(.15, .008 * (wave - 1))) * (1 + Math.min(THREAT.spdMax, th * THREAT.spd)) * G.diff.spd * (G.rules.spd || 1), r: D.r, baseAir: !!D.air, air: !!D.air, boss: !!D.boss,
     reward: Math.round(D.reward * 1.5 * (1 + .04 * (wave - 1)) * (1 + th * THREAT.reward) * G.diff.reward / Math.sqrt(G.diff.count || 1) * (G.rules.reward != null ? G.rules.reward : 1) * (1 + (G.cm.bountyPct || 0))), leak: Math.ceil(D.leak * (G.diff.leak || 1)), melee: D.melee * (1 + .07 * (wave - 1)),
     slowM: 1, slowT: 0, stunT: 0, stunImm: 0, fz: 0, frozenT: 0, freezeImm: 0, brittle: 0, shatterV: 0,
     melt: 0, meltT: 0, corrode: 0, nan: null, nanTick: 1, burn: null, markV: 0, markT: 0, groundT: 0, rewindImm: 0,
@@ -3676,12 +3676,16 @@ function bossL(e, D, dt) {
 }
 function layerKid(wave, tough) { const L = ['lsprinter', 'zipper', 'overclock', 'bunker', 'hazard', 'prism', 'ceramite', 'ceramite']; return L[Math.max(0, Math.min(L.length - 1, Math.floor(wave / 3) + (tough ? 1 : 0) - 1))]; }
 function layerHpMul(wave) { return wave > 20 ? hpMul(wave) / hpMul(20) : 1; }
+/* BTD6 freeplay ramping: regular layers never gain health; blimps (and Spectre/Dreadnought) only after round 80; everything speeds up after 80; pop cash falls off after 50. */
+function btdHp(r) { if (r <= 80) return 1; let m = 1, prev = 80; for (const [end, k] of [[100, .02], [124, .05], [150, .15], [250, .35], [300, 1], [400, 1.5], [500, 2.5], [1e9, 5]]) { if (r <= prev) break; m += (Math.min(r, end) - prev) * k; prev = end; } return m; }
+function btdSpd(r) { return r <= 80 ? 1 : 1 + (Math.min(r, 150) - 80) * .02 + Math.max(0, r - 150) * .03; }
+function btdCash(r) { return r <= 50 ? 1 : r <= 60 ? .5 : r <= 85 ? .2 : r <= 100 ? .1 : r <= 120 ? .05 : .02; }
 function layerInit(e, D, wave, tm, mods) {
   const fort0 = mods.includes('f');
-  e.hp = e.maxHp = D.hp * DATA.LU * (D.fixed ? hpMul(Math.min(wave, 20)) / hpMul(10) * layerHpMul(wave) : layerHpMul(wave)) * tm * (fort0 ? 2 : 1) * (G.diff.lhp || 1);
+  e.hp = e.maxHp = D.hp * DATA.LU * (D.boss ? (D.fixed ? hpMul(Math.min(wave, 20)) / hpMul(10) * layerHpMul(wave) : layerHpMul(wave)) : D.big ? btdHp(wave) : 1) * tm * (fort0 ? 2 : 1) * (G.diff.lhp || 1);
   e.shield = e.maxShield = (D.shield || 0) * DATA.LU * (e.maxHp / (D.hp * DATA.LU || 1)); e.armor = Math.min(.6, G.rules.armor || 0);
   if (!D.boss && !D.big && (G.threat > 0 || G.diff.elite || G.rules.elite) && Math.random() < Math.min(THREAT.eliteMax, (G.threat || 0) * THREAT.elite + (G.diff.elite || 0) + (G.rules.elite || 0))) mods += Math.random() < .5 ? 'r' : 'f';
-  e.reward = D.reward * (G.diff.reward || 1) * (G.rules.reward != null ? G.rules.reward : 1) * (1 + (G.cm.bountyPct || 0)) * (wave > 30 ? .5 : 1);
+  e.reward = D.reward * (G.diff.reward || 1) * (G.rules.reward != null ? G.rules.reward : 1) * (1 + (G.cm.bountyPct || 0)) * (D.boss ? (wave > 30 ? .5 : 1) : btdCash(wave));
   e.leak = G.rules.leakMul && !D.boss ? Math.max(1, Math.round((DATA.RBE[e.type] || D.leak * 8) * (mods.includes('f') ? 2 : 1))) : Math.ceil(D.leak * (G.diff.leak || 1));
   if (D.big && G.rules.bigHp) { e.hp *= G.rules.bigHp; e.maxHp *= G.rules.bigHp; }
   const fort = mods.includes('f'); if (fort && !fort0) { e.hp *= 2; e.maxHp *= 2; }
