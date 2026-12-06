@@ -901,6 +901,95 @@ body.portrait #rot{display:flex}
 .bpown canvas,.bpnx canvas{height:clamp(32px,calc((100vh - 220px) / 4.6),74px)!important;border-radius:0!important;filter:none!important;margin:-4px 0}
 .bpnx{gap:0}
 
+/* ---- new heroes ---- */
+.hhero2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;max-width:1100px;margin:0 auto;align-items:start;white-space:normal}
+.hhl{position:relative;border-radius:22px;border:4px solid #140f0a;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--hc) 45%,#fff),color-mix(in srgb,var(--hc) 60%,#1a1030));box-shadow:0 6px 0 rgba(0,0,0,.35);overflow:hidden}
+.hhl canvas{display:block;height:min(calc(100vh - 190px),440px);min-height:180px;width:auto;aspect-ratio:1}
+.hlvs{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px}
+.hlvs button{font-family:var(--disp);color:#fff;font-size:14px;-webkit-text-stroke:3px #140f0a;paint-order:stroke fill;border:3px solid #140f0a;border-radius:10px;background:linear-gradient(#6cc6ff,#1f6fd0);padding:2px 8px;cursor:pointer}
+.hlvs button.on{background:linear-gradient(#ffe066,#f29a12)}
+.hhr{display:flex;flex-direction:column;gap:6px;color:#fff;min-width:0}
+.hhr h3{margin:0;font-family:var(--disp);font-weight:400;font-size:clamp(26px,3.4vw,42px);-webkit-text-stroke:6px #140f0a;paint-order:stroke fill;line-height:1}
+.hhr>em{font-style:normal;font-family:var(--disp);color:#ffd23f;-webkit-text-stroke:4px #140f0a;paint-order:stroke fill;font-size:18px}
+.hhr p{margin:0;font-weight:800;font-size:15px;text-shadow:0 2px 0 #140f0a}
+.hcost{font-weight:900;color:#b4ff7a;text-shadow:0 2px 0 #140f0a}
+.hpath{display:flex;flex-direction:column;gap:3px;max-height:min(calc(100vh - 330px),380px);min-height:90px;overflow:auto;background:rgba(10,14,30,.55);border:3px solid #140f0a;border-radius:14px;padding:6px}
+.hpl{display:flex;gap:8px;align-items:flex-start;font-weight:800;font-size:13px;color:#dfe6f2;line-height:1.25}
+.hpl i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--disp);background:#3a4458;border:2.5px solid #140f0a;color:#fff;font-size:13px}
+.hpl.on i,.hhero2 .hpl i{background:linear-gradient(#ffe066,#f29a12)}
+.hp .hpl:not(.on){opacity:.55}.hp .hpl:not(.on) i{background:#3a4458}
+.hroster{display:flex;gap:6px;overflow-x:auto;max-width:1100px;margin:0 auto 8px;padding:4px 2px 6px}
+.hrc{position:relative;flex:none;width:clamp(52px,6.5vw,84px);aspect-ratio:1;border-radius:16px;border:3px solid #140f0a;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--hc) 40%,#fff),color-mix(in srgb,var(--hc) 70%,#140f0a));cursor:pointer;padding:0;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.hrc canvas{width:100%;height:100%}.hrc.on{box-shadow:0 0 0 4px #ffd23f,0 4px 0 rgba(0,0,0,.35)}.hrc.eq::after{content:'✓';position:absolute;right:-4px;top:-6px;background:#2f9e2a;border:2px solid #140f0a;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;color:#fff;font-weight:900}
+.hrc.locked canvas{filter:grayscale(.85) brightness(.55)}.hrc i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:24px}
+.hdeploy.dis{filter:saturate(.3) brightness(.85)}
+@media (max-width:560px){.hhero2{grid-template-columns:1fr}.hhl{margin:0 auto}}
+.hhr p,.hpl span{white-space:normal;overflow-wrap:anywhere}
+.bp.hp{overflow-y:auto}.bp.hp>*{flex:none}.bp.hp .bpp{height:clamp(90px,22vh,170px)}
+.hlv{display:flex;gap:4px;align-items:stretch}
+.hxp{flex:1;position:relative;border:3px solid var(--stroke);border-radius:10px;background:#161d26;overflow:hidden;min-height:30px}
+.hxp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#b4ff7a,#3ac02a)}
+.hxp span{position:relative;display:grid;place-items:center;height:100%;font-family:var(--disp);color:#fff;font-size:clamp(10px,1.1vw,13px);-webkit-text-stroke:3px var(--stroke);paint-order:stroke fill}
+.hbuy{border:3px solid var(--stroke);border-radius:10px;background:linear-gradient(#8df06a,#2f9e2a);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 6px;cursor:pointer;line-height:1}
+.hbuy b,.hbuy span{font-family:var(--disp);font-weight:400;color:#fff;font-size:clamp(10px,1.1vw,13px);-webkit-text-stroke:3px var(--stroke);paint-order:stroke fill}
+.hbuy.poor{filter:saturate(.4) brightness(.8)}.hbuy.poor span{color:#ff6a5a}
+.hab{display:flex;align-items:center;gap:5px;background:linear-gradient(#3d4c62,#2a3546);border:3px solid var(--stroke);border-radius:10px;padding:3px 5px}
+.hab .hai{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--hc);border:2.5px solid var(--stroke);color:#fff;font-size:16px}
+.hat{flex:1;min-width:0;display:flex;flex-direction:column}.hat b{font-family:var(--disp);font-weight:400;color:#fff;font-size:clamp(10px,1.15vw,14px);-webkit-text-stroke:3px var(--stroke);paint-order:stroke fill}
+.hat small{color:#c8d2e0;font-weight:700;font-size:10.5px;line-height:1.15}
+.hab em{font-style:normal;font-family:var(--disp);color:#8996a6;-webkit-text-stroke:3px var(--stroke);paint-order:stroke fill;font-size:12px}
+.hab.lk{opacity:.7}
+.hcast{border:3px solid var(--stroke);border-radius:9px;background:linear-gradient(#8df06a,#2f9e2a);font-family:var(--disp);color:#fff;-webkit-text-stroke:3px var(--stroke);paint-order:stroke fill;font-size:13px;padding:3px 8px;cursor:pointer}
+.hcast.cd{background:linear-gradient(#8996a6,#5a6472)}
+.hshoph{font-family:var(--disp);color:#ffd23f;-webkit-text-stroke:3px var(--stroke);paint-order:stroke fill;text-align:center;font-size:13px}
+.hshop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.hsi{border:2.5px solid var(--stroke);border-radius:8px;background:linear-gradient(#ffd27a,#d88a1a);padding:3px 2px;display:flex;flex-direction:column;align-items:center;cursor:pointer;line-height:1.05}
+.hsi b{font-family:var(--disp);font-weight:400;color:#fff;font-size:11px;-webkit-text-stroke:2.5px var(--stroke);paint-order:stroke fill}
+.hsi span{font-weight:900;color:#fff;font-size:10px;text-shadow:0 1px 0 #000}
+.hsi.lk{filter:grayscale(.8) brightness(.75)}.hsi.poor span{color:#ffb0a0}
+.hpathb{border:3px solid var(--stroke);border-radius:9px;background:linear-gradient(#6cc6ff,#1f6fd0);font-family:var(--disp);color:#fff;-webkit-text-stroke:3px var(--stroke);paint-order:stroke fill;font-size:12px;padding:4px;cursor:pointer}
+.bp.hp .hpath{max-height:none}
+.shc.hero{background:radial-gradient(circle at 50% 40%,#fff3b0,#f2a81a)!important;box-shadow:0 0 0 2px #ffd23f,0 0 12px #ffd23f}
+.shc .htag{position:absolute;left:2px;top:2px;font-style:normal;font-family:var(--disp);font-size:9px;color:#fff;background:#e8502a;border:2px solid var(--stroke);border-radius:6px;padding:0 3px;-webkit-text-stroke:0}
+.herobar .ab .hai{font-size:20px}
+.hrc i{inset:auto;right:3px;bottom:2px;font-size:14px}
+.hlvs button{white-space:nowrap;font-size:12px;padding:1px 6px}
+.hhr .hdeploy{align-self:flex-start;width:auto;min-width:0;margin:4px 0 0;padding-left:28px;padding-right:28px}
+.hhero2{width:100%;box-sizing:border-box}.hhr{overflow:hidden}
+.hsub{max-width:100vw;overflow:hidden}.hsb{min-width:0;max-width:100%}.hroster{max-width:min(1100px,100%)}
+/* ---- BTD6-style map / difficulty / mode select ---- */
+.mtabs{display:flex;justify-content:center;gap:6px;margin:0 auto 10px;flex-wrap:wrap}
+.mtab{font-family:var(--disp);color:#fff;font-size:clamp(13px,1.6vw,19px);-webkit-text-stroke:4px #140f0a;paint-order:stroke fill;border:3px solid #140f0a;border-radius:12px;padding:4px 14px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.35);filter:saturate(.55) brightness(.8)}
+.mtab.t0{background:linear-gradient(#8df06a,#2f9e2a)}.mtab.t1{background:linear-gradient(#6cc6ff,#1f6fd0)}.mtab.t2{background:linear-gradient(#ffb04a,#d86a12)}.mtab.t3{background:linear-gradient(#ff6a6a,#b8222a)}
+.mtab.on{filter:none;transform:translateY(-2px);box-shadow:0 0 0 3px #fff,0 5px 0 rgba(0,0,0,.35)}
+.hmap.locked{opacity:.7;cursor:default}.hmap.locked canvas{filter:grayscale(.9) brightness(.5)}.hml{font-weight:900;font-size:12px;color:#3a2a10}
+.mdrow{display:flex;gap:4px;justify-content:center}
+.mdl{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-style:normal;font-family:var(--disp);font-size:11px;color:#fff;-webkit-text-stroke:2px #140f0a;paint-order:stroke fill;border:2.5px solid #140f0a;background:#4a4f5a;filter:grayscale(1) brightness(.75);opacity:.75}
+.mdl.big{width:32px;height:32px;font-size:15px}
+.mdl.on{filter:none;opacity:1}.mdl.easy.on{background:radial-gradient(circle at 35% 30%,#ffd9a0,#c8782a 60%,#8a4a16)}.mdl.normal.on{background:radial-gradient(circle at 35% 30%,#ffffff,#b8c4d0 60%,#6a7886)}.mdl.hard.on{background:radial-gradient(circle at 35% 30%,#fff6a0,#f2b21a 60%,#a86a0a)}
+.mdl.blk{border-color:#000;box-shadow:0 0 0 2px #000}.mdl.blk.on{background:radial-gradient(circle at 35% 30%,#7a7a7a,#1a1a1a)}
+.mdl.sbx{filter:none;opacity:1;background:#e8c890;-webkit-text-stroke:0}
+.hdiff{max-width:1050px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.dcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.5vw,18px)}
+.dcard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border-radius:18px;border:4px solid #140f0a;background:linear-gradient(color-mix(in srgb,var(--dc) 70%,#fff),color-mix(in srgb,var(--dc) 85%,#140f0a));box-shadow:inset 0 4px 0 rgba(255,255,255,.35),0 6px 0 rgba(0,0,0,.35);cursor:pointer;color:#fff;white-space:normal}
+.dcard:active{transform:translateY(3px)}
+.dcard b{font-family:var(--disp);font-weight:400;font-size:clamp(22px,3vw,36px);-webkit-text-stroke:6px #140f0a;paint-order:stroke fill;line-height:1}
+.dcard small{font-weight:800;font-size:clamp(11px,1.2vw,14px);text-shadow:0 2px 0 #140f0a;text-align:center;line-height:1.2}
+.dcard em{font-style:normal;font-family:var(--disp);font-size:clamp(12px,1.3vw,16px);-webkit-text-stroke:3px #140f0a;paint-order:stroke fill}
+.dmed{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
+.dfoot{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}.dfoot .hhero{flex:0 1 330px;margin:0}
+.dextra{flex:1;display:flex;gap:6px;flex-wrap:wrap}.dextra .hopt{flex:1 1 140px;white-space:normal}
+.hmodes{max-width:1050px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:12px}
+.mchains{display:flex;flex-direction:column;gap:10px;width:100%;align-items:center}
+.mchain{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.marr{font-size:22px;color:#fff;text-shadow:0 2px 0 #140f0a}
+.mnode{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:clamp(96px,12vw,140px);padding:8px 10px;border-radius:16px;border:4px solid #140f0a;background:linear-gradient(color-mix(in srgb,var(--dc) 55%,#fff),color-mix(in srgb,var(--dc) 80%,#140f0a));box-shadow:inset 0 3px 0 rgba(255,255,255,.35),0 5px 0 rgba(0,0,0,.35);cursor:pointer}
+.mnode b{font-family:var(--disp);font-weight:400;color:#fff;font-size:clamp(12px,1.4vw,17px);-webkit-text-stroke:4px #140f0a;paint-order:stroke fill;text-align:center;line-height:1.05}
+.mnode.std{min-width:clamp(140px,18vw,220px);padding:12px}.mnode.std b{font-size:clamp(18px,2.2vw,26px)}
+.mnode.lk{filter:saturate(.25) brightness(.7)}.mnode .lki{position:absolute;right:4px;top:2px;font-size:16px}
+.mnode.got{box-shadow:0 0 0 3px #ffd23f,0 5px 0 rgba(0,0,0,.35)}
+@media (max-height:420px){.dcard{padding:6px}.dcard small{display:none}.mnode{padding:5px 8px}}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#10295a">
@@ -2124,6 +2213,36 @@ D.DIFF = {
   hard:   { name: 'Hard', hp: 1.3, spd: 1.06, credits: 340, integrity: 15, reward: .95, elite: .05, starCap: 3, desc: 'Tougher, faster machines and some elites. Win for a Hard medal.' },
   brutal: { name: 'Brutal', hp: 1.7, spd: 1.12, credits: 300, integrity: 10, reward: .9, elite: .12, starCap: 3, desc: 'Only for masters. Win for a Brutal medal.' }
 };
+/* BTD6-style difficulties and modes. Lives = RBE leaked (leakMul 8 undoes the /8 used by older modes). */
+D.BDIFF = {
+  easy:   { name: 'Easy', col: '#5ad84a', lives: 200, cost: .85, spd: .92, waves: 40, start: 1, medal: 'bronze', desc: 'Cheaper towers, slower machines, 200 lives. Beat round 40.' },
+  normal: { name: 'Medium', col: '#3aa0ff', lives: 150, cost: 1, spd: 1, waves: 60, start: 1, medal: 'silver', desc: 'Normal prices and speed, 150 lives. Beat round 60.' },
+  hard:   { name: 'Hard', col: '#e84a4a', lives: 100, cost: 1.08, spd: 1.1, waves: 80, start: 3, medal: 'gold', desc: 'Pricier towers, faster machines, 100 lives. Start at round 3, beat round 80.' }
+};
+D.BMODES = {
+  easy: [
+    { id: 'standard', name: 'Standard', desc: 'The normal game.' },
+    { id: 'primary', name: 'Primary Only', req: 'standard', desc: 'Only Primary towers (and your hero).', rules: { cat: 'primary' } },
+    { id: 'deflation', name: 'Deflation', req: 'primary', desc: 'Start with $20,000 at round 31. No money from kills or income. Beat round 60.', rules: { credits: 20000, startWave: 31, waves: 60, reward: 0, noIncome: true, noBonus: true } },
+    { id: 'sandbox', name: 'Sandbox', req: 'standard', desc: 'Unlimited money and lives. Test anything. No medal.', rules: { sandbox: true } }],
+  normal: [
+    { id: 'standard', name: 'Standard', desc: 'The normal game.' },
+    { id: 'military', name: 'Military Only', req: 'standard', desc: 'Only Military towers (and your hero).', rules: { cat: 'military' } },
+    { id: 'apopalypse', name: 'Apopalypse', req: 'military', desc: 'Rounds never stop: the next one starts the moment the last has spawned.', rules: { apop: true } },
+    { id: 'reverse', name: 'Reverse', req: 'standard', desc: 'Machines march the track backwards.', rules: { reverse: true } },
+    { id: 'sandbox', name: 'Sandbox', req: 'reverse', desc: 'Unlimited money and lives. Test anything. No medal.', rules: { sandbox: true } }],
+  hard: [
+    { id: 'standard', name: 'Standard', desc: 'The normal game.' },
+    { id: 'magic', name: 'Magic Only', req: 'standard', desc: 'Only Magic towers (and your hero).', rules: { cat: 'magic' } },
+    { id: 'doublehp', name: 'Double HP Haulers', req: 'magic', desc: 'Haulers and every bigger machine have double health.', rules: { bigHp: 2 } },
+    { id: 'halfcash', name: 'Half Cash', req: 'doublehp', desc: 'Half starting cash and half money from everything.', rules: { cashMul: .5, reward: .5, incomeMul: .5 } },
+    { id: 'alternate', name: 'Alternate Rounds', req: 'standard', desc: 'Different, nastier machine mixes every round.', rules: { alt: true } },
+    { id: 'impoppable', name: 'Impoppable', req: 'alternate', desc: 'One life. Towers cost 20% more than Hard.', rules: { lives: 1, costMul: 1.2 / 1.08 } },
+    { id: 'chimps', name: 'C.H.I.M.P.S.', req: 'impoppable', desc: 'One life. No income towers, no tactics cards, no research bonuses, no selling.', rules: { lives: 1, noIncome: true, noCards: true, noSell: true, noRes: true } },
+    { id: 'sandbox', name: 'Sandbox', req: 'standard', desc: 'Unlimited money and lives. Test anything. No medal.', rules: { sandbox: true } }]
+};
+D.MAPCATS = ['Beginner', 'Intermediate', 'Advanced', 'Expert'];
+D.MAPCAT = { approach: 0, serpent: 0, frozen: 0, spiral: 0, alien: 0, twin: 1, jungle: 1, crystal: 1, ashfall: 1, mesa: 1, canyon: 2, toxic: 2, citadel: 2, gauntlet: 3, core: 3 };
 D.STARTER = ['ballistic', 'energy', 'missile', 'cryo', 'flame', 'drone', 'gauss', 'sonic'];
 D.UNLOCK_ORDER = ['scatter', 'mines', 'photon', 'harpoon', 'salvage', 'chrono', 'orbital', 'needle', 'acid', 'disc', 'storm', 'aegis', 'welder', 'hive', 'meteor', 'command', 'void'];
 D.RESEARCH = [
@@ -2143,17 +2262,145 @@ D.RESEARCH = [
   { id: 'hero', cat: 'Command', name: 'Hero Academy', desc: 'Your hero starts 1 level higher', cost: [2, 3, 4] }
 ];
 D.TOWER_UNLOCK_COST = 2;
-D.HERO_COST = { bolt: 4, nova: 6 };
+/* ================= HEROES (BTD6-style): one placeable hero per game, levels 1-20 =================
+   s: level-1 attack, ms: milestones {level: [text, statChanges]}, ab: abilities, buff: passive aura for nearby towers,
+   md: 3D model recipe. Abilities unlock at level 3 and 10 (some heroes have a third at 7). */
 D.HEROES = {
-  iron: { name: 'Captain Ironclad', role: 'Tank · blocks and stuns', col: '#4fa0ff', hp: 760, armor: .3, range: 46, dmg: 30, int: .9, spd: 82, cleave: 3, block: 2, air: false, type: 'phys',
-    a: [{ name: 'Seismic Slam', desc: 'Stuns and damages all machines around him', cd: 16, aim: false, r: 105 }, { name: 'Rally Cry', desc: 'Towers near him get +30% damage and speed for 8s (unlocks at hero level 4)', cd: 30, aim: false, r: 210 }] },
-  vex: { name: 'Lyra Vex', role: 'Sniper · long range', col: '#ff6a8a', hp: 330, armor: .1, range: 285, dmg: 78, int: 1.3, spd: 96, pen: .5, air: true, type: 'phys',
-    a: [{ name: 'Rail Lance', desc: 'A piercing shot through everything in a line', cd: 14, aim: true, r: 40 }, { name: "Hunter's Mark", desc: 'Marks every machine nearby: +35% damage taken (unlocks at hero level 4)', cd: 26, aim: false, r: 330 }] },
-  bolt: { name: 'Bolt', role: 'Engineer · sentries and EMP', col: '#ffc23a', hp: 470, armor: .2, range: 165, dmg: 15, int: .35, spd: 90, air: true, type: 'phys',
-    a: [{ name: 'Sentry Drop', desc: 'Deploys a sentry turret for 16s', cd: 22, aim: true, r: 30 }, { name: 'EMP Grenade', desc: 'Stuns machines and strips shields in an area (unlocks at hero level 4)', cd: 24, aim: true, r: 115 }] },
-  nova: { name: 'Nova', role: 'Mystic · area damage', col: '#c08aff', hp: 370, armor: .1, range: 185, dmg: 36, int: 1, spd: 86, chain: 2, air: true, type: 'energy',
-    a: [{ name: 'Meteor', desc: 'Calls a burning meteor on an area', cd: 18, aim: true, r: 95 }, { name: 'Time Warp', desc: 'A field that slows machines 60% for 5s (unlocks at hero level 4)', cd: 26, aim: true, r: 150 }] }
+  quill: { name: 'Quill', title: 'Rookie Ranger', like: 'Quincy', cost: 245, xr: 1, col: '#3a8ae8', acc: '#ffd23f', pfam: 'needle',
+    role: 'Fires ricochet bolts. A steady all-rounder for any map.',
+    s: { kind: 'bullet', type: 'phys', ground: true, air: true, dmg: 15, int: .62, range: 165 },
+    ms: { 2: ['Bolts hit a little harder'], 4: ['Fires two bolts at once', { shots: 2 }], 6: ['Bolts reveal cloaked machines', { detect: true }], 9: ['Tougher bolts punch through armour', { pen: .25 }],
+      12: ['Ricochet: bolts bounce between 3 machines', { kind: 'chain', chain: 3, chainR: 85, fall: .9, dmg: 34, int: .7 }], 15: ['Bolts bounce between 4 machines', { chain: 4 }], 18: ['Explosive bolts deal extra damage', { dmgMul: 1.25 }], 20: ['Master Ranger: bolts bounce between 6 machines', { chain: 6, dmgMul: 1.3 }] },
+    ab: [{ lv: 3, name: 'Rapid Shot', desc: 'Fires three times faster for 6 seconds.', cd: 45, fx: { t: 'frenzy', rate: 3, dur: 6 } },
+      { lv: 10, name: 'Bolt Storm', desc: 'Rains a storm of bolts on an area.', cd: 60, aim: true, r: 120, fx: { t: 'strike', dmg: 520, type: 'phys', pen: .3 } }],
+    md: { legs: 'biped', body: 'slim', head: 'visor', weapon: 'xbow', extras: ['scarf', 'quiver'] } },
+  ember: { name: 'Ember', title: 'Pyro Mech', like: 'Gwendolin', cost: 325, xr: 1, col: '#e8502a', acc: '#ffb03a', pfam: 'flame',
+    role: 'Short-range flamethrower that sets machines on fire and heats up nearby fire towers.',
+    s: { kind: 'cone', type: 'fire', ground: true, air: false, dmg: 7, int: .3, range: 120, arc: .55, burn: { dps: 8, t: 2 } },
+    buff: [[4, { fams: ['flame', 'acid', 'meteor', 'missile', 'mines'], dmg: .1 }], [13, { fams: ['flame', 'acid', 'meteor', 'missile', 'mines'], dmg: .2 }]],
+    ms: { 4: ['Nearby fire and explosive towers deal +10% damage'], 6: ['Hotter fuel: burns last longer', { burn: { dps: 14, t: 3 } }], 9: ['Wider spray', { arc: .75, range: 130 }],
+      13: ['Nearby fire and explosive towers deal +20% damage'], 16: ['Napalm: leaves burning pools', { pool: 4, zone: { r: 45, dps: 30, t: 3 } }], 20: ['Inferno Queen: burn damage doubled', { burn: { dps: 40, t: 3 }, dmgMul: 1.3 }] },
+    ab: [{ lv: 3, name: 'Firebomb', desc: 'Throws a firebomb that burns everything in an area.', cd: 40, aim: true, r: 90, fx: { t: 'strike', dmg: 160, type: 'fire', burn: { dps: 40, t: 4 } } },
+      { lv: 10, name: 'Heat It Up', desc: 'Towers near Ember deal +50% damage and fire 50% faster for 8 seconds.', cd: 60, r: 220, fx: { t: 'buff', dmg: .5, rate: .5, dur: 8 } }],
+    md: { legs: 'heavy', body: 'barrel', head: 'mono', weapon: 'flamer', extras: ['tanks', 'horns'] } },
+  volt: { name: 'Major Volt', title: 'Artillery Commander', like: 'Striker Jones', cost: 340, xr: 1, col: '#5a7a3a', acc: '#ffd23f', pfam: 'missile',
+    role: 'Lobs mortar shells and commands every explosive tower near him.',
+    s: { kind: 'lob', type: 'blast', ground: true, air: false, dmg: 28, int: 1.3, range: 170, splash: 45 },
+    buff: [[4, { fams: ['missile', 'mines', 'meteor', 'orbital', 'command'], range: .1 }], [9, { fams: ['missile', 'mines', 'meteor', 'orbital', 'command'], range: .1, dmg: .1 }], [15, { fams: ['missile', 'mines', 'meteor', 'orbital', 'command'], range: .15, dmg: .2 }]],
+    ms: { 4: ['Explosive towers near him get +10% range'], 7: ['Bigger shells', { splash: 60 }], 9: ['Explosive towers near him also deal +10% damage'], 12: ['Cluster shells', { bomblets: 4 }], 15: ['Explosive towers near him get +15% range and +20% damage'], 20: ['Field Marshal: shells stun', { stun: .5, dmgMul: 1.4 }] },
+    ab: [{ lv: 3, name: 'Concussive Shell', desc: 'Stuns every machine in a big area for 3 seconds.', cd: 35, aim: true, r: 110, fx: { t: 'strike', dmg: 120, type: 'blast', stun: 3 } },
+      { lv: 10, name: 'Artillery Command', desc: 'Every tower fires immediately and twice as fast for 5 seconds.', cd: 60, fx: { t: 'command', rate: 1, dur: 5 } }],
+    md: { legs: 'tread', body: 'box', head: 'helm', weapon: 'mortar', extras: ['cap', 'antenna'] } },
+  grove: { name: 'Grove', title: 'Bio-Mech Druid', like: 'Obyn Greenfoot', cost: 295, xr: 1, col: '#3a9a4a', acc: '#9aff6a', pfam: 'energy',
+    role: 'Casts nature bolts, grows bramble traps and powers up magic towers.',
+    s: { kind: 'bullet', type: 'energy', ground: true, air: true, dmg: 20, int: .9, range: 160, detect: true },
+    buff: [[1, { cat: 'magic', dmg: .08 }], [11, { cat: 'magic', dmg: .15, rate: .1 }]],
+    ms: { 1: ['Magic towers near Grove deal +8% damage'], 5: ['Nature bolts slow machines', { slow: .75, slowT: 1 }], 8: ['Bolts burst on impact', { splash: 35 }], 11: ['Magic towers near Grove get +15% damage and +10% speed'], 16: ['Spirit bolts', { dmgMul: 1.4, splash: 50 }], 20: ['Guardian of the Grove', { dmgMul: 1.3 }] },
+    ab: [{ lv: 3, name: 'Bramble Trap', desc: 'Grows a bramble patch on the road that shreds machines.', cd: 30, aim: true, r: 45, road: true, fx: { t: 'zone', dps: 90, dur: 8 } },
+      { lv: 10, name: 'Wall of Roots', desc: 'A wall of roots grabs the road and crushes everything that walks into it.', cd: 60, aim: true, r: 70, road: true, fx: { t: 'zone', dps: 420, dur: 10, slow: .3 } }],
+    md: { legs: 'biped', body: 'round', head: 'hood', weapon: 'staff', extras: ['leaves', 'antlers'] } },
+  bulwark: { name: 'Bulwark', title: 'Siege Tank', like: 'Captain Churchill', cost: 900, xr: 1.7, col: '#6a7a5a', acc: '#ffcf3a', pfam: 'missile',
+    role: 'A heavily armed tank. Huge damage, slow to level up.',
+    s: { kind: 'lob', type: 'blast', ground: true, air: true, dmg: 48, int: .9, range: 180, splash: 40, pen: .2 },
+    ms: { 4: ['Armour-piercing rounds', { pen: .45 }], 7: ['Faster reload', { int: .7 }], 11: ['Twin cannons', { dmgMul: 1.4 }], 14: ['Shells shatter armour', { pen: .7 }], 17: ['Heavy shells', { splash: 60, dmgMul: 1.3 }], 20: ['Juggernaut', { dmgMul: 1.5, stun: .3 }] },
+    ab: [{ lv: 3, name: 'Armour Breaker', desc: 'Double damage that ignores all armour for 8 seconds.', cd: 50, fx: { t: 'frenzy', dmg: 2, pen: 1, dur: 8 } },
+      { lv: 10, name: 'Blimp Barrage', desc: 'Fires missiles at the 10 biggest machines for massive damage.', cd: 60, fx: { t: 'barrage', n: 10, dmg: 900 } }],
+    md: { legs: 'tread', body: 'tank', head: 'turret', weapon: 'cannon', extras: ['plates', 'smoke'] } },
+  cipher: { name: 'Cipher', title: 'Hacker', like: 'Benjamin', cost: 540, xr: 1.5, col: '#2a2e3a', acc: '#3aff8a', pfam: 'photon',
+    role: 'Barely fights, but hacks the machines for extra credits every wave.',
+    s: { kind: 'bullet', type: 'energy', ground: true, air: true, dmg: 6, int: .8, range: 140, laser: true, income: 40 },
+    ms: { 1: ['Earns 40 credits at the end of each wave'], 3: ['Earns 60 credits per wave', { income: 60 }], 5: ['Earns 90 credits per wave', { income: 90 }], 7: ['Trojan: hacked machines take +10% damage', { mark: .1, markT: 3 }], 9: ['Earns 130 credits per wave', { income: 130 }],
+      13: ['Earns 180 credits per wave', { income: 180 }], 17: ['Earns 240 credits per wave', { income: 240 }], 20: ['Zero Day: earns 320 credits per wave', { income: 320 }] },
+    ab: [{ lv: 3, name: 'Siphon Funds', desc: 'Drains credits from every machine on screen.', cd: 45, fx: { t: 'siphon', per: 6 } },
+      { lv: 10, name: 'Bank Hack', desc: 'Instantly steals a big pile of credits.', cd: 90, fx: { t: 'income', base: 400, perWave: 40 } }],
+    md: { legs: 'hover', body: 'round', head: 'tv', weapon: 'laptop', extras: ['hoodie', 'antenna'] } },
+  hex: { name: 'Hex', title: 'Curse Weaver', like: 'Ezili', cost: 270, xr: 1.4, col: '#6a2a8a', acc: '#c84aff', pfam: 'void',
+    role: 'Infects machines with a corrupting curse that spreads and eats armour.',
+    s: { kind: 'nanite', type: 'energy', ground: true, air: true, dmg: 6, int: 1, range: 160, splash: 0, slow: .95, slowT: .5, nanite: { dps: 10, max: 3, t: 4, spread: 55, jump: 2, corrode: .1 } },
+    ms: { 4: ['Curse spreads further', { nanite: { dps: 14, max: 4, t: 4, spread: 70, jump: 3, corrode: .15 } }], 8: ['Curse reveals cloaked machines', { detect: true }], 12: ['Stronger curse', { nanite: { dps: 24, max: 5, t: 5, spread: 80, jump: 3, corrode: .2 } }], 16: ['Wider reach', { range: 190 }], 20: ['Grand Hex', { nanite: { dps: 40, max: 6, t: 5, spread: 90, jump: 4, corrode: .3 } }] },
+    ab: [{ lv: 3, name: 'Heartstopper', desc: 'Strips cloaking, self-repair and armour plating from machines near Hex.', cd: 40, r: 220, fx: { t: 'strip' } },
+      { lv: 7, name: 'Curse Totem', desc: 'Plants a totem. Towers near it deal +25% damage for 12 seconds.', cd: 50, aim: true, r: 150, fx: { t: 'totem', dmg: .25, dur: 12 } },
+      { lv: 10, name: 'Blimp Hex', desc: 'Curses the biggest machine: it loses 30% of its health over 6 seconds.', cd: 60, fx: { t: 'execute', pct: .3, n: 1, boss: .08 } }],
+    md: { legs: 'hover', body: 'slim', head: 'skull', weapon: 'totem', extras: ['cloak', 'orbs'] } },
+  titan: { name: 'Titanus', title: 'Giant Ape-Mech', like: 'Pat Fusty', cost: 360, xr: 1.4, col: '#7a5a3a', acc: '#ff7a3a', pfam: 'sonic',
+    role: 'A giant mech that smashes the ground in front of it and roars to rally towers.',
+    s: { kind: 'nova', type: 'phys', ground: true, air: false, dmg: 40, int: 1.25, range: 95, stun: .2 },
+    ms: { 5: ['Bigger slams', { range: 110 }], 8: ['Slams stun longer', { stun: .5 }], 12: ['Heavier fists', { dmgMul: 1.5 }], 16: ['Shockwave', { range: 125, aftershock: .5 }], 20: ['King of the Junkyard', { dmgMul: 1.4, stun: .8 }] },
+    ab: [{ lv: 3, name: 'Rallying Roar', desc: 'Towers near Titanus deal +60% damage for 10 seconds.', cd: 45, r: 220, fx: { t: 'buff', dmg: .6, dur: 10 } },
+      { lv: 10, name: 'Big Squeeze', desc: 'Grabs the biggest machine in range and crushes it.', cd: 45, fx: { t: 'grab', dmg: 5000, boss: 1500 } }],
+    md: { legs: 'heavy', body: 'ape', head: 'ape', weapon: 'fists', extras: ['shoulders'] } },
+  solara: { name: 'Solara', title: 'Sun Priestess', like: 'Adora', cost: 450, xr: 1.7, col: '#f0c83a', acc: '#ffffff', pfam: 'photon',
+    role: 'Fires piercing sun bolts and can sacrifice credits to grow stronger.',
+    s: { kind: 'rail', type: 'energy', ground: true, air: true, dmg: 32, int: .95, range: 180, pierce: 2, laser: true },
+    ms: { 5: ['Bolts pierce 3 machines', { pierce: 3 }], 8: ['Bolts reveal cloaked machines', { detect: true }], 11: ['Faster bolts', { int: .75 }], 14: ['Bolts pierce 5 machines', { pierce: 5 }], 17: ['Radiant bolts', { dmgMul: 1.4 }], 20: ['True Sun God', { dmgMul: 1.5, pierce: 8 }] },
+    ab: [{ lv: 3, name: 'Judgement', desc: 'Strikes the 8 strongest machines anywhere on the map.', cd: 35, fx: { t: 'barrage', n: 8, dmg: 260, type: 'energy' } },
+      { lv: 7, name: 'Offering', desc: 'Spends 15% of your credits; Solara gains that much XP.', cd: 20, fx: { t: 'offering', pct: .15 } },
+      { lv: 10, name: 'Ball of Light', desc: 'Summons a ball of light that burns machines near Solara for 15 seconds.', cd: 60, fx: { t: 'orb', dps: 260, dur: 15, r: 170 } }],
+    md: { legs: 'hover', body: 'slim', head: 'crest', weapon: 'staff', extras: ['halo', 'wings'] } },
+  nyx: { name: 'Admiral Nyx', title: 'Minelayer Admiral', like: 'Admiral Brickell', cost: 405, xr: 1.4, col: '#2a4a8a', acc: '#ffcf3a', pfam: 'mines',
+    role: 'Seeds the road with smart mines and gives towers rapid-fire orders.',
+    s: { kind: 'mines', type: 'blast', ground: true, air: false, dmg: 45, int: 2, range: 150, splash: 45, maxMines: 5 },
+    ms: { 5: ['More mines', { maxMines: 7 }], 9: ['Mines rearm faster', { int: 1.5 }], 13: ['Cluster mines', { bomblets: 4 }], 17: ['EMP charges stun', { stun: .6 }], 20: ['Fleet Admiral', { dmgMul: 1.5, maxMines: 10 }] },
+    ab: [{ lv: 3, name: 'Fleet Orders', desc: 'Towers near Nyx fire 50% faster for 10 seconds.', cd: 45, r: 220, fx: { t: 'buff', rate: .5, dur: 10 } },
+      { lv: 7, name: 'Mega Mine', desc: 'Drops a huge mine on the road.', cd: 45, aim: true, r: 100, road: true, fx: { t: 'strike', dmg: 900, type: 'blast', delay: 1.2 } },
+      { lv: 10, name: 'Blackout Mines', desc: 'Every mine she has out explodes with a stunning pulse.', cd: 60, fx: { t: 'global', dmg: 200, stun: 2, r: 260 } }],
+    md: { legs: 'biped', body: 'v', head: 'helm', weapon: 'anchor', extras: ['coat', 'cap'] } },
+  etienne: { name: 'Wing Lead', title: 'Drone Master', like: 'Etienne', cost: 385, xr: 1, col: '#3a7a8a', acc: '#62ffd0', pfam: 'drone',
+    role: 'Commands attack drones and lets nearby towers see cloaked machines.',
+    s: { kind: 'drones', type: 'phys', ground: true, air: true, drones: 2, dmg: 11, int: .55, range: 150, detect: true },
+    buff: [[8, { all: true, detect: true }]],
+    ms: { 5: ['Three drones', { drones: 3 }], 8: ['Towers near him can see cloaked machines'], 11: ['Four drones with rockets', { drones: 4, rockets: true }], 15: ['Stronger drones', { dmgMul: 1.4 }], 20: ['Sky Marshal: six drones', { drones: 6, dmgMul: 1.3 }] },
+    ab: [{ lv: 3, name: 'Drone Swarm', desc: 'Launches four extra drones that hunt for 15 seconds.', cd: 45, fx: { t: 'sentries', n: 4, dmg: 18, dur: 15 } },
+      { lv: 10, name: 'Strike UCAV', desc: 'A heavy strike drone patrols for 20 seconds, shredding the biggest machines.', cd: 60, fx: { t: 'sentries', n: 1, dmg: 140, dur: 20, big: true } }],
+    md: { legs: 'biped', body: 'slim', head: 'goggles', weapon: 'remote', extras: ['backpack', 'drone'] } },
+  blade: { name: 'Blade', title: 'Sword Android', like: 'Sauda', cost: 270, xr: 1.4, col: '#c8d0dc', acc: '#3ae8ff', pfam: 'disc',
+    role: 'A melee fighter. Place her right next to the road.',
+    s: { kind: 'cone', type: 'phys', ground: true, air: false, dmg: 14, int: .35, range: 85, arc: 1.1, pellets: 2 },
+    ms: { 4: ['Faster slashes', { int: .3 }], 7: ['Twin blades', { pellets: 3 }], 11: ['Slashes cause bleeding', { burn: { dps: 20, t: 2 } }], 15: ['Longer reach', { range: 100 }], 20: ['Blade Saint', { dmgMul: 1.8, pellets: 4 }] },
+    ab: [{ lv: 3, name: 'Leaping Strike', desc: 'Leaps to a spot and cuts everything there.', cd: 25, aim: true, r: 75, fx: { t: 'strike', dmg: 260, type: 'phys', pen: .3 } },
+      { lv: 10, name: 'Blade Dance', desc: 'Slashes every machine within a wide area three times.', cd: 50, r: 260, fx: { t: 'global', dmg: 300, hits: 3, ground: true } }],
+    md: { legs: 'biped', body: 'slim', head: 'visor', weapon: 'blade', extras: ['ponytail', 'blade2'] } },
+  psyche: { name: 'Psyche', title: 'Telekinetic', like: 'Psi', cost: 450, xr: 1.5, col: '#8a4ae8', acc: '#ff6af0', pfam: 'void',
+    role: 'Attacks any machine anywhere on the map with telekinetic force.',
+    s: { kind: 'snipe', type: 'energy', ground: true, air: true, dmg: 34, int: 1.2, range: 2000, detect: true },
+    ms: { 5: ['Faster blasts', { int: 1 }], 8: ['Blasts stun', { stun: .4 }], 12: ['Crushing force', { dmgMul: 1.5 }], 16: ['Mind lock', { stun: .8, int: .8 }], 20: ['Ascended Mind', { dmgMul: 1.6 }] },
+    ab: [{ lv: 3, name: 'Psychic Blast', desc: 'A blast that stuns and damages everything in an area.', cd: 40, aim: true, r: 110, fx: { t: 'strike', dmg: 240, type: 'energy', stun: 2 } },
+      { lv: 10, name: 'Psionic Scream', desc: 'Every machine on the map is damaged and slowed.', cd: 60, fx: { t: 'global', dmg: 400, slow: .5, dur: 4 } }],
+    md: { legs: 'hover', body: 'round', head: 'brain', weapon: 'orb', extras: ['halo2'] } },
+  gizmo: { name: 'Gizmo', title: 'Gadget Merchant', like: 'Geraldo', cost: 340, xr: 1, col: '#c8843a', acc: '#ffd23f', pfam: 'ballistic',
+    role: 'Sells gadgets from his shop. Each wave restocks it.',
+    s: { kind: 'bullet', type: 'phys', ground: true, air: true, dmg: 10, int: .9, range: 150 },
+    ms: { 1: ['Opens the Gadget Shop'], 5: ['Shop: Spike Trap'], 8: ['Shop: Overclock Tonic'], 11: ['Shop: Integrity Patch'], 14: ['Shop: Rocket Crate'], 17: ['Better blaster', { dmgMul: 2 }], 20: ['Shop: Golden Idol'] },
+    ab: [{ lv: 1, name: 'Gadget Shop', desc: 'Buy gadgets: sentries, traps, tonics and more. Stock refills every wave.', cd: 1, fx: { t: 'shop' } }],
+    md: { legs: 'wheel', body: 'box', head: 'tophat', weapon: 'pack', extras: ['backpack', 'monocle'] } },
+  raven: { name: 'Raven', title: 'Spirit Mage', like: 'Corvus', cost: 405, xr: 1, col: '#3a3a5a', acc: '#7af0ff', pfam: 'storm',
+    role: 'Chains spirit lightning between machines and casts powerful spells.',
+    s: { kind: 'chain', type: 'energy', ground: true, air: true, dmg: 22, int: 1, range: 160, chain: 3, chainR: 85, fall: .9, detect: true },
+    ms: { 5: ['Chains to 4 machines', { chain: 4 }], 9: ['Spirit sparks stun', { stun: .2 }], 13: ['Chains to 6 machines', { chain: 6 }], 17: ['Stronger spirit', { dmgMul: 1.5 }], 20: ['Spirit Lord', { dmgMul: 1.4, chain: 8 }] },
+    ab: [{ lv: 3, name: 'Soul Mend', desc: 'Repairs 5 reactor integrity.', cd: 90, fx: { t: 'heal', n: 5 } },
+      { lv: 7, name: 'Haste', desc: 'Every tower fires 30% faster for 10 seconds.', cd: 60, r: 3000, fx: { t: 'buff', rate: .3, dur: 10 } },
+      { lv: 10, name: 'Spirit Raven', desc: 'Summons a spirit raven that hunts for 20 seconds.', cd: 60, fx: { t: 'orb', dps: 320, dur: 20, r: 260 } }],
+    md: { legs: 'hover', body: 'slim', head: 'beak', weapon: 'staff', extras: ['cloak', 'feathers'] } },
+  rosa: { name: 'Rosa', title: 'Jetpack Engineer', like: 'Rosalia', cost: 395, xr: 1.4, col: '#e85a8a', acc: '#ffd23f', pfam: 'photon',
+    role: 'Flies on a jetpack, firing lasers and grenades.',
+    s: { kind: 'bullet', type: 'energy', ground: true, air: true, dmg: 18, int: .55, range: 170, laser: true },
+    ms: { 4: ['Grenade shots explode', { splash: 30 }], 8: ['Faster lasers', { int: .45 }], 12: ['Lasers pierce armour', { pen: .35 }], 16: ['Twin lasers', { shots: 2 }], 20: ['Ace Engineer', { dmgMul: 1.6 }] },
+    ab: [{ lv: 3, name: 'Jetpack Strike', desc: 'Swoops on an area and bombs it.', cd: 35, aim: true, r: 90, fx: { t: 'strike', dmg: 300, type: 'blast' } },
+      { lv: 10, name: 'Overdrive Laser', desc: 'Fires four times faster and hits harder for 7 seconds.', cd: 55, fx: { t: 'frenzy', rate: 4, dmg: 1.5, dur: 7 } }],
+    md: { legs: 'biped', body: 'slim', head: 'goggles', weapon: 'blaster', extras: ['jetpack', 'ponytail'] } }
 };
+D.HERO_ORDER = ['quill', 'ember', 'volt', 'grove', 'bulwark', 'cipher', 'hex', 'titan', 'solara', 'nyx', 'etienne', 'blade', 'psyche', 'gizmo', 'raven', 'rosa'];
+D.HERO_COST = { ember: 3, volt: 3, grove: 3, bulwark: 6, cipher: 5, hex: 4, titan: 4, solara: 6, nyx: 5, etienne: 4, blade: 3, psyche: 6, gizmo: 4, raven: 5, rosa: 5 };
+D.SHOP = [
+  { id: 'sentry', lv: 1, name: 'Sentry Turret', desc: 'A turret that fires for 30 seconds.', cost: 120, stock: 3, fx: { t: 'sentries', n: 1, dmg: 22, dur: 30 } },
+  { id: 'spikes', lv: 5, name: 'Spike Trap', desc: 'Spikes on the road shred machines for 20 seconds.', cost: 90, stock: 3, road: true, fx: { t: 'zone', dps: 70, dur: 20, r: 45 } },
+  { id: 'tonic', lv: 8, name: 'Overclock Tonic', desc: 'Every tower fires 25% faster for 15 seconds.', cost: 260, stock: 1, fx: { t: 'buff', rate: .25, dur: 15, r: 3000 } },
+  { id: 'patch', lv: 11, name: 'Integrity Patch', desc: 'Repairs 10 reactor integrity.', cost: 300, stock: 1, fx: { t: 'heal', n: 10 } },
+  { id: 'rockets', lv: 14, name: 'Rocket Crate', desc: 'Rockets hit the 6 strongest machines.', cost: 400, stock: 2, fx: { t: 'barrage', n: 6, dmg: 500 } },
+  { id: 'idol', lv: 20, name: 'Golden Idol', desc: 'Machines near the idol are slowed by 50% for 30 seconds.', cost: 500, stock: 1, road: true, fx: { t: 'zone', dps: 0, slow: .5, dur: 30, r: 90 } }
+];
+D.TCAT = { ballistic: 'primary', scatter: 'primary', needle: 'primary', disc: 'primary', flame: 'primary', mines: 'primary', missile: 'military', gauss: 'military', harpoon: 'military', orbital: 'military', meteor: 'military', drone: 'military',
+  energy: 'magic', cryo: 'magic', sonic: 'magic', chrono: 'magic', photon: 'magic', acid: 'magic', storm: 'magic', void: 'magic', welder: 'magic', salvage: 'support', aegis: 'support', hive: 'support', command: 'support' };
 D.CHALLENGES = [
   { id: 'iron', name: 'Iron Reactor', desc: 'The reactor has 1 integrity. One leak and it is over.', rules: { integrity: 1 } },
   { id: 'budget', name: 'Shoestring', desc: 'No wave-clear bonus. Spend wisely.', rules: { noBonus: true } },
@@ -2232,34 +2479,6 @@ D.ACH = [{ id: 'apex', name: 'Apex Predator', desc: 'Raise a tower to level 20',
   { id: 'threat8', name: 'Provoked', desc: 'Reach threat 8', icon: '☠' }
 ];
 /* ---------- hero talents (pick 1 of 2 at levels 2/4/6/8/10) ---------- */
-D.TAL_LV = [2, 4, 6, 8, 10];
-D.HERO_TAL = {
-  iron: [
-    [{ id: 'i_plate', name: 'Reinforced Plating', icon: '🛡', desc: '+20% health, +15% armor', fx: { hp: .2, armor: .15 } }, { id: 'i_fists', name: 'Heavy Fists', icon: '👊', desc: '+30% damage', fx: { dmg: .3 } }],
-    [{ id: 'i_wall', name: 'Shield Wall', icon: '🧱', desc: 'Blocks 2 more machines', fx: { block: 2 } }, { id: 'i_whirl', name: 'Whirlwind', icon: '🌀', desc: 'Each swing hits 2 more machines', fx: { cleave: 2 } }],
-    [{ id: 'i_spike', name: 'Spiked Armor', icon: '🦔', desc: 'Machines fighting him take damage every second', fx: { thorns: .8 } }, { id: 'i_wind', name: 'Second Wind', icon: '💨', desc: 'Regenerates 2% health per second even in combat', fx: { regen: .02 } }],
-    [{ id: 'i_after', name: 'Aftershock', icon: '💥', desc: 'Abilities +50% damage and +25% radius', fx: { abilDmg: .5, abilR: .25 } }, { id: 'i_cmd', name: 'Commander', icon: '🎖', desc: 'Towers within 150 of him deal +15% damage', fx: { aura: .15 } }],
-    [{ id: 'i_jugg', name: 'Juggernaut', icon: '🗿', desc: '+50% health, returns 7s faster when downed', fx: { hp: .5, respawn: 7 } }, { id: 'i_quake', name: 'Earthbreaker', icon: '🌋', desc: 'Abilities recharge 35% faster; hits can stun', fx: { cdr: .35, stun: .15 } }]],
-  vex: [
-    [{ id: 'v_aim', name: 'Steady Aim', icon: '🎯', desc: '20% chance to crit for 2.5× damage', fx: { crit: .2 } }, { id: 'v_draw', name: 'Quick Draw', icon: '⚡', desc: 'Attacks 30% faster', fx: { rate: .3 } }],
-    [{ id: 'v_hollow', name: 'Hollow Points', icon: '🔩', desc: '+35% damage', fx: { dmg: .35 } }, { id: 'v_eagle', name: 'Eagle Eye', icon: '🦅', desc: '+25% range', fx: { range: .25 } }],
-    [{ id: 'v_rico', name: 'Ricochet', icon: '↯', desc: 'Shots bounce to 1 more machine', fx: { chain: 1 } }, { id: 'v_cryo', name: 'Cryo Rounds', icon: '❄', desc: 'Shots slow machines by 30%', fx: { slow: .3 } }],
-    [{ id: 'v_lance', name: 'Overcharged Lance', icon: '🔱', desc: 'Abilities +60% damage', fx: { abilDmg: .6 } }, { id: 'v_track', name: 'Tracker', icon: '🛰', desc: 'Abilities recharge 30% faster', fx: { cdr: .3 } }],
-    [{ id: 'v_dead', name: 'Deadeye', icon: '👁', desc: '+25% crit chance and crits deal 3.5×', fx: { crit: .25, critMul: 1 } }, { id: 'v_exec', name: 'Executioner', icon: '💀', desc: 'Double damage to machines under 30% health', fx: { execute: 1 } }]],
-  bolt: [
-    [{ id: 'b_rapid', name: 'Rapid Fire', icon: '⚡', desc: 'Attacks 35% faster', fx: { rate: .35 } }, { id: 'b_chassis', name: 'Tough Chassis', icon: '🛡', desc: '+30% health, +10% armor', fx: { hp: .3, armor: .1 } }],
-    [{ id: 'b_life', name: 'Long-life Sentries', icon: '🔋', desc: 'Sentries last 8s longer', fx: { sentryT: 8 } }, { id: 'b_arc', name: 'Arc Rounds', icon: '↯', desc: 'Shots arc to 1 more machine', fx: { chain: 1 } }],
-    [{ id: 'b_twin', name: 'Twin Sentries', icon: '👯', desc: 'Sentry Drop deploys 2 sentries', fx: { sentry2: 1 } }, { id: 'b_scrap', name: 'Scrapper', icon: '🔧', desc: '+40% damage', fx: { dmg: .4 } }],
-    [{ id: 'b_boom', name: 'Big Boom', icon: '💣', desc: 'Abilities +30% damage and +40% radius', fx: { abilDmg: .3, abilR: .4 } }, { id: 'b_field', name: 'Overclock Field', icon: '📡', desc: 'Towers within 150 of him deal +15% damage', fx: { aura: .15 } }],
-    [{ id: 'b_mega', name: 'Mega Sentries', icon: '🤖', desc: 'Sentries deal double damage', fx: { sentryDmg: 1 } }, { id: 'b_charge', name: 'Recharger', icon: '🔄', desc: 'Abilities recharge 40% faster', fx: { cdr: .4 } }]],
-  nova: [
-    [{ id: 'n_focus', name: 'Focus', icon: '🔮', desc: '+30% damage', fx: { dmg: .3 } }, { id: 'n_arc', name: 'Arc Mastery', icon: '↯', desc: 'Bolts chain to 1 more machine', fx: { chain: 1 } }],
-    [{ id: 'n_wild', name: 'Wildfire', icon: '🔥', desc: 'Attacks set machines on fire', fx: { burn: .4 } }, { id: 'n_chill', name: 'Chill', icon: '❄', desc: 'Attacks slow machines by 25%', fx: { slow: .25 } }],
-    [{ id: 'n_big', name: 'Bigger Meteors', icon: '☄', desc: 'Abilities +35% radius', fx: { abilR: .35 } }, { id: 'n_med', name: 'Meditation', icon: '🧘', desc: 'Abilities recharge 30% faster', fx: { cdr: .3 } }],
-    [{ id: 'n_inf', name: 'Inferno', icon: '🌋', desc: 'Abilities +60% damage', fx: { abilDmg: .6 } }, { id: 'n_ley', name: 'Leyline', icon: '✨', desc: 'Towers within 150 of her deal +15% damage', fx: { aura: .15 } }],
-    [{ id: 'n_star', name: 'Starfall', icon: '🌠', desc: 'Meteor strikes twice', fx: { meteor2: 1 } }, { id: 'n_over', name: 'Overload', icon: '⚡', desc: 'Bolts chain to 2 more machines, +25% damage', fx: { chain: 2, dmg: .25 } }]]
-};
-/* ---------- hero gear ---------- */
 D.GEAR_SLOTS = ['weapon', 'armor', 'core'];
 D.GEAR_BASE = {
   weapon: [{ n: 'Plasma Edge', icon: '🗡', k: 'dmg', v: .12 }, { n: 'Targeting Lens', icon: '🔭', k: 'crit', v: .07 }, { n: 'Servo Gauntlet', icon: '🦾', k: 'rate', v: .1 }],
@@ -2358,12 +2577,6 @@ D.COS = {
     { id: 'shatter', name: 'Deep Freeze', rar: 'rare' }, { id: 'lightning', name: 'Thunderstruck', rar: 'epic' }, { id: 'ghost', name: 'Spirit Release', rar: 'epic' },
     { id: 'fireworks', name: 'Fireworks', rar: 'legendary' }, { id: 'implode', name: 'Singularity', rar: 'legendary' }, { id: 'starburst', name: 'Supernova', rar: 'legendary' }
   ],
-  hero: [
-    { id: 'iron_crimson', hero: 'iron', name: 'Crimson Guard', rar: 'rare', mat: ['#e8343e', .55] }, { id: 'iron_gold', hero: 'iron', name: 'Golden Commander', rar: 'legendary', mat: ['#ffc83a', .62], anim: 'shimmer' },
-    { id: 'vex_arctic', hero: 'vex', name: 'Arctic Hunter', rar: 'rare', mat: ['#e8f4ff', .55] }, { id: 'vex_shadow', hero: 'vex', name: 'Shadow Operative', rar: 'legendary', mat: ['#1a1a24', .75, '#2a2a34'], pat: 'circuit', patCol: ['#ff3a6a'], anim: 'pulse' },
-    { id: 'bolt_jade', hero: 'bolt', name: 'Jade Engineer', rar: 'rare', mat: ['#2ad89a', .55] }, { id: 'bolt_chrome', hero: 'bolt', name: 'Chrome Mech', rar: 'legendary', mat: ['#eef4fa', .62], anim: 'shimmer' },
-    { id: 'nova_solar', hero: 'nova', name: 'Solar Oracle', rar: 'rare', mat: ['#ffb02a', .55] }, { id: 'nova_cosmos', hero: 'nova', name: 'Cosmic Seer', rar: 'legendary', mat: ['#141a3a', .75, '#0a0e24'], anim: 'stars' }
-  ],
   reactor: [
     { id: 'r_crimson', name: 'Crimson Core', rar: 'rare', base: '#3a2a2a', ring: '#e8343e', metal: '#7a5a5a', core: '#ff5a4a' },
     { id: 'r_jade', name: 'Jade Heart', rar: 'rare', base: '#2a3a32', ring: '#2ad89a', metal: '#5a7a6a', core: '#5affb8' },
@@ -2377,18 +2590,18 @@ D.COS = {
     { id: 't_sun', name: 'Sunforged', rar: 'legendary' }, { id: 't_legend', name: 'Living Legend', rar: 'legendary' }, { id: 't_crown', name: 'Solar Sovereign', rar: 'legendary' }, { id: 't_unbroken', name: 'The Unbroken', rar: 'legendary' }
   ]
 };
-D.COS_KIND = { skin: 'Tower skin', trail: 'Shot trail', impact: 'Impact effect', kill: 'Kill effect', hero: 'Hero skin', reactor: 'Reactor skin', title: 'Title' };
+D.COS_KIND = { skin: 'Tower skin', trail: 'Shot trail', impact: 'Impact effect', kill: 'Kill effect', reactor: 'Reactor skin', title: 'Title' };
 /* reward shorthands: 'skin:gold' cosmetic, 'dust:20', 'gear:1.2' (gear roll boost), 'stars:1' */
 D.SEASONS = [
   { id: 's1', name: 'Season 1 · Ironfall', col: '#e8b020', cost: 10, tiers: 30, xp: 900, blurb: 'Military steel, camo and fire.',
     free: ['dust:10', 'trail:embers', 'dust:10', 'gear:.3', 'skin:arctic', 'dust:15', 'title:t_recruit', 'gear:.4', 'dust:15', 'skin:desert', 'dust:15', 'impact:shock', 'gear:.5', 'dust:20', 'kill:confetti', 'dust:20', 'gear:.5', 'skin:jungle', 'dust:20', 'title:t_sentinel', 'gear:.6', 'dust:25', 'trail:frost', 'dust:25', 'gear:.7', 'reactor:r_crimson', 'dust:30', 'gear:.8', 'stars:1', 'skin:hazard'],
-    prem: ['skin:crimson', 'dust:20', 'hero:iron_crimson', 'gear:.8', 'trail:goldspark', 'dust:25', 'title:t_iron', 'kill:coins', 'gear:1', 'skin:carbon', 'dust:30', 'impact:goldburst', 'hero:vex_arctic', 'gear:1', 'skin:navy', 'dust:30', 'kill:shatter', 'title:t_scrap', 'gear:1.2', 'skin:obsidian', 'dust:35', 'impact:inferno', 'gear:1.4', 'kill:lightning', 'title:t_titan', 'dust:40', 'gear:1.6', 'stars:2', 'hero:iron_gold', 'skin:molten'] },
+    prem: ['skin:crimson', 'dust:20', 'dust:25', 'gear:.8', 'trail:goldspark', 'dust:25', 'title:t_iron', 'kill:coins', 'gear:1', 'skin:carbon', 'dust:30', 'impact:goldburst', 'dust:25', 'gear:1', 'skin:navy', 'dust:30', 'kill:shatter', 'title:t_scrap', 'gear:1.2', 'skin:obsidian', 'dust:35', 'impact:inferno', 'gear:1.4', 'kill:lightning', 'title:t_titan', 'dust:40', 'gear:1.6', 'stars:2', 'dust:25', 'skin:molten'] },
   { id: 's2', name: 'Season 2 · Neon Frontier', col: '#2affd8', cost: 12, tiers: 30, xp: 1000, blurb: 'Circuits, synthwave and holograms.',
-    free: ['dust:15', 'trail:pixel', 'dust:15', 'gear:.5', 'skin:chrome', 'dust:20', 'title:t_ace', 'gear:.6', 'dust:20', 'impact:cryoshatter', 'dust:20', 'kill:pixels', 'gear:.7', 'dust:25', 'trail:toxic', 'dust:25', 'gear:.8', 'reactor:r_jade', 'dust:25', 'hero:bolt_jade', 'gear:.9', 'dust:30', 'impact:pixelpop', 'dust:30', 'gear:1', 'title:t_warden', 'dust:35', 'gear:1.1', 'stars:1', 'skin:jade'],
-    prem: ['skin:circuit', 'dust:25', 'trail:plasma', 'gear:1', 'hero:vex_shadow', 'dust:30', 'title:t_neon', 'kill:ghost', 'gear:1.2', 'skin:synthwave', 'dust:35', 'impact:starfall', 'hero:bolt_chrome', 'gear:1.3', 'reactor:r_gold', 'dust:35', 'kill:implode', 'trail:stardust', 'gear:1.5', 'skin:frostfire', 'dust:40', 'impact:prism', 'gear:1.6', 'reactor:r_void', 'title:t_legend', 'dust:45', 'gear:1.8', 'stars:2', 'kill:fireworks', 'skin:holo'] },
+    free: ['dust:15', 'trail:pixel', 'dust:15', 'gear:.5', 'skin:chrome', 'dust:20', 'title:t_ace', 'gear:.6', 'dust:20', 'impact:cryoshatter', 'dust:20', 'kill:pixels', 'gear:.7', 'dust:25', 'trail:toxic', 'dust:25', 'gear:.8', 'reactor:r_jade', 'dust:25', 'dust:25', 'gear:.9', 'dust:30', 'impact:pixelpop', 'dust:30', 'gear:1', 'title:t_warden', 'dust:35', 'gear:1.1', 'stars:1', 'skin:jade'],
+    prem: ['skin:circuit', 'dust:25', 'trail:plasma', 'gear:1', 'dust:25', 'dust:30', 'title:t_neon', 'kill:ghost', 'gear:1.2', 'skin:synthwave', 'dust:35', 'impact:starfall', 'dust:25', 'gear:1.3', 'reactor:r_gold', 'dust:35', 'kill:implode', 'trail:stardust', 'gear:1.5', 'skin:frostfire', 'dust:40', 'impact:prism', 'gear:1.6', 'reactor:r_void', 'title:t_legend', 'dust:45', 'gear:1.8', 'stars:2', 'kill:fireworks', 'skin:holo'] },
   { id: 's3', name: 'Season 3 · Solar Crown', col: '#ffb02a', cost: 14, tiers: 30, xp: 1100, blurb: 'Gold, starlight and the heart of a sun.',
-    free: ['dust:20', 'trail:goldspark', 'dust:20', 'gear:.8', 'hero:nova_solar', 'dust:25', 'gear:.9', 'kill:coins', 'dust:25', 'impact:goldburst', 'dust:25', 'gear:1', 'skin:navy', 'dust:30', 'trail:stardust', 'dust:30', 'gear:1.1', 'kill:starburst', 'dust:30', 'title:t_sun', 'gear:1.2', 'dust:35', 'impact:starfall', 'dust:35', 'gear:1.3', 'reactor:r_gold', 'dust:40', 'gear:1.4', 'stars:2', 'skin:gold'],
-    prem: ['skin:solar', 'dust:30', 'trail:rainbow', 'gear:1.3', 'hero:nova_cosmos', 'dust:35', 'title:t_unbroken', 'kill:starburst', 'gear:1.5', 'skin:galaxy', 'dust:40', 'impact:prism', 'trail:petals', 'gear:1.6', 'reactor:r_sun', 'dust:40', 'kill:fireworks', 'gear:1.8', 'skin:holo', 'dust:45', 'impact:inferno', 'gear:2', 'title:t_crown', 'dust:50', 'gear:2.2', 'reactor:r_void', 'gear:2.4', 'stars:3', 'skin:molten', 'skin:frostfire'] }
+    free: ['dust:20', 'trail:goldspark', 'dust:20', 'gear:.8', 'dust:25', 'dust:25', 'gear:.9', 'kill:coins', 'dust:25', 'impact:goldburst', 'dust:25', 'gear:1', 'skin:navy', 'dust:30', 'trail:stardust', 'dust:30', 'gear:1.1', 'kill:starburst', 'dust:30', 'title:t_sun', 'gear:1.2', 'dust:35', 'impact:starfall', 'dust:35', 'gear:1.3', 'reactor:r_gold', 'dust:40', 'gear:1.4', 'stars:2', 'skin:gold'],
+    prem: ['skin:solar', 'dust:30', 'trail:rainbow', 'gear:1.3', 'dust:25', 'dust:35', 'title:t_unbroken', 'kill:starburst', 'gear:1.5', 'skin:galaxy', 'dust:40', 'impact:prism', 'trail:petals', 'gear:1.6', 'reactor:r_sun', 'dust:40', 'kill:fireworks', 'gear:1.8', 'skin:holo', 'dust:45', 'impact:inferno', 'gear:2', 'title:t_crown', 'dust:50', 'gear:2.2', 'reactor:r_void', 'gear:2.4', 'stars:3', 'skin:molten', 'skin:frostfire'] }
 ];
 D.SEASON_CH = [
   { id: 'kills', text: 'Destroy {n} machines', stat: 'kills', goals: [500, 2000, 6000], xp: [600, 1200, 2400] },
@@ -2752,6 +2965,7 @@ const DATA = root.IS_DATA;
 const { MAPS, FAM, ENEMY, TRAITS, WAVES, ABIL, PERKS, RANKS, ULTRA, ULTRA_XP, ULTRA_BONUS, COSMIC, CHOICE, KIND_S, THREAT, DIFF, CARDS, HEROES, CHALLENGES } = DATA;
 const W = 1280, H = 900;
 const FAM_KEYS = Object.keys(FAM);
+for (const k in HEROES) { const H0 = HEROES[k]; FAM['h_' + k] = { name: H0.name, short: H0.name, cost: H0.cost, color: H0.col, role: H0.role, desc: H0.role, hero: k, common: {}, base: [Object.assign({}, H0.s), {}, {}], branches: [0, 1, 2].map(i => ({ name: H0.name, key: 'h' + i, mul: 1, levels: [] })) }; }
 const COSTMUL = [1, .75, 1.1, 1.8, 2.2, 2.7, 3.3, 3.9, 4.6, 5.6].concat(DATA.MASTERY.cost);
 const MASTERY = DATA.MASTERY, MAXLV = 20;
 function masteryOf(L) { const n = Math.max(0, L - 10), o = { dmg: n * MASTERY.dmg, rate: n * MASTERY.rate, range: n * MASTERY.range, ult: 0 }; for (const k in MASTERY.ms) if (L >= +k) { const m = MASTERY.ms[k]; o.dmg += m.dmg || 0; o.rate += m.rate || 0; o.range += m.range || 0; o.ult += m.ult || 0; } return o; }
@@ -2800,13 +3014,15 @@ function setupMapFeatures() {
   (T.props || []).forEach((pp, k) => { const m = routeAt(pp.r || 0, pp.f), off = pp.off || 0; PROPS0.push({ id: k + 1, k: pp.k, x: Math.round(m.x - Math.sin(m.ang) * off), y: Math.round(m.y + Math.cos(m.ang) * off), rx: m.x, ry: m.y, route: pp.r || 0, d: m.d, cd: pp.cd || 40 }); });
   if (T.k === 'crystals') { for (let tries = 0; tries < 600 && CRYSTALS.length < (T.n || 3); tries++) { const x = 140 + rnd() * (W - 280), y = 120 + rnd() * (H - 240), nd = nearestGround(x, y).d; if (nd < 70 || nd > 150) continue; if (POOLS.some(q => Math.hypot(x - q.x, y - q.y) < q.r + 50) || CRYSTALS.some(c => Math.hypot(x - c.x, y - c.y) < 260)) continue; CRYSTALS.push({ x: Math.round(x), y: Math.round(y), r: 105 }); } }
 }
-function setMap(i) {
-  MAP = MAPS[i]; MAP.index = i;
+function setMap(i, rev) {
+  MAP = MAPS[i]; MAP.index = i; MAP.cat = (DATA.MAPCAT || {})[MAP.key] || 0;
   if (MAP.smooth && !MAP._sm) { MAP.routes = MAP.routes.map(r => chaikin(r, 2)); MAP._sm = true; }
+  if (!MAP._fwd) MAP._fwd = MAP.routes; MAP.routes = rev ? MAP._fwd.map(r => r.slice().reverse()) : MAP._fwd; MAP.rev = !!rev;
   ROUTES = MAP.routes.map(buildRoute);
   AIR = buildRoute(MAP.air);
   const last = MAP.routes[0][MAP.routes[0].length - 1];
   REACTOR = { x: last[0] + 7, y: last[1] };
+  if (rev) { let k = MAP.routes[0].length - 1; while (k > 0 && (MAP.routes[0][k][0] < 30 || MAP.routes[0][k][0] > W - 30 || MAP.routes[0][k][1] < 30 || MAP.routes[0][k][1] > H - 30)) k--; const q = MAP.routes[0][k]; REACTOR = { x: Math.max(50, Math.min(W - 50, q[0])), y: Math.max(50, Math.min(H - 50, q[1])) }; }
   if (!MAP.pads || !MAP.pads.length) MAP.pads = autoPads(MAP);
   PADS = MAP.pads.map((p, k) => ({ id: k, x: p[0], y: p[1] }));
   const seen = new Set(); GROUND_SEGS = [];
@@ -2890,8 +3106,8 @@ function levelNote(fam, branch, level) { if (level > 10) { const ms = MASTERY.ms
 /* ---------------- WAVES ---------------- */
 function hpMul(w) { return (1 + .10 * (w - 1) + .012 * (w - 1) * (w - 1)) * Math.pow(1.03, Math.max(0, w - 25)) * Math.min(1.6, 1 + .032 * (w - 1)); }
 const UNLOCK = [['assault', 1, 3], ['runner', 2, 3], ['walker', 3, 2], ['shield', 4, 2], ['air', 5, 2], ['micro', 6, 2], ['crawler', 6, 1], ['stealth', 7, 2], ['saboteur', 8, 1], ['splitter', 3, 2], ['berserker', 4, 2], ['borer', 6, 2], ['stalker', 7, 2], ['mirror', 8, 2], ['gunship', 9, 1], ['guardian', 11, 1], ['carrier', 12, 1], ['warlord', 15, 1], ['sprinter', 5, 2], ['salamander', 6, 2], ['bastion', 8, 2], ['conductor', 9, 2], ['adapter', 12, 1]];
-function genWave(n) {
-  let seed = n * 9301 + 49297; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+function genWave(n, salt) {
+  let seed = n * 9301 + 49297 + (salt || 0) * 7919; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   const tiers = [['overclock', 1], ['bunker', 6], ['frostbot', 6], ['insulated', 7], ['tungsten', 8], ['hazard', 9], ['prism', 11], ['ceramite', 11], ['hauler', 13], ['spectre', 17], ['ltitan', 16], ['omega', 19], ['dreadnought', 30]];
   const pool = tiers.filter(t => t[1] <= n), g = []; let t = 0;
   const groups = 3 + Math.min(3, Math.floor(n / 15));
@@ -2905,11 +3121,12 @@ function genWave(n) {
   if (n % 10 === 0) { boss = DATA.LBOSSES[(n / 10) % DATA.LBOSSES.length]; g.push([boss, 1, 6, 6, 'x']); }
   return { tip: boss ? 'ENDLESS BOSS: ' + ENEMY[boss].name : 'Endless wave ' + n + ': ' + [...new Set(g.map(x => ENEMY[x[0]].name))].join(', '), g, boss, gen: true };
 }
+function altWave(n) { const W = genWave(n + 2, 3); W.g = W.g.map(g => { const E = ENEMY[g[0]]; return E && !E.big && !E.boss ? [g[0], Math.max(4, Math.round(g[1] * (n < 10 ? .4 : .65))), g[2] * .8, g[3], g[4], (g[5] || '') + (n >= 8 && n % 3 === 0 ? 'c' : '') + (n >= 10 && n % 4 === 1 ? 'r' : '')] : g; }); W.tip = 'Alternate round ' + n + ': ' + [...new Set(W.g.map(x => ENEMY[x[0]].name))].join(', '); return W; }
 const WORLD = ['leviathan', 'hivequeen', 'titan'];
 function getWave(n) {
   if (G && G.exp) { const ex = G.exp, W0 = genWave(n + ex.offset), W_ = { tip: W0.tip, g: W0.g.slice() }; if (n === ex.len && ex.boss) { W_.g.push([ex.boss, 1, 1, 4, 'x']); W_.boss = ex.boss; W_.tip = 'WORLD BOSS: ' + ENEMY[ex.boss].name + '. ' + TRAITS[ENEMY[ex.boss].traits[1]]; } return W_; }
   if (n > WAVES.length && n % 25 === 0) { const W0 = genWave(n), b = WORLD[(n / 25 - 1) % 3]; return { tip: 'WORLD BOSS: ' + ENEMY[b].name, boss: b, g: W0.g.concat([[b, 1, 1, 5, 'x']]) }; }
-  let base = n <= WAVES.length ? WAVES[n - 1] : genWave(n); const th = MAP && MAP.theme;
+  let base = G && G.rules && G.rules.alt ? altWave(n) : n <= WAVES.length ? WAVES[n - 1] : genWave(n); const th = MAP && MAP.theme;
   if (DATA.WAVES_LAYERED) { if (base.g.some(x => /^BOSS_/.test(x[0]))) { const mi = Math.max(0, MAPS.indexOf(MAP)), B = DATA.LBOSSES, bk = MAP.final ? { BOSS_A: 'leviathan', BOSS_B: 'titan' } : { BOSS_A: B[mi % B.length], BOSS_B: B[(mi + 3) % B.length] }; base = { tip: base.tip, boss: null, g: base.g.map(x => bk[x[0]] ? [bk[x[0]]].concat(x.slice(1)) : x) }; const b = base.g.find(x => ENEMY[x[0]].boss); base.boss = b[0]; base.tip = 'BOSS: ' + ENEMY[b[0]].name + '! ' + (TRAITS[b[0]] || ''); } return base; }
   if (!th || G.mode === 'expedition') return base;
   const W_ = { tip: base.tip, boss: base.boss, g: base.g.slice() };
@@ -2926,21 +3143,21 @@ const noop = () => {};
 const hooks = { fx: noop, sfx: noop, toast: noop, blocked: () => false };
 let G = null;
 function newGame(mapIndex, mode, opts) {
-  if (mapIndex != null) setMap(mapIndex);
   opts = opts || {};
+  { const rv = !!(opts.rules && opts.rules.reverse); if (mapIndex != null || (MAP && MAP.rev !== rv)) setMap(mapIndex != null ? mapIndex : MAP.index, rv); }
   const df = DIFF[opts.diff] || DIFF.normal, res = opts.res || {}, rules = opts.rules || {};
   G = {
     fmR: opts.mastery || {}, links: [], linkT: 0, props: PROPS0.map(p => Object.assign({}, p, { cdT: 0, actT: 0 })), tw: { t: 0, cracks: 0, broken: 0, tide: 0, gasT: 0, ventT: 8, zones: TWZ.map(z => Object.assign({}, z, { hp: 1, grow: z.k === 'creep' ? .4 : 1 })) },
     diffKey: opts.diff || 'normal', diff: df, res, rules, challenge: opts.challenge || null, unlocked: opts.unlocked ? new Set(opts.unlocked) : null,
     cm: { typeDmg: {}, famDmg: {}, famRate: {}, combo: {}, kindMods: [] }, cards: [], cardOffer: null, rerolls: res.reroll || 0, sentries: [], hero: null,
-    time: 0, credits: Math.round((rules.credits || df.credits) + (res.credits || 0) * 60), integrity: rules.integrity || (df.integrity + (res.integrity || 0) * 3), wave: 0, state: 'play', nextId: 1, mode: mode || 'campaign', map: MAP.index,
+    time: 0, credits: Math.round((rules.credits || df.credits) * (rules.cashMul || 1) + (res.credits || 0) * 60), integrity: rules.integrity || (df.integrity + (res.integrity || 0) * 3), wave: 0, state: 'play', nextId: 1, mode: mode || 'campaign', map: MAP.index,
     enemies: [], towers: [], projectiles: [], robots: [], zones: [], fields: [], strikes: [], mines: [], delayed: [], holes: [], midasT: 0,
     spawners: [], countdown: 0, auto: false, cds: { orbital: 0, emp: 0, squad: 0 },
     stats: { killed: 0, earned: 0, built: 0, wavesDone: 0, maxLevel: 0, maxTower: '', combos: 0, elites: 0, ultras: 0, cosmics: 0, leaks: 0, early: 0, abil: 0, sold: 0, types: {}, maxTowers: 0, keystones: 0 },
     event: null, crate: null, barricades: [], waveAlive: {}, resistToastT: -9, bossDisplaceT: -9, haste: 0, threat: 0, threatShown: 0
   };
   G.exp = opts.exp || null; G.relics = (opts.relics || []).slice();
-  if (opts.hero) G.hero = makeHero(opts.hero, opts.heroGear);
+  G.heroPick = opts.hero && HEROES[opts.hero] && !rules.noHero ? opts.hero : null;
   if (rules.startWave) G.wave = rules.startWave - 1;
   for (const id of G.relics) { const Rl = DATA.RELICS.find(r => r.id === id); if (Rl) applyFx(Rl.fx, null); }
   if (G.cm.startCredits) G.credits += G.cm.startCredits;
@@ -2976,8 +3193,10 @@ function build(where, fam) {
   const legacy = typeof where === 'number', p = legacy ? PADS[where] : where;
   if (!p) return 'Invalid spot';
   if (legacy && G.towers.some(t => t.pad === where)) return 'Spot occupied';
-  if (G.unlocked && !G.unlocked.has(fam)) return 'Tower locked: unlock it in Research';
-  if (G.rules.only && !G.rules.only.includes(fam)) return 'Not allowed in this challenge';
+  const HK = FAM[fam] && FAM[fam].hero;
+  if (HK) { if (G.heroPick !== HK) return 'That hero is not equipped'; if (G.towers.some(o => o.hero)) return 'Only one hero per game'; }
+  else if (G.unlocked && !G.unlocked.has(fam)) return 'Tower locked: unlock it in Research';
+  if (!HK && G.rules.only && !G.rules.only.includes(fam)) return 'Not allowed in this mode';
   if (G.rules.maxTowers && G.towers.filter(x => !x.sub).length >= G.rules.maxTowers) return 'Tower limit reached (' + G.rules.maxTowers + ')';
   const bad = canPlace(p.x, p.y); if (bad) return bad;
   const hi = highAt(p.x, p.y), c = buildCost(fam, p.x, p.y);
@@ -2989,9 +3208,11 @@ function build(where, fam) {
     kills: 0, assists: 0, bossKills: 0, waves: 0, xp: 0, rank: 0, maxHit: 0, mods: {}, perks: [], offers: [], ultra: false, ultT: 0, ultMax: 1, odT: 0, empT: 0, empDmg: 0, empRate: 0, casts: 0 };
   if (hi) { t.high = true; t.x = hi.x; t.y = hi.y; }
   if (G.freeBuilds > 0) { G.freeBuilds--; G.credits += c; t.invested = 0; hooks.toast('Prefab Kit: free tower!', 'good'); }
+  if (HK) { t.hero = HK; t.hlvl = 1; t.hxp = 0; t.hab = HEROES[HK].ab.map(a => a.lv <= 1 ? 0 : a.cd * .3); t.stock = {}; t.call = HEROES[HK].name; }
   t.tiers = [0, 0, 0]; t.tm = {}; t.wave0 = G.wave; G.towers.push(t); G.stats.built++; (G.stats.types || (G.stats.types = {}))[t.fam] = 1; G.stats.maxTowers = Math.max(G.stats.maxTowers || 0, G.towers.filter(o => !o.sub).length);
   refreshTower(t);
   for (let k = 0; k < Math.min(2, G.cm.startLevel || 0); k++) { t.level++; t.offers = []; refreshTower(t); }
+  if (HK) refreshAllForHero();
   hooks.sfx('build'); hooks.fx('build', { x: t.x, y: t.y });
   return t;
 }
@@ -3238,10 +3459,10 @@ function updateCosmic(t, dt) {
   if (t.ultT > 0) t.ultT = Math.max(0, t.ultT - dt);
 }
 function jamOf(t) { if (!G.jams || !G.jams.length) return 1; for (const j of G.jams) if (Math.hypot(j.x - t.x, j.y - t.y) < j.D.jam.r) return j.D.jam.m; return 1; }
-function rateOf(t) { return jamOf(t) * ((G.event && G.event.k === 'surge' ? .3 : 0) + (t.mRate || 0) + RES('rate') * .03 + (G.cm.allRate || 0) + (G.cm.famRate[t.fam] || 0) + (t.sub ? COSMIC.bonus.rate : 0) + 1 + t.buffR + (t.pRate || 0) + RANKS[t.rank || 0].rate + (t.ultra ? ULTRA_BONUS.rate : 0) + (t.odT > 0 ? t.odRate : 0) + (t.empT > 0 ? t.empRate : 0)); }
+function rateOf(t) { return jamOf(t) * ((G.event && G.event.k === 'surge' ? .3 : 0) + (t.mRate || 0) + RES('rate') * .03 + (G.cm.allRate || 0) + (G.cm.famRate[t.fam] || 0) + (t.sub ? COSMIC.bonus.rate : 0) + 1 + t.buffR + (t.pRate || 0) + RANKS[t.rank || 0].rate + (t.ultra ? ULTRA_BONUS.rate : 0) + (t.odT > 0 ? t.odRate : 0) + (t.empT > 0 ? t.empRate : 0) + (t.hbR || 0) + (t.frzT > 0 && t.frz && t.frz.rate ? t.frz.rate - 1 : 0)); }
 function dmgFactor(t, e) {
   let f = 1 + (t.high ? .1 : 0) + (t.mDmg || 0) + RES('dmg') * .04 + (G.cm.allDmg || 0) + (G.cm.famDmg[t.fam] || 0) + (G.cm.typeDmg[t.s.type] || 0) + (t.sub ? COSMIC.bonus.dmg : 0) + (t.pDmg || 0) + RANKS[t.rank || 0].dmg + (t.ultra ? ULTRA_BONUS.dmg : 0) + (t.odT > 0 ? t.odDmg : 0) + (t.empT > 0 ? t.empDmg : 0);
-  if (G.hero && G.hero.m && G.hero.m.aura && G.hero.dead <= 0 && Math.hypot(t.x - G.hero.x, t.y - G.hero.y) < 150) f += G.hero.m.aura;
+  f += t.hbD || 0; if (t.frzT > 0 && t.frz && t.frz.dmg) f += t.frz.dmg - 1;
   if (t.ace) f += .1;
   { const fr = G.fmR[t.fam] || 0; if (fr >= 1) f += fr >= 4 ? .08 : .03; }
   if (t.linkB) f += t.linkB;
@@ -3283,7 +3504,7 @@ function undo() {
 function sellValue(t) { return Math.floor(t.invested * (.7 + RES('refund') * .05)); }
 function sell(id) {
   let t = towerById(id); if (!t) return 'No tower';
-  if (G.rules.noSell) return 'Selling is disabled in this challenge';
+  if (G.rules.noSell) return 'Selling is disabled in this mode';
   G.stats.sold = (G.stats.sold || 0) + 1; G.undo = null;
   if (t.sub) t = towerById(t.parent) || t;
   if (t.cosmic) { for (const sid of t.subs) { const st = towerById(sid); if (!st) continue; G.robots.forEach(r => { if (r.owner === st.id) killRobot(r, true); }); G.robots = G.robots.filter(r => r.owner !== st.id); G.mines = G.mines.filter(m => m.src !== st.id); G.towers = G.towers.filter(x => x !== st); } }
@@ -3292,7 +3513,7 @@ function sell(id) {
   G.robots.forEach(r => { if (r.owner === t.id) killRobot(r, true); });
   G.robots = G.robots.filter(r => r.owner !== t.id);
   G.mines = G.mines.filter(m => m.src !== t.id);
-  G.towers = G.towers.filter(x => x !== t);
+  G.towers = G.towers.filter(x => x !== t); if (t.hero) refreshAllForHero();
   hooks.sfx('sell'); hooks.fx('sell', { x: t.x, y: t.y });
   hooks.toast('Sold for ' + v + ' credits', 'info');
   return v;
@@ -3308,7 +3529,7 @@ function setRally(id, x, y) {
 function trackMax(t) { if (t.level > G.stats.maxLevel) { G.stats.maxLevel = t.level; G.stats.maxTower = towerName(t); } }
 
 function refreshTower(t, preview) {
-  const base = statsFor(t.fam, t.branch, t.level), m = t.mods || {}, v = k => (CHOICE[k] || KEYSTONE[k] || !PERKS[k]) ? 0 : (m[k] || 0) * PERKS[k].v;
+  const base = t.hero ? heroStats(t) : statsFor(t.fam, t.branch, t.level), m = t.mods || {}, v = k => (CHOICE[k] || KEYSTONE[k] || !PERKS[k]) ? 0 : (m[k] || 0) * PERKS[k].v;
   t.pDmg = v('dmg'); t.pRate = v('rate'); t.pRange = v('range'); t.pCrit = v('crit') + (base.crit ? 0 : 0); t.pCritD = v('critd'); t.pPen = v('pen');
   t.pBoss = v('boss'); t.pAir = v('air'); t.pShield = v('shield'); t.pExec = v('exec'); t.pFirst = v('first'); t.pChill = v('chill');
   t.pBounty = v('bounty'); t.pXp = v('xp'); t.pIncome = v('income');
@@ -3326,7 +3547,9 @@ function refreshTower(t, preview) {
   const baseRange = t.s.range;
   const rm = (1 + MS.range + (t.high ? .2 : 0) + ((G.fmR[t.fam] || 0) >= 3 ? .05 : 0) + t.pRange + RES('range') * .04 + (G.cm.allRange || 0) + (t.ultra ? ULTRA_BONUS.range : 0) + (t.sub ? COSMIC.bonus.range : 0)) * (G.event && G.event.k === 'storm' ? .78 : 1);
   if (rm !== 1) t.s.range = Math.round(baseRange * rm);
-  t.offers = makeOffers(t);
+  t.offers = t.hero ? [] : makeOffers(t);
+  if (t.hero && t.frzT > 0 && t.frz && t.frz.pen) t.s.pen = t.frz.pen;
+  applyHeroBuff(t);
   if (preview) return;
   const s = t.s;
   if (s.kind === 'drones') { while (t.drones.length < s.drones) t.drones.push({ x: t.x, y: t.y - 20, ang: 0, cd: Math.random() * .5, ph: Math.random() * 6.28, shots: 0, tgt: 0 }); }
@@ -3362,7 +3585,7 @@ function layoutRobots(t) {
 
 /* ---------- waves ---------- */
 function canCallWave() { return G.state === 'play' && G.wave < totalWaves() && G.spawners.every(sp => sp.done); }
-function earlyBonus() { return !G.rules.noBonus && G.wave > 0 && G.countdown > 0 ? Math.min(40, Math.ceil(G.countdown * 1.6)) : 0; }
+function earlyBonus() { return !G.rules.noBonus && !G.rules.apop && G.wave > 0 && G.countdown > 0 ? Math.min(40, Math.ceil(G.countdown * 1.6)) : 0; }
 function launchWave() {
   if (!canCallWave()) return false;
   if (G.wave > 0 && remainingCount() > 0) G.stats.early = (G.stats.early || 0) + 1;
@@ -3459,7 +3682,8 @@ function layerInit(e, D, wave, tm, mods) {
   e.shield = e.maxShield = (D.shield || 0) * DATA.LU * (e.maxHp / (D.hp * DATA.LU || 1)); e.armor = Math.min(.6, G.rules.armor || 0);
   if (!D.boss && !D.big && (G.threat > 0 || G.diff.elite || G.rules.elite) && Math.random() < Math.min(THREAT.eliteMax, (G.threat || 0) * THREAT.elite + (G.diff.elite || 0) + (G.rules.elite || 0))) mods += Math.random() < .5 ? 'r' : 'f';
   e.reward = D.reward * (G.diff.reward || 1) * (G.rules.reward != null ? G.rules.reward : 1) * (1 + (G.cm.bountyPct || 0)) * (wave > 30 ? .5 : 1);
-  e.leak = Math.ceil(D.leak * (G.diff.leak || 1));
+  e.leak = G.rules.leakMul && !D.boss ? Math.max(1, Math.round((DATA.RBE[e.type] || D.leak * 8) * (mods.includes('f') ? 2 : 1))) : Math.ceil(D.leak * (G.diff.leak || 1));
+  if (D.big && G.rules.bigHp) { e.hp *= G.rules.bigHp; e.maxHp *= G.rules.bigHp; }
   const fort = mods.includes('f'); if (fort && !fort0) { e.hp *= 2; e.maxHp *= 2; }
   e.camo = D.camo || mods.includes('c'); e.regrow = mods.includes('r'); e.fort = fort; e.mods = mods;
   if (e.camo) e.cloaked = true;
@@ -3489,12 +3713,12 @@ function bossPhase(e) {
   }
 }
 /* ---------- save & resume (between waves only) ---------- */
-const TK = ['tiers', 'tm', 'wave0', 'call', 'medals', 'ace', 'id', 'pad', 'x', 'y', 'fam', 'branch', 'level', 'invested', 'prio', 'rally', 'dmgDealt', 'earned', 'kills', 'assists', 'bossKills', 'waves', 'xp', 'rank', 'maxHit', 'mods', 'perks', 'ultra', 'ultT', 'ultMax', 'casts', 'cosmic', 'sub', 'parent', 'subs', 'from', 'ultReadyNote', 'ver'];
+const TK = ['hero', 'hlvl', 'hxp', 'hab', 'stock', 'tiers', 'tm', 'wave0', 'call', 'medals', 'ace', 'id', 'pad', 'x', 'y', 'fam', 'branch', 'level', 'invested', 'prio', 'rally', 'dmgDealt', 'earned', 'kills', 'assists', 'bossKills', 'waves', 'xp', 'rank', 'maxHit', 'mods', 'perks', 'ultra', 'ultT', 'ultMax', 'casts', 'cosmic', 'sub', 'parent', 'subs', 'from', 'ultReadyNote', 'ver'];
 function canSave() { return G && G.state === 'play' && !G.enemies.some(e => !e.dead) && !G.spawners.some(sp => !sp.done) && !G.cardOffer; }
 function saveState() {
   if (!canSave()) return null;
   const towers = G.towers.map(t => { const o = {}; for (const k of TK) if (t[k] !== undefined) o[k] = t[k]; if (t.cosmic) o.s = t.s; return o; });
-  const h = G.hero ? { type: G.hero.type, lvl: G.hero.lvl, xp: G.hero.xp, x: G.hero.x, y: G.hero.y, tx: G.hero.tx, ty: G.hero.ty, kills: G.hero.kills, dmgDealt: G.hero.dmgDealt, a: G.hero.a, tal: G.hero.tal.slice() } : null;
+  const h = null;
   return JSON.parse(JSON.stringify({ v: 1, map: G.map, mode: G.mode, wave: G.wave, credits: G.credits, integrity: G.integrity, maxIntegrity: G.maxIntegrity, time: G.time, nextId: G.nextId, stats: G.stats, cards: G.cards, cm: G.cm, rerolls: G.rerolls, cds: G.cds, threatShown: G.threatShown, spawnersDone: G.spawners.length, hero: h, towers, daily: G.daily || null, exp: G.exp || null }));
 }
 function loadState(st, opts) {
@@ -3506,7 +3730,6 @@ function loadState(st, opts) {
   for (const o of st.towers) { const t = Object.assign(tmpl(), o); G.towers.push(t); }
   for (const t of G.towers) if (!t.cosmic && !t.sub) refreshTower(t);
   for (const P of G.towers.filter(t => t.cosmic)) { const subs = P.subs.map(towerById).filter(Boolean); subs.forEach(o => refreshTower(o)); const maxR = Math.max(...subs.map(o => o.s.range)); subs.forEach(o => { o.s.range = Math.max(o.s.range, Math.round(maxR * .85)); if (o.s.kind === 'mines') o.road = roadPointsNear(o.x, o.y, o.s.range); }); }
-  if (st.hero && G.hero && G.hero.type === st.hero.type) { const h = G.hero; for (let i = h.lvl; i < st.hero.lvl; i++) heroLevelUp(h, true); applyTalentIds(h, st.hero.tal); Object.assign(h, { xp: st.hero.xp, x: st.hero.x, y: st.hero.y, tx: st.hero.tx, ty: st.hero.ty, kills: st.hero.kills, dmgDealt: st.hero.dmgDealt }); h.hp = h.maxHp; }
   G.countdown = 0;
   return G;
 }
@@ -3567,15 +3790,15 @@ function remainingCount() {
 }
 
 /* ---------- abilities ---------- */
-function abilityReady(k) { if (k === 'h1' || k === 'h2') return heroAbilityReady(k === 'h1' ? 0 : 1); return !G.rules.noAbil && G.cds[k] <= 0 && G.state === 'play'; }
+function abilityReady(k) { if (/^h[123]$/.test(k)) return heroAbilReady(+k[1] - 1); return !G.rules.noAbil && G.cds[k] <= 0 && G.state === 'play'; }
 function validAbility(k, x, y) {
-  if (k === 'h1' || k === 'h2') return true;
+  if (/^h[123]$/.test(k)) return true;
   if (x < 0 || y < 0 || x > W || y > H) return false;
   if (k === 'squad') return nearestGround(x, y).d <= 70;
   return true;
 }
 function useAbility(k, x, y) {
-  if (k === 'h1' || k === 'h2') { const r = heroAbility(k === 'h1' ? 0 : 1, x, y); if (r === true) G.stats.abil = (G.stats.abil || 0) + 1; return r; }
+  if (/^h[123]$/.test(k)) return heroCast(+k[1] - 1, x, y);
   if (G.rules.noAbil) return 'Abilities are disabled in this challenge';
   if (!abilityReady(k)) return 'Recharging';
   if (!validAbility(k, x, y)) return k === 'squad' ? 'Drop the squad on a road' : 'Invalid target';
@@ -3756,7 +3979,6 @@ function deal(e, amt, type, o) {
     const h = amt * f; e.hp -= h; total += h;
   }
   e.hitFlash = .08;
-  if (o.src && o.src.isHero) heroXp(o.src, total / 60);
   if (o.src) { o.src.dmgDealt += total; if (o.src.parent) { const Pp = towerById(o.src.parent); if (Pp) { Pp.dmgDealt += total; if (total > Pp.maxHit) Pp.maxHit = total; } } }
   if (T_) { if (total > T_.maxHit) T_.maxHit = total; if (crit && total > 15 && G.time - (T_.critFx || 0) > .5) { T_.critFx = G.time; hooks.fx('crit', { x: e.x, y: e.y }); } }
   if (e.hp <= 0) { e.ovf = -e.hp; e.ovType = type; e.ovSrc = o.src; kill(e, o.src); }
@@ -3812,7 +4034,6 @@ function kill(e, src) {
   const seenA = new Set(); for (const id in hb) { if (G.time - hb[id] > 5) continue; let tw = towerById(+id); if (!tw) continue; if (tw.parent) tw = towerById(tw.parent) || tw; if ((cred && tw.id === cred.id) || seenA.has(tw.id)) continue; seenA.add(tw.id); tw.assists++; addXp(tw, e.boss ? 5 : .4); }
   if (G.cm.bountyFlat) reward += G.cm.bountyFlat;
   if (e.elite) G.stats.elites++;
-  if (src && src.isHero) { src.kills++; heroXp(src, e.boss ? 40 : e.elite ? 6 : 2); }
   if (G.midasT > 0) reward *= 2;
   if (e.cashT > G.time) reward *= 2;
   const mag = magnetFor(e);
@@ -3936,14 +4157,14 @@ function onLine(t, s, x2, y2, width, allowHidden) {
 }
 
 /* ---------- projectiles ---------- */
-function fire(t, p) { p.id = nid(); p.src = t.id; p.fam = t.fam; p.branch = t.branch; p.level = t.level; p.age = 0; G.projectiles.push(p); }
+function fire(t, p) { p.id = nid(); p.src = t.id; p.fam = (t.s && t.s.pfam) || t.fam; p.branch = t.branch; p.level = t.level; p.age = 0; G.projectiles.push(p); }
 function hitSpec(t, s, extra) {
   const dm = 1 + t.buffD;
   return Object.assign({ dmg: s.dmg * dm, type: s.type, splash: s.splash || 0, pen: s.pen || 0, air: s.air, ground: s.ground,
     slow: s.slow, slowT: s.slowT, freeze: s.freeze, stun: s.stun, zone: s.zone, bomblets: s.bomblets, frag: s.frag, groundMul: s.groundMul,
     nanite: s.nanite ? Object.assign({}, s.nanite, { dps: s.nanite.dps * dm }) : null, disrupt: s.disrupt, reveal: s.reveal, jam: s.jam, brittle: s.brittle,
     freezeT: s.freezeT, burn: s.burn ? { dps: s.burn.dps * dm, t: s.burn.t } : null, mark: s.mark, markT: s.markT,
-    srcId: t.id, level: t.level, fam: t.fam, branch: t.branch }, extra || {});
+    srcId: t.id, level: t.level, fam: (t.s && t.s.pfam) || t.fam, branch: t.branch }, extra || {});
 }
 function applyHit(h, x, y, e) {
   const src = towerById(h.srcId);
@@ -4102,7 +4323,7 @@ function updateTower(t, dt) {
     list.forEach(h => { deal(h.e, s.dmg * dm, s.type, { pen: s.pen, src: t }); if (s.knock) knockback(h.e, s.knock); if (s.stun) applyStun(h.e, s.stun); hooks.fx('railHit', { x: h.e.x, y: h.e.y, level: t.level, fam: t.fam }); });
     const endD = s.pierce >= 99 ? s.range : Math.max(al, list.length ? list[list.length - 1].proj : al) + 10;
     if (s.endSplash) { const ex = t.x + dx * endD, ey = t.y + dy * endD; applyHit({ dmg: s.dmg * .5 * dm, type: s.type, splash: s.endSplash, ground: true, air: true, srcId: t.id, level: t.level, fam: t.fam }, ex, ey, null); }
-    hooks.fx('rail', { x1: m0.x, y1: m0.y, x2: t.x + dx * endD, y2: t.y + dy * endD, level: t.level, fam: t.fam });
+    hooks.fx('rail', { x1: m0.x, y1: m0.y, x2: t.x + dx * endD, y2: t.y + dy * endD, level: t.level, fam: (t.s && t.s.pfam) || t.fam });
     hooks.sfx(t.fam === 'scatter' ? 'slug' : t.fam === 'photon' ? 'overcharge' : 'rail', t);
   } else if (k === 'flak') {
     const vol = s.volley || 1;
@@ -4128,7 +4349,7 @@ function updateTower(t, dt) {
         }
         cur = nx;
       }
-      hooks.fx('chain', { pts, level: t.level, fam: t.fam });
+      hooks.fx('chain', { pts, level: t.level, fam: (t.s && t.s.pfam) || t.fam });
     }
     hooks.sfx(t.fam === 'energy' ? 'tesla' : t.fam === 'harpoon' ? 'lash' : 'ricochet', t);
   } else if (k === 'lob') {
@@ -4673,9 +4894,9 @@ function countWaves() {
       let bonus = G.rules.noBonus ? 0 : Math.round((60 + 12 * Math.min(sp.wave, 30)) * (1 + RES('wave') * .12));
       let inc = 0, interest = 0;
       for (const t of G.towers) {
-        if (t.s.income) { const v = Math.round(t.s.income * (1 + (t.pIncome || 0))); inc += v; t.earned += v; }
-        t.waves++; addXp(t, 2);
-        if (t.s.interest) interest = Math.max(interest, Math.min(Math.round(t.s.interestMax * (1 + (t.pIncome || 0))), Math.floor(G.credits * t.s.interest * (1 + (t.pIncome || 0)))));
+        if (t.s.income && !G.rules.noIncome) { const v = Math.round(t.s.income * (1 + (t.pIncome || 0)) * (G.rules.incomeMul || 1)); inc += v; t.earned += v; }
+        t.waves++; addXp(t, 2); if (t.hero) { heroGainXp(t, heroWaveXp(sp.wave)); t.stock = {}; }
+        if (t.s.interest && !G.rules.noIncome) interest = Math.max(interest, Math.min(Math.round(t.s.interestMax * (1 + (t.pIncome || 0))), Math.floor(G.credits * t.s.interest * (1 + (t.pIncome || 0)))));
       }
       if (G.cm.interest) { const ci = Math.min(90, Math.floor(G.credits * G.cm.interest)); interest += ci; }
       if (!G.rules.noBonus) interest += Math.min(25 + 2 * sp.wave, Math.floor(G.credits * .01));
@@ -4854,7 +5075,7 @@ function drawCards(n) {
   for (const c of CARDS) {
     if (c.fam) { for (const f of fams) if (!taken.has(c.id + ':' + f)) pool.push({ c, fam: f }); continue; }
     if (taken.has(c.id) && c.rar !== 'common') continue;
-    if (c.fx.heroLv && !G.hero) continue;
+    if (c.fx.heroLv && !heroOf()) continue;
     pool.push({ c });
   }
   const w = x => x.c.rar === 'epic' ? 1 : x.c.rar === 'rare' ? 2.5 : 4, out = [];
@@ -4873,7 +5094,7 @@ function applyFx(fx, fam) {
     else if (k === 'kindMod') cm.kindMods.push(v);
     else if (k === 'famDmg') cm.famDmg[fam] = (cm.famDmg[fam] || 0) + v;
     else if (k === 'famRate') cm.famRate[fam] = (cm.famRate[fam] || 0) + v;
-    else if (k === 'heroLv') { if (G.hero) for (let j = 0; j < v; j++) heroLevelUp(G.hero, true); }
+    else if (k === 'heroLv') { const hh = heroOf(); if (hh) for (let j = 0; j < v; j++) heroLevelUp(hh, true); }
     else if (k === 'cardEvery') cm.cardEvery = Math.min(cm.cardEvery || 3, v);
     else cm[k] = (cm[k] || 0) + v;
   }
@@ -4891,7 +5112,7 @@ function pickCard(i) {
     else if (k === 'kindMod') cm.kindMods.push(v);
     else if (k === 'famDmg') cm.famDmg[c.fam] = (cm.famDmg[c.fam] || 0) + v;
     else if (k === 'famRate') cm.famRate[c.fam] = (cm.famRate[c.fam] || 0) + v;
-    else if (k === 'heroLv') { if (G.hero) for (let j = 0; j < v; j++) heroLevelUp(G.hero); }
+    else if (k === 'heroLv') { const hh = heroOf(); if (hh) for (let j = 0; j < v; j++) heroLevelUp(hh); }
     else cm[k] = (cm[k] || 0) + v;
   }
   G.cards.push(c); G.cardOffer = null;
@@ -4918,85 +5139,96 @@ function comboCheck(e, amt, type, src) {
   if (pal && cold && e.stunT > 0 && !e.boss && !e.D.world && ready('deepfreeze', 4)) { e.frozenT = Math.max(e.frozenT || 0, 1.2); rxFire(e, 'DEEP FREEZE', src); }
   return amt * mul + bonus;
 }
-// ----- hero -----
-function heroNeed(L) { return Math.round(28 * Math.pow(L, 1.6)); }
-function makeHero(type, gear) {
-  const D = HEROES[type]; if (!D) return null;
-  const n = ROUTES[0], p = routePoint(n, n.len * .45, null), q = nearestGround(p.x, p.y);
-  const h = { id: nid(), isHero: true, type, D, x: q.x, y: q.y, tx: q.x, ty: q.y, lvl: 1, xp: 0, hp: D.hp, maxHp: D.hp, cd: 0, a: [3, 3], dead: 0, kills: 0, dmgDealt: 0, ang: 0, walk: 0, buffT: 0, atkT: 0, m: {}, tal: [], offers: [] };
-  if (gear) addHM(h, gear); h.maxHp = h.hp = heroStat(h, 'hp');
-  for (let i = 1; i < 1 + RES('hero'); i++) heroLevelUp(h, true);
-  return h;
+// ----- HEROES: placeable towers, one per game, levels 1-20 (BTD6 style) -----
+const HMAX = 20, heroOf = () => G && G.towers.find(t => t.hero);
+function heroNeed(L, k) { return Math.round(26 * Math.pow(L, 1.55) * ((HEROES[k] && HEROES[k].xr) || 1)); }
+function heroWaveXp(w) { const cat = MAP.cat || 0; return (20 + 10 * w) * (1 + .1 * cat); }
+function heroStats(t) {
+  const H = HEROES[t.hero], L = t.hlvl || 1, s = JSON.parse(JSON.stringify(H.s)); let mul = 1;
+  for (const lv of Object.keys(H.ms || {}).map(Number).sort((a, b) => a - b)) { if (lv > L) break; const o = H.ms[lv][1]; if (!o) continue; for (const k in o) { if (k === 'dmgMul') mul *= o[k]; else s[k] = JSON.parse(JSON.stringify(o[k])); } }
+  const g = 1 + .09 * (L - 1); s.dmg = s.dmg * mul * g; s.int = s.int / (1 + .015 * (L - 1)); s.range = Math.round(s.range * (1 + .006 * (L - 1)));
+  if (s.burn) s.burn.dps *= g * mul; if (s.nanite) s.nanite.dps *= g * mul; if (s.zone) s.zone.dps *= g * mul; if (s.dps) s.dps *= g * mul;
+  if (s.income) s.income = Math.round(s.income);
+  s.level = 1; s.fam = t.fam; s.branch = null; s.heroKey = t.hero; s.pfam = H.pfam;
+  return s;
 }
-function addHM(h, fx) { for (const k in fx) h.m[k] = (h.m[k] || 0) + fx[k]; }
-function heroStat(h, k) { const D = h.D, L = h.lvl - 1, m = h.m || {}; if (k === 'dmg') return D.dmg * (1 + .14 * L) * (1 + (m.dmg || 0)); if (k === 'hp') return D.hp * (1 + .12 * L) * (1 + (m.hp || 0)); if (k === 'range') return D.range * (1 + .02 * L) * (1 + (m.range || 0)); if (k === 'int') return D.int / (1 + (m.rate || 0)); if (k === 'armor') return Math.min(.8, D.armor + (m.armor || 0)); if (k === 'cleave' || k === 'chain' || k === 'block') return (D[k] || 0) + (m[k] || 0); return D[k]; }
-function talentOffer(h) { const tier = h.offers[0]; if (tier == null) return null; return (DATA.HERO_TAL[h.type] || [])[tier] || null; }
-function pickTalent(i) { const h = G.hero; if (!h) return 'No hero'; const opts = talentOffer(h); if (!opts || !opts[i]) return 'No talent to pick'; const T = opts[i], f = h.hp / h.maxHp; h.offers.shift(); h.tal.push(T.id); addHM(h, T.fx); h.maxHp = heroStat(h, 'hp'); h.hp = h.maxHp * f; hooks.fx('heroLevel', { x: h.x, y: h.y, lvl: h.lvl }); hooks.sfx('keystone'); return true; }
-function applyTalentIds(h, ids) { for (const id of ids || []) { const tiers = DATA.HERO_TAL[h.type] || []; for (let t = 0; t < tiers.length; t++) { const T = tiers[t].find(x => x.id === id); if (T) { h.tal.push(id); addHM(h, T.fx); h.offers = h.offers.filter(o => o !== t); } } } h.maxHp = heroStat(h, 'hp'); h.hp = h.maxHp; }
-function heroLevelUp(h, silent) { if (h.lvl >= 10) return; h.lvl++; h.maxHp = heroStat(h, 'hp'); h.hp = h.maxHp; const ti = DATA.TAL_LV.indexOf(h.lvl); if (ti >= 0 && DATA.HERO_TAL[h.type]) { h.offers.push(ti); if (!silent) hooks.toast('★ ' + h.D.name + ' can learn a talent: tap the hero', 'good'); } if (!silent) { hooks.fx('heroLevel', { x: h.x, y: h.y, lvl: h.lvl }); hooks.sfx('upgrade'); } }
-function heroXp(h, v) { if (!h || h.lvl >= 10) return; h.xp += v; while (h.lvl < 10 && h.xp >= heroNeed(h.lvl)) { h.xp -= heroNeed(h.lvl); heroLevelUp(h); } }
-function moveHero(x, y) { const h = G.hero; if (!h || h.dead > 0) return 'Hero is down'; h.tx = Math.max(20, Math.min(W - 20, x)); h.ty = Math.max(20, Math.min(H - 20, y)); return true; }
-function heroAbilityReady(i) { const h = G.hero; return !!(h && h.dead <= 0 && h.a[i] <= 0 && (i === 0 || h.lvl >= 4) && G.state === 'play'); }
-function heroAbility(i, x, y) { if (G.hero) G.hero.castT = .6;
-  const h = G.hero; if (!h) return 'No hero'; if (h.dead > 0) return 'Hero is down';
-  if (i === 1 && h.lvl < 4) return 'Unlocks at hero level 4';
-  if (h.a[i] > 0) return 'Recharging';
-  let A = h.D.a[i]; const L = h.lvl, sc0 = 1 + .15 * (L - 1);
-  const HM = h.m || {}; h.a[i] = A.cd * Math.max(.3, 1 - (HM.cdr || 0)); const sc = sc0 * (1 + (HM.abilDmg || 0)); A = Object.assign({}, A, { r: A.r * (1 + (HM.abilR || 0)) });
-  if (h.type === 'iron') {
-    if (i === 0) { for (const e of G.enemies) if (!e.dead && !e.air && dist(e, h) < A.r) { deal(e, 150 * sc, 'phys', { src: h, pen: .3 }); applyStun(e, 1.8); } hooks.fx('heroSlam', { x: h.x, y: h.y, r: A.r }); }
-    else { for (const t of G.towers) if (dist(t, h) < A.r) { t.empT = 8; t.empDmg = Math.max(t.empDmg || 0, .3); t.empRate = Math.max(t.empRate || 0, .3); } hooks.fx('ultEmpower', { x: h.x, y: h.y, r: A.r, col: h.D.col, pts: G.towers.filter(t => dist(t, h) < A.r).map(t => ({ x: t.x, y: t.y })) }); }
-  } else if (h.type === 'vex') {
-    if (i === 0) { const ang = Math.atan2(y - h.y, x - h.x), len = 900; for (const e of G.enemies) { if (e.dead || isHidden(e)) continue; const dx = e.x - h.x, dy = e.y - h.y, al = dx * Math.cos(ang) + dy * Math.sin(ang), pp = Math.abs(-dx * Math.sin(ang) + dy * Math.cos(ang)); if (al > 0 && al < len && pp < A.r + e.r) deal(e, 520 * sc, 'phys', { src: h, pen: 1 }); } hooks.fx('ultLine', { x1: h.x, y1: h.y, x2: h.x + Math.cos(ang) * len, y2: h.y + Math.sin(ang) * len, w: A.r * 1.4, col: h.D.col }); h.ang = ang; }
-    else { const list = G.enemies.filter(e => !e.dead && dist(e, h) < A.r); list.forEach(e => { applyMark(e, .35, 8); e.revealT = Math.max(e.revealT, 8); }); hooks.fx('ultMark', { x: h.x, y: h.y, r: A.r, col: h.D.col, pts: list.map(e => ({ x: e.x, y: e.y })) }); }
-  } else if (h.type === 'bolt') {
-    if (i === 0) { const sd = 22 * sc * (1 + (HM.sentryDmg || 0)), st = 16 + (HM.sentryT || 0); G.sentries.push({ x, y, t: st, cd: 0, dmg: sd, ang: 0 }); hooks.fx('build', { x, y }); if (HM.sentry2) { G.sentries.push({ x: x + 34, y: y + 10, t: st, cd: .15, dmg: sd, ang: 0 }); hooks.fx('build', { x: x + 34, y: y + 10 }); } }
-    else { for (const e of G.enemies) if (!e.dead && Math.hypot(e.x - x, e.y - y) < A.r + e.r) { e.shield = e.boss ? e.shield * .5 : 0; applyStun(e, e.boss ? .8 : 2.5); deal(e, 80 * sc, 'emp', { src: h }); } hooks.fx('empPulse', { x, y, r: A.r }); }
-  } else if (h.type === 'nova') {
-    if (i === 0) { hooks.fx('ultTarget', { x, y, r: A.r, col: h.D.col, T: .8 }); G.delayed.push({ t: .8, fn: () => { for (const e of G.enemies) if (!e.dead && !e.air && Math.hypot(e.x - x, e.y - y) < A.r + e.r) { deal(e, 400 * sc, 'fire', { src: h }); applyBurn(e, { dps: 30 * sc, t: 4 }, h); } hooks.fx('ultStrike', { x, y, r: A.r, col: '#ff8a3a', fire: true, sky: true }); } }); if (HM.meteor2) { const x2 = x + 30, y2 = y - 20; hooks.fx('ultTarget', { x: x2, y: y2, r: A.r, col: h.D.col, T: 1.6 }); G.delayed.push({ t: 1.6, fn: () => { for (const e of G.enemies) if (!e.dead && !e.air && Math.hypot(e.x - x2, e.y - y2) < A.r + e.r) { deal(e, 400 * sc, 'fire', { src: h }); applyBurn(e, { dps: 30 * sc, t: 4 }, h); } hooks.fx('ultStrike', { x: x2, y: y2, r: A.r, col: '#ff8a3a', fire: true, sky: true }); } }); } }
-    else { G.fields.push({ id: nid(), x, y, r: A.r, slow: .4, t: 5, T: 5 }); hooks.fx('ultTime', { x, y, r: A.r, col: h.D.col, T: .6 }); }
+function heroMs(k, L) { const H = HEROES[k], m = H.ms && H.ms[L]; if (m) return m[0]; return ['Attacks a little faster', 'Deals a little more damage', 'Slightly longer range'][L % 3]; }
+function heroBuffOf(h) { const H = HEROES[h.hero], out = {}; for (const [lv, b] of H.buff || []) if (h.hlvl >= lv) Object.assign(out, b); return out; }
+function applyHeroBuff(t) { // passive aura from the hero onto towers in its range
+  t.hbD = 0; t.hbR = 0; const h = heroOf(); if (!h || h === t || t.hero) return;
+  const b = heroBuffOf(h); if (!Object.keys(b).length || Math.hypot(t.x - h.x, t.y - h.y) > h.s.range + 10) return;
+  const ok = b.all || (b.fams && b.fams.includes(t.fam)) || (b.cat && DATA.TCAT[t.fam] === b.cat); if (!ok) return;
+  t.hbD = b.dmg || 0; t.hbR = b.rate || 0; if (b.range) t.s.range = Math.round(t.s.range * (1 + b.range)); if (b.detect) t.s.detect = true;
+}
+function refreshAllForHero() { for (const t of G.towers) if (!t.sub && !t.cosmic) refreshTower(t); }
+function heroLevelUp(t, silent) {
+  if (t.hlvl >= HMAX) return; t.hlvl++; refreshTower(t); refreshAllForHero();
+  const H = HEROES[t.hero]; H.ab.forEach((a, i) => { if (a.lv === t.hlvl) { t.hab[i] = 0; if (!silent) hooks.toast('★ ' + H.name + ' unlocked ' + a.name + '!', 'good'); } });
+  if (!silent) { hooks.fx('heroLevel', { x: t.x, y: t.y, lvl: t.hlvl }); hooks.sfx('upgrade'); if (H.ms && H.ms[t.hlvl] && !H.ab.some(a => a.lv === t.hlvl)) hooks.toast('★ ' + H.name + ' level ' + t.hlvl + ': ' + H.ms[t.hlvl][0], 'good'); }
+}
+function heroGainXp(t, v) { if (!t || !t.hero || t.hlvl >= HMAX) return; t.hxp += v; while (t.hlvl < HMAX && t.hxp >= heroNeed(t.hlvl, t.hero)) { t.hxp -= heroNeed(t.hlvl, t.hero); heroLevelUp(t); } if (t.hlvl >= HMAX) t.hxp = 0; }
+function heroLevelCost(t) { if (!t || t.hlvl >= HMAX) return 0; return round5(Math.max(5, heroNeed(t.hlvl, t.hero) - t.hxp) * priceMul()); }
+function heroBuyLevel(id) {
+  const t = towerById(id); if (!t || !t.hero) return 'No hero'; if (t.hlvl >= HMAX) return 'Max level';
+  const c = heroLevelCost(t); if (G.credits < c) return 'Not enough credits';
+  G.credits -= c; t.invested += c; t.hxp = 0; heroLevelUp(t); return true;
+}
+function heroAbilReady(i) { const h = heroOf(); if (!h || G.state !== 'play') return false; const A = HEROES[h.hero].ab[i]; return !!A && h.hlvl >= A.lv && h.hab[i] <= 0; }
+function roadSpot(x, y) { const n = nearestGround(x, y); return n.d <= 80 ? { x: n.x, y: n.y } : null; }
+function heroCast(i, x, y) {
+  const h = heroOf(); if (!h) return 'Place your hero first'; const H = HEROES[h.hero], A = H.ab[i]; if (!A) return 'No ability';
+  if (h.hlvl < A.lv) return 'Unlocks at hero level ' + A.lv; if (h.hab[i] > 0) return 'Recharging';
+  if (G.rules.noAbil) return 'Abilities are disabled in this mode';
+  const r = heroFx(h, A.fx, A, x, y); if (r !== true) return r;
+  h.hab[i] = A.cd; G.stats.abil = (G.stats.abil || 0) + 1; h.castT = .6; hooks.sfx('special'); return true;
+}
+function heroFx(h, F, A, x, y, item) {
+  const sc = 1 + .08 * ((h ? h.hlvl : 10) - 1), R = (A && A.r) || F.r || 120, HD = h ? HEROES[h.hero] : null, col = HD ? HD.col : '#ffd23f';
+  if ((A && A.road) || (item && item.road)) { const sp = roadSpot(x, y); if (!sp) return 'Aim at a road'; x = sp.x; y = sp.y; }
+  if (x == null) { x = h ? h.x : W / 2; y = h ? h.y : H / 2; }
+  const live = e => !e.dead && !isHidden(e);
+  switch (F.t) {
+    case 'frenzy': h.frzT = F.dur; h.frz = F; if (F.pen) h.s.pen = F.pen; hooks.fx('ultEmpower', { x: h.x, y: h.y, r: 60, col, pts: [] }); return true;
+    case 'strike': hooks.fx('ultTarget', { x, y, r: R, col, T: F.delay || .6 });
+      G.delayed.push({ t: F.delay || .6, fn: () => { for (const e of G.enemies) if (live(e) && Math.hypot(e.x - x, e.y - y) < R + e.r) { deal(e, F.dmg * sc, F.type || 'phys', { src: h, pen: F.pen || 0 }); if (F.stun) applyStun(e, F.stun); if (F.burn) applyBurn(e, { dps: F.burn.dps * sc, t: F.burn.t }, h); } hooks.fx('ultStrike', { x, y, r: R, col }); } }); return true;
+    case 'buff': { const pts = []; for (const t of G.towers) if (!t.hero && Math.hypot(t.x - (h ? h.x : x), t.y - (h ? h.y : y)) < R) { t.empT = F.dur; t.empDmg = Math.max(t.empDmg || 0, F.dmg || 0); t.empRate = Math.max(t.empRate || 0, F.rate || 0); pts.push({ x: t.x, y: t.y }); }
+      hooks.fx('ultEmpower', { x: h ? h.x : x, y: h ? h.y : y, r: Math.min(R, 400), col, pts }); return true; }
+    case 'command': for (const t of G.towers) { t.cd = 0; t.empT = F.dur; t.empRate = Math.max(t.empRate || 0, F.rate); } hooks.fx('ultEmpower', { x: h.x, y: h.y, r: 300, col, pts: G.towers.map(t => ({ x: t.x, y: t.y })) }); return true;
+    case 'zone': G.zones.push({ id: nid(), x, y, r: R, dps: (F.dps || 0) * sc, t: F.dur, T: F.dur, melt: 0, src: h ? h.id : null, fam: 'acid' }); if (F.slow) G.fields.push({ id: nid(), x, y, r: R, slow: F.slow, t: F.dur, T: F.dur }); hooks.fx('build', { x, y }); return true;
+    case 'barrage': { const list = G.enemies.filter(live).sort((a, b) => b.hp - a.hp).slice(0, F.n); if (!list.length) return 'No targets'; list.forEach((e, k) => G.delayed.push({ t: .15 + k * .08, fn: () => { if (!e.dead) { deal(e, F.dmg * sc, F.type || 'blast', { src: h, pen: .5 }); hooks.fx('ultStrike', { x: e.x, y: e.y, r: 40, col }); } } })); return true; }
+    case 'siphon': { let v = 0; for (const e of G.enemies) if (live(e)) v += F.per; v = Math.round(v * sc); if (!v) return 'No machines to drain'; G.credits += v; G.stats.earned += v; hooks.fx('income', { amt: v }); hooks.toast('Siphoned +' + v + ' credits', 'good'); return true; }
+    case 'income': { if (G.rules.noIncome) return 'No income in this mode'; const v = Math.round((F.base + F.perWave * G.wave) * (G.rules.incomeMul || 1)); G.credits += v; G.stats.earned += v; hooks.fx('income', { amt: v }); hooks.toast('Bank Hack +' + v + ' credits', 'good'); return true; }
+    case 'strip': { const pts = []; for (const e of G.enemies) if (!e.dead && dist(e, h) < R) { e.camo = false; e.cloaked = false; e.regrow = false; if (e.fort && !e.boss) { e.fort = false; e.hp = Math.min(e.hp, e.maxHp * .6); } e.revealT = Math.max(e.revealT || 0, 6); pts.push({ x: e.x, y: e.y }); } hooks.fx('ultMark', { x: h.x, y: h.y, r: R, col, pts }); return true; }
+    case 'totem': G.totems = G.totems || []; G.totems.push({ x, y, r: R, t: F.dur, dmg: F.dmg }); for (const t of G.towers) if (Math.hypot(t.x - x, t.y - y) < R) { t.empT = F.dur; t.empDmg = Math.max(t.empDmg || 0, F.dmg); } hooks.fx('ultEmpower', { x, y, r: R, col, pts: G.towers.filter(t => Math.hypot(t.x - x, t.y - y) < R).map(t => ({ x: t.x, y: t.y })) }); return true;
+    case 'execute': { const list = G.enemies.filter(live).sort((a, b) => b.maxHp - a.maxHp).slice(0, F.n || 1); if (!list.length) return 'No targets'; for (const e of list) { const tot = e.maxHp * (e.boss ? F.boss : F.pct); for (let k = 1; k <= 6; k++) G.delayed.push({ t: k, fn: () => { if (!e.dead) deal(e, tot / 6, 'energy', { src: h, pen: 1 }); } }); hooks.fx('ultMark', { x: h.x, y: h.y, r: 40, col, pts: [{ x: e.x, y: e.y }] }); } return true; }
+    case 'grab': { const list = G.enemies.filter(e => live(e) && !e.air && dist(e, h) < h.s.range + 60).sort((a, b) => b.maxHp - a.maxHp); if (!list.length) return 'Nothing in reach'; const e = list[0]; applyStun(e, 2); deal(e, (e.boss ? F.boss : F.dmg) * sc, 'phys', { src: h, pen: 1 }); hooks.fx('heroSlam', { x: e.x, y: e.y, r: 60 }); return true; }
+    case 'offering': { const c = Math.floor(G.credits * F.pct); if (c < 20) return 'Not enough credits to offer'; if (h.hlvl >= HMAX) return 'Already max level'; G.credits -= c; heroGainXp(h, c * 1.2); hooks.fx('ultEmpower', { x: h.x, y: h.y, r: 70, col, pts: [] }); hooks.toast('Offered ' + c + ' credits to ' + HD.name, 'good'); return true; }
+    case 'orb': G.sentries.push({ x: h.x, y: h.y - 40, t: F.dur, cd: 0, dmg: F.dps * .25 * sc, ang: 0, rate: .25, range: F.r, orb: true, owner: h.id, col }); return true;
+    case 'sentries': for (let k = 0; k < F.n; k++) { const a = k / F.n * Math.PI * 2; G.sentries.push({ x: x + Math.cos(a) * 34 * (F.n > 1 ? 1 : 0), y: y + Math.sin(a) * 26 * (F.n > 1 ? 1 : 0), t: F.dur, cd: k * .1, dmg: F.dmg * sc, ang: 0, rate: F.big ? .5 : .3, range: F.big ? 320 : 175, big: !!F.big, fly: !!h && !item, owner: h ? h.id : null, col }); } hooks.fx('build', { x, y }); return true;
+    case 'global': { const pts = []; for (const e of G.enemies) if (live(e) && (!F.ground || !e.air) && (!F.r || dist(e, h) < F.r)) { for (let k = 0; k < (F.hits || 1); k++) G.delayed.push({ t: k * .25, fn: () => { if (!e.dead) deal(e, F.dmg * sc, 'energy', { src: h }); } }); if (F.stun) applyStun(e, F.stun); if (F.slow) applySlow(e, F.slow, F.dur || 3); pts.push({ x: e.x, y: e.y }); } hooks.fx('ultMark', { x: h ? h.x : x, y: h ? h.y : y, r: F.r || 400, col, pts }); return true; }
+    case 'heal': { const before = G.integrity; G.integrity = Math.min(G.maxIntegrity || 999, G.integrity + F.n); if (G.integrity === before) return 'Reactor is already full'; hooks.fx('repair', { x: REACTOR.x, y: REACTOR.y }); hooks.toast('Reactor repaired +' + (G.integrity - before), 'good'); return true; }
+    case 'shop': return 'shop';
   }
-  hooks.sfx('special');
-  return true;
+  return 'Unknown ability';
 }
-function updateHero(dt) {
-  const h = G.hero;
+function shopItems() { const h = heroOf(); if (!h || h.hero !== 'gizmo') return []; return DATA.SHOP.map(it => Object.assign({}, it, { price: round5(it.cost * priceMul()), left: (h.stock || {})[it.id] != null ? h.stock[it.id] : it.stock, locked: h.hlvl < it.lv })); }
+function shopBuy(id, x, y) {
+  const h = heroOf(); if (!h || h.hero !== 'gizmo') return 'No shop'; const it = DATA.SHOP.find(o => o.id === id); if (!it) return 'Unknown item';
+  if (h.hlvl < it.lv) return 'Unlocks at level ' + it.lv; h.stock = h.stock || {}; const left = h.stock[id] != null ? h.stock[id] : it.stock; if (left <= 0) return 'Sold out until next wave';
+  const c = round5(it.cost * priceMul()); if (G.credits < c) return 'Not enough credits';
+  const r = heroFx(h, it.fx, { r: it.fx.r, road: it.road }, x != null ? x : h.x, y != null ? y : h.y, it); if (r !== true) return r;
+  G.credits -= c; h.stock[id] = left - 1; return true;
+}
+function heroTick(dt) {
+  for (const t of G.towers) if (t.hero) { for (let i = 0; i < t.hab.length; i++) t.hab[i] = Math.max(0, t.hab[i] - dt); if (t.frzT > 0) { t.frzT -= dt; if (t.frzT <= 0) { t.frz = null; refreshTower(t); } } t.castT = Math.max(0, (t.castT || 0) - dt); }
+  if (G.totems) { for (const o of G.totems) o.t -= dt; G.totems = G.totems.filter(o => o.t > 0); }
   for (const s of G.sentries) {
-    s.t -= dt; s.cd -= dt; if (s.cd > 0) continue;
-    let best = null, bd = 175; for (const e of G.enemies) { if (e.dead || isHidden(e)) continue; const d = Math.hypot(e.x - s.x, e.y - s.y); if (d < bd) { bd = d; best = e; } }
-    if (best) { s.cd = .3; s.ang = Math.atan2(best.y - s.y, best.x - s.x); deal(best, s.dmg, 'phys', { src: h || null }); hooks.fx('droneLaser', { x1: s.x, y1: s.y, x2: best.x, y2: best.y }); }
+    s.t -= dt; s.cd -= dt; if (s.cd > 0) continue; const own = s.owner != null ? towerById(s.owner) : null;
+    if (s.orb && own) { s.x = own.x + Math.cos(G.time * 2) * 30; s.y = own.y - 30 + Math.sin(G.time * 2) * 16; }
+    let best = null, bd = s.range || 175; for (const e of G.enemies) { if (e.dead || isHidden(e)) continue; const d = Math.hypot(e.x - s.x, e.y - s.y); const sc = s.big ? -e.maxHp : d; if (d < bd || (s.big && d < (s.range || 175) && (!best || e.maxHp > best.maxHp))) { if (!s.big) bd = d; best = e; } }
+    if (best) { s.cd = s.rate || .3; s.ang = Math.atan2(best.y - s.y, best.x - s.x); deal(best, s.dmg, s.orb ? 'energy' : 'phys', { src: own || null }); hooks.fx('droneLaser', { x1: s.x, y1: s.y, x2: best.x, y2: best.y }); }
   }
   G.sentries = G.sentries.filter(s => s.t > 0);
-  if (!h) return;
-  h.a[0] = Math.max(0, h.a[0] - dt); h.a[1] = Math.max(0, h.a[1] - dt);
-  if (h.dead > 0) { h.dead -= dt; if (h.dead <= 0) { h.hp = h.maxHp; h.x = h.tx = REACTOR.x - 60; h.y = h.ty = REACTOR.y - 40; hooks.fx('robotSpawn', { x: h.x, y: h.y }); } return; }
-  const dx = h.tx - h.x, dy = h.ty - h.y, dd = Math.hypot(dx, dy);
-  if (dd > 3) { const sp = h.D.spd * dt; h.x += dx / dd * Math.min(sp, dd); h.y += dy / dd * Math.min(sp, dd); h.ang = Math.atan2(dy, dx); h.walk += dt * 8; }
-  h.moving = dd > 3; h.atkT = Math.max(0, (h.atkT || 0) - dt); h.castT = Math.max(0, (h.castT || 0) - dt); h.hurtT = Math.max(0, (h.hurtT || 0) - dt);
-  // fighting
-  const R2 = heroStat(h, 'range'); let near = 0;
-  h.cd -= dt;
-  const cands = G.enemies.filter(e => !e.dead && !isHidden(e) && (h.D.air || !e.air) && dist(e, h) <= R2 + e.r);
-  if (cands.length && h.cd <= 0) {
-    h.cd = heroStat(h, 'int'); h.atkT = .2; const HM = h.m || {};
-    const tg = cands.sort((a, b) => (b.d / b.route.len) - (a.d / a.route.len))[0]; h.ang = Math.atan2(tg.y - h.y, tg.x - h.x);
-    const dmg0 = heroStat(h, 'dmg'), CL = heroStat(h, 'cleave'), CH = heroStat(h, 'chain'); let crit = false;
-    const hit = (e, mul, type, pen) => { let d = dmg0 * mul; if (HM.crit && Math.random() < HM.crit) { d *= 2.5 + (HM.critMul || 0); crit = true; } if (HM.execute && e.hp < e.maxHp * .3) d *= 2; deal(e, d, type, { src: h, pen }); if (HM.life) h.hp = Math.min(h.maxHp, h.hp + d * HM.life); if (HM.slow) applySlow(e, 1 - HM.slow, 1.2, true); if (HM.burn) applyBurn(e, { dps: dmg0 * HM.burn, t: 3 }, h); if (HM.stun && Math.random() < HM.stun) applyStun(e, e.boss ? .3 : .8); };
-    if (CL) { cands.slice(0, CL).forEach(e => hit(e, 1, 'phys', .2)); hooks.fx('punch', { x: tg.x, y: tg.y, big: true }); }
-    else if (CH) { let cur = tg; const pts = [{ x: h.x, y: h.y }], seen = new Set(); for (let k = 0; k <= CH && cur; k++) { seen.add(cur.id); pts.push({ x: cur.x, y: cur.y }); hit(cur, k ? .6 : 1, h.D.type, h.D.pen || 0); cur = G.enemies.find(o => !o.dead && !seen.has(o.id) && !isHidden(o) && (h.D.air || !o.air) && Math.hypot(o.x - cur.x, o.y - cur.y) < 110); } hooks.fx('ultArc', { pts, col: h.D.col }); }
-    else { hit(tg, 1, h.D.type, h.D.pen || 0); hooks.fx('snipe', { x1: h.x, y1: h.y, x2: tg.x, y2: tg.y, crit }); }
-  }
-  // blocking (Ironclad) and taking hits
-  let blocked = 0;
-  for (const e of G.enemies) {
-    if (e.dead || e.air || isHidden(e)) continue;
-    const d = dist(e, h);
-    if (d < 30 + e.r) { near++; h.hp -= e.melee * dt * .6 * (1 - heroStat(h, 'armor')); if (h.m && h.m.thorns) deal(e, heroStat(h, 'dmg') * h.m.thorns * dt, 'phys', { src: h }); if (heroStat(h, 'block') && blocked < heroStat(h, 'block') && !e.boss && (e.holdTot || 0) < 12) { e.heroHold = .15; e.holdTot = (e.holdTot || 0) + dt; blocked++; } }
-  }
-  h.near = near; if (near && Math.random() < dt * 3) h.hurtT = .12;
-  if (!near) h.hp = Math.min(h.maxHp, h.hp + h.maxHp * .03 * dt);
-  if (h.m && h.m.regen) h.hp = Math.min(h.maxHp, h.hp + h.maxHp * h.m.regen * dt);
-  if (h.hp <= 0) { h.dead = Math.max(4, 14 - ((h.m && h.m.respawn) || 0)); hooks.fx('robotDie', { x: h.x, y: h.y }); hooks.toast(h.D.name + ' is down! Back in ' + Math.round(h.dead) + 's', 'bad'); }
 }
 function step(dt) {
   if (!G || G.state !== 'play') return;
@@ -5009,10 +5241,10 @@ function step(dt) {
       while (g.k < g.n && sp.t >= g.t0 + g.k * g.gap) { spawn(g.type, sp.wave, g.route, 0, g.mods); g.k++; }
       if (g.k < g.n) all = false;
     }
-    if (all) { sp.done = true; if (sp.wave < totalWaves()) G.countdown = 22; }
+    if (all) { sp.done = true; if (sp.wave < totalWaves()) G.countdown = G.rules.apop ? 1.2 : 22; }
   }
   countWaves();
-  if (G.countdown > 0) { G.countdown -= dt; if (G.countdown <= 0) { G.countdown = 0; if (G.auto && canCallWave()) launchWave(); } }
+  if (G.countdown > 0) { G.countdown -= dt; if (G.countdown <= 0) { G.countdown = 0; if ((G.auto || G.rules.apop) && canCallWave()) launchWave(); } }
   // ability haste from Temporal Accelerators (strongest only)
   G.haste = 0; for (const t of G.towers) if (t.s.haste && t.disabledT <= 0) G.haste = Math.max(G.haste, t.s.haste);
   for (const k in G.cds) G.cds[k] = Math.max(0, G.cds[k] - dt * (1 + G.haste) * (G.event && G.event.k === 'ion' ? 2 : 1));
@@ -5060,7 +5292,7 @@ function step(dt) {
   updateHoles(dt);
   if (G.midasT > 0) G.midasT -= dt;
   updateRobots(dt);
-  updateHero(dt);
+  heroTick(dt);
   updateEnemies(dt);
   for (const e of G.enemies) {
     if (e.dead || e.air) continue;
@@ -5086,7 +5318,7 @@ root.IS = {
   get G() { return G; }, newGame, setMap, step, build, upgrade, specialize, sell, sellValue, setPriority, setRally, upgradeCost, costOf,
   statsFor, levelNote, towerName, canCallWave, launchWave, earlyBonus, remainingCount, useAbility, abilityReady, validAbility,
   nearestGround, routePoint, hpMul, isHidden, towerById, getWave, totalWaves, continueEndless,
-  canPlace, chaikin, strikeWeak, jamOf, buyTier, tierBlock, tierCost, tierPreview, tierInfo, tiersOf, tierCode, BRIEF: DATA.BRIEF, PUZZLES: DATA.PUZZLES, applyFx, RELICS: DATA.RELICS, ACTS: DATA.ACTS, EXP_EVENTS: DATA.EXP_EVENTS, buildCost, highAt, get HIGH() { return HIGH; }, EVENTS: DATA.EVENTS, startEvent, grabCrate, buildBarricade, barricadeCost, routeProject, deal, applyBurn, effSpeed, canSave, saveState, loadState, undo, canUndo, MASTERY, MAXLV, masteryOf, threatHp, KEYSTONE, KS_LV: DATA.KS_LV, BADGES: DATA.BADGES, BADGE_ROT: DATA.BADGE_ROT, DAILY_MODS: DATA.DAILY_MODS, isEpic: L => EPIC_LV.has(L), isKeystone: L => KS_LV.has(L), choiceList: makeOffers, COMBOS: DATA.COMBOS, STARTER: DATA.STARTER, UNLOCK_ORDER: DATA.UNLOCK_ORDER, RESEARCH: DATA.RESEARCH, TOWER_UNLOCK_COST: DATA.TOWER_UNLOCK_COST, HERO_COST: DATA.HERO_COST, ACH: DATA.ACH, THREAT, DIFF, CARDS, HEROES, CHALLENGES, pickCard, rerollCards, moveHero, heroAbility, heroAbilityReady, heroNeed, heroStat, gridCheck, gridNeed, gridHave, get POOLS() { return POOLS; }, get CRYSTALS() { return CRYSTALS; }, get props() { return G.props; }, get tw() { return G.tw; }, useProp, routeAt, LINKS: DATA.LINKS, TMASTERY: DATA.TMASTERY, get links() { return G.links; }, activeDef, castActive, towerAbilityReady, abilityHasTargets, pickTalent, talentOffer, HERO_TAL: DATA.HERO_TAL, TAL_LV: DATA.TAL_LV, GEAR_SLOTS: DATA.GEAR_SLOTS, GEAR_BASE: DATA.GEAR_BASE, GEAR_AFFIX: DATA.GEAR_AFFIX, GEAR_RAR: DATA.GEAR_RAR, GEAR_UNIQUE: DATA.GEAR_UNIQUE, HSTAT: DATA.HSTAT, SIG: DATA.SIG, get prioId() { return G.prioId; }, ultraNeed, choicesFor, choiceInfo, previewChoice, CHOICE, fuse, fusionSet, canFuse: t => { const f = fusionSet(t); return !!(f && f.ok); }, COSMIC, PERKS, RANKS, ULTRA, ULTRA_XP, ULTRA_BONUS, ascend, ultraCost, ultraDef, canAscend, rankOf, perkText, rateOf, dmgFactor, refreshTower
+  canPlace, chaikin, strikeWeak, jamOf, buyTier, tierBlock, tierCost, tierPreview, tierInfo, tiersOf, tierCode, BRIEF: DATA.BRIEF, PUZZLES: DATA.PUZZLES, applyFx, RELICS: DATA.RELICS, ACTS: DATA.ACTS, EXP_EVENTS: DATA.EXP_EVENTS, buildCost, highAt, get HIGH() { return HIGH; }, EVENTS: DATA.EVENTS, startEvent, grabCrate, buildBarricade, barricadeCost, routeProject, deal, applyBurn, effSpeed, canSave, saveState, loadState, undo, canUndo, MASTERY, MAXLV, masteryOf, threatHp, KEYSTONE, KS_LV: DATA.KS_LV, BADGES: DATA.BADGES, BADGE_ROT: DATA.BADGE_ROT, DAILY_MODS: DATA.DAILY_MODS, isEpic: L => EPIC_LV.has(L), isKeystone: L => KS_LV.has(L), choiceList: makeOffers, COMBOS: DATA.COMBOS, STARTER: DATA.STARTER, UNLOCK_ORDER: DATA.UNLOCK_ORDER, RESEARCH: DATA.RESEARCH, TOWER_UNLOCK_COST: DATA.TOWER_UNLOCK_COST, HERO_COST: DATA.HERO_COST, ACH: DATA.ACH, THREAT, DIFF, CARDS, HEROES, CHALLENGES, pickCard, rerollCards, heroNeed, heroStats, heroLevelCost, heroBuyLevel, heroCast, heroAbilReady, heroOf, heroMs, heroBuffOf, shopItems, shopBuy, HMAX, HERO_ORDER: DATA.HERO_ORDER, SHOP: DATA.SHOP, TCAT: DATA.TCAT, gridCheck, gridNeed, gridHave, get POOLS() { return POOLS; }, get CRYSTALS() { return CRYSTALS; }, get props() { return G.props; }, get tw() { return G.tw; }, useProp, routeAt, LINKS: DATA.LINKS, TMASTERY: DATA.TMASTERY, get links() { return G.links; }, activeDef, castActive, towerAbilityReady, abilityHasTargets, TAL_LV: DATA.TAL_LV, GEAR_SLOTS: DATA.GEAR_SLOTS, GEAR_BASE: DATA.GEAR_BASE, GEAR_AFFIX: DATA.GEAR_AFFIX, GEAR_RAR: DATA.GEAR_RAR, GEAR_UNIQUE: DATA.GEAR_UNIQUE, HSTAT: DATA.HSTAT, SIG: DATA.SIG, get prioId() { return G.prioId; }, ultraNeed, choicesFor, choiceInfo, previewChoice, CHOICE, fuse, fusionSet, canFuse: t => { const f = fusionSet(t); return !!(f && f.ok); }, COSMIC, PERKS, RANKS, ULTRA, ULTRA_XP, ULTRA_BONUS, ascend, ultraCost, ultraDef, canAscend, rankOf, perkText, rateOf, dmgFactor, refreshTower
 };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -7996,6 +8228,102 @@ F4.command = { rot: mp => mp === 1, build(T, th) { return build4('command', T, t
     (n, S, x) => [box(3, .6, 3, [S.top[0], S.top[1], S.top[2]], '#3a3f4a', {}, .2), box(2, .2, .4, [S.top[0], S.top[1] + .4, S.top[2]], '#ffd23f', {}, .05)].concat(n >= 2 ? plane4([S.top[0], S.top[1] + 9, S.top[2]], .6, '#7a8a5a') : [])
   ] }); } };
 
+for (const k in IS.HEROES) { const fam = 'h_' + k, H = IS.HEROES[k]; F3[fam] = F3.ballistic; if (A.F && A.F[H.pfam]) A.F[fam] = A.F[H.pfam]; A.THEME[fam] = Object.assign({}, A.THEME.ballistic, { hull: H.col, trim: H.acc }); }
+/* ---------------- HERO MODELS: robot characters on a pedestal; look changes at level 3, 10 and 20 ---------------- */
+function heroParts(key, L) {
+  const H = IS.HEROES[key]; if (!H) return null; const M = H.md, c = H.col, a = H.acc, st = L >= 20 ? 3 : L >= 10 ? 2 : L >= 3 ? 1 : 0, gold = st >= 3;
+  const dk = sh(c, -.35), lt = sh(c, .25), MT = gold ? GOLD : '#c8d0dc', DK = '#2a2e38', body = [], o = [];
+  body.push(cyl(10.5, 3, [0, 0, 0], '#3a3f4e', { sp: .3 }), P({ g: 'torus', a: [10.5, 1, 32, 8] }, [0, 1.6, 0], gold ? GOLD : a, { sp: .8 }), cyl(9.2, .6, [0, 3, 0], sh(c, .1), { sp: .3 }));
+  if (st >= 2) for (let i = 0; i < 8; i++) { const q = i / 8 * TAU; body.push(ball(.8, [Math.cos(q) * 10.6, 1.6, Math.sin(q) * 10.6], a, glowC(a, .7))); }
+  if (st >= 3) body.push(P({ g: 'torus', a: [8.4, .7, 32, 8] }, [0, 3.8, 0], GOLD, glowC(GOLD, .3)));
+  const y0 = 3.6; let hip = y0 + 9, tw = 7, th = 9, td = 5;
+  // ---- legs ----
+  if (M.legs === 'biped' || M.legs === 'heavy') { const k = M.legs === 'heavy' ? 1.5 : 1; hip = y0 + (M.legs === 'heavy' ? 8 : 9);
+    for (const z of [-2.6 * k, 2.6 * k]) o.push(box(2.6 * k, hip - y0 - 1, 2.6 * k, [0, (hip + y0) / 2, z], dk, { sp: .5 }, .9), box(4.4 * k, 1.8, 3.2 * k, [.8, y0 + .9, z], DK, { sp: .4 }, .6), ball(1.5 * k, [0, y0 + (hip - y0) * .5, z], MT, { sp: .8 })); }
+  else if (M.legs === 'tread') { hip = y0 + 5; for (const z of [-4.8, 4.8]) { o.push(box(13, 4.4, 3.4, [0, y0 + 2.2, z], DK, { sp: .3 }, 1.8)); for (let k = -2; k <= 2; k++) o.push(cyl(1.4, 3.6, [k * 2.6, y0 + 2.2, z - 1.8], '#5a606c', { r: [PI / 2, 0, 0] })); } o.push(box(12, 2.6, 8, [0, y0 + 4, 0], dk, {}, .8)); }
+  else if (M.legs === 'hover') { hip = y0 + 8; o.push(P(lathe([[3.4, 0], [2, -3], [1, -4]], 18), [0, hip - .5, 0], dk, { sp: .6 }), ring(3, .5, [0, hip - 3.4, 0], a, Object.assign({ noOutline: true }, glowC(a, .9))), cone(1.8, 3, [0, y0 + 1.4, 0], a, Object.assign({ r: [PI, 0, 0], noOutline: true, alpha: .8 }, glowC(a, .8)))); }
+  else if (M.legs === 'wheel') { hip = y0 + 7; o.push(P({ g: 'torus', a: [3, 1.4, 20, 10] }, [0, y0 + 3.2, 0], DK, { r: [PI / 2, 0, 0] }), cyl(1.4, 4, [0, y0 + 3.2, -2], MT, { r: [PI / 2, 0, 0] }), box(2, 3.6, 2, [0, y0 + 5.6, 0], dk, {}, .5)); }
+  // ---- torso ----
+  const B = M.body; let top;
+  if (B === 'slim') { tw = 6.6; th = 9; o.push(box(td, th, tw, [0, hip + th / 2, 0], c, { sp: .6 }, 1.8), box(td + .4, 1.4, tw + .4, [0, hip + .7, 0], DK, {}, .5)); }
+  else if (B === 'round') { tw = 9; th = 9; o.push(egg(5, 5, 4.8, [0, hip + 4.4, 0], c, { sp: .7 })); }
+  else if (B === 'box') { tw = 9; th = 8.4; td = 7; o.push(box(td, th, tw, [0, hip + th / 2, 0], c, { sp: .5 }, 1.6)); }
+  else if (B === 'barrel') { tw = 9; th = 9; td = 8; o.push(cyl(4.4, th, [0, hip, 0], c, { sp: .6 }), ...[.2, .8].map(k => P({ g: 'torus', a: [4.45, .5, 22, 6] }, [0, hip + th * k, 0], DK))); }
+  else if (B === 'v') { tw = 9; th = 9; o.push(fin([[-tw / 2, th], [tw / 2, th], [tw * .3, 0], [-tw * .3, 0]], 5, [-2.5, hip, 0], c, { r: [0, PI / 2, 0], sp: .6 })); }
+  else if (B === 'tank') { tw = 10; th = 5; td = 12; o.push(box(td, th, tw, [0, hip + th / 2, 0], c, { sp: .5 }, 1.6), box(td * .9, .8, tw + .4, [0, hip + 1, 0], DK, {}, .3)); }
+  else if (B === 'ape') { tw = 12; th = 10; o.push(egg(6.4, 6, 6.6, [.8, hip + 5, 0], c, { sp: .5 }), egg(4, 3.6, 5, [3.4, hip + 3.6, 0], lt, { sp: .4 })); }
+  top = hip + th;
+  if (B !== 'tank') o.push(box(.6, 2, 2.6, [(B === 'round' ? 4.8 : td / 2) + .1, hip + th * .6, 0], a, Object.assign({ noOutline: true }, glowC(a, st >= 1 ? 1 : .6)), .4));
+  // ---- arms / shoulders ----
+  const sz = tw / 2 + 1.4, hand = [3.4, hip + 2, sz + .4];
+  if (B !== 'tank') { for (const s of [-1, 1]) { o.push(ball(st >= 1 ? 2.4 : 1.9, [0, top - 1.2, s * sz], st >= 1 ? a : MT, { sp: .8 }), box(2.2, 6, 2.2, [.8, top - 4.6, s * sz], dk, { r: [0, 0, -.3] }, .8), ball(1.5, [2.4, hip + 2, s * (sz + .3)], MT, { sp: .8 }));
+      if (st >= 1) o.push(box(3.6, 1.4, 3.6, [0, top + .4, s * sz], st >= 3 ? GOLD : lt, { sp: .7 }, .6)); } }
+  // ---- head ----
+  const HD = M.head, hy = top + 3.4; let crown = hy + 4;
+  const visor = (x, y, w, h) => [box(1.2, h + 1, w + 1, [x, y, 0], '#1e222c', { sp: 1, sh: 80 }, .4), box(.5, h, w, [x + .6, y, 0], a, Object.assign({ noOutline: true }, glowC(a, 1)), .2)];
+  if (HD === 'visor') { o.push(egg(3.4, 3.4, 3.2, [0, hy, 0], c, { sp: .8 }), ...visor(2.8, hy + .3, 4.6, 1.4)); }
+  else if (HD === 'mono') { o.push(ball(3.6, [0, hy, 0], lt, { sp: .8 }), cyl(2, 1.6, [3, hy, 0], DK, { r: [0, 0, -PI / 2] }), cyl(1.4, .4, [4.6, hy, 0], a, Object.assign({ r: [0, 0, -PI / 2] }, glowC(a, 1)))); }
+  else if (HD === 'helm') { o.push(box(6, 5, 5.4, [0, hy, 0], c, { sp: .6 }, 1.6), ...visor(3, hy, 3.6, 1.2), fin([[0, 0], [-5, 2.6], [-6, 1.6], [-2, -.6]], .8, [1.6, hy + 2.6, -.4], a, { sp: .6 })); }
+  else if (HD === 'hood') { o.push(P(lathe([[4, 0], [4.4, 2], [3.4, 5], [.4, 7.4]], 18), [-.6, hy - 3, 0], dk, { sp: .3 }), ball(2.6, [.8, hy, 0], '#1e222c'), ball(.6, [3.2, hy + .4, -1], a, glowC(a, 1)), ball(.6, [3.2, hy + .4, 1], a, glowC(a, 1))); crown = hy + 4.6; }
+  else if (HD === 'tv') { o.push(box(5, 5.6, 6.4, [0, hy, 0], '#3a3f4a', { sp: .6 }, 1), box(.6, 4.2, 5, [2.6, hy, 0], a, Object.assign({ noOutline: true }, glowC(a, .7)), .3), box(.3, .5, 3, [2.95, hy - .8, 0], '#1e222c', {}, .1), box(.3, 1, .6, [2.95, hy + .8, -1.2], '#1e222c', {}, .1), box(.3, 1, .6, [2.95, hy + .8, 1.2], '#1e222c', {}, .1)); }
+  else if (HD === 'skull') { o.push(egg(3.4, 3.6, 3.2, [0, hy, 0], '#eee8dc', { sp: .5 }), ball(1, [2.6, hy + .4, -1.2], '#1e222c'), ball(1, [2.6, hy + .4, 1.2], '#1e222c'), ball(.5, [3.2, hy + .4, -1.2], a, glowC(a, 1)), ball(.5, [3.2, hy + .4, 1.2], a, glowC(a, 1)), box(1, 1, 2.6, [2.8, hy - 1.8, 0], '#cfc8bc', {}, .3)); }
+  else if (HD === 'crest') { o.push(egg(3.2, 3.6, 3, [0, hy, 0], lt, { sp: 1 }), ...visor(2.6, hy, 3.6, 1), ...[-1, 0, 1].map(k => fin([[0, 0], [-1.4, 5 - Math.abs(k) * 1.6], [1.4, 4 - Math.abs(k) * 1.6]], .6, [-.6, hy + 2.6, k * 1.4], GOLD, { r: [k * .3, 0, 0], sp: 1 }))); crown = hy + 7; }
+  else if (HD === 'brain') { o.push(cyl(3, 1.4, [0, hy - 2, 0], DK), P({ g: 'dome', a: [20], s: [3.6, 4, 3.6] }, [0, hy - .8, 0], '#f4e8ff', Object.assign({ alpha: .55, noOutline: true }, glass(a))), egg(2.6, 2.4, 2.6, [0, hy + .6, 0], '#ff8ad8', glowC('#ff6ad0', .4)), ...visor(2.8, hy - 1.6, 3, .8)); }
+  else if (HD === 'beak') { o.push(egg(3.2, 3.4, 3, [0, hy, 0], c, { sp: .6 }), cone(1.4, 4, [2.6, hy - .4, 0], '#ffb03a', { r: [0, 0, -PI / 2] }), ball(.7, [2.2, hy + 1, -1.4], a, glowC(a, 1)), ball(.7, [2.2, hy + 1, 1.4], a, glowC(a, 1))); }
+  else if (HD === 'goggles') { o.push(egg(3.2, 3.4, 3, [0, hy, 0], c, { sp: .7 }), box(3.4, 1.2, 6.8, [0, hy + 1.6, 0], DK, {}, .4), ...[-1.4, 1.4].map(z => cyl(1.2, 1.4, [2.2, hy + 1.6, z], '#5ad8ff', Object.assign({ r: [0, 0, -PI / 2] }, glass('#5ad8ff')))), box(.4, .5, 2, [3, hy - 1, 0], '#1e222c', {}, .1)); }
+  else if (HD === 'tophat') { o.push(ball(3.2, [0, hy, 0], lt, { sp: .8 }), ...visor(2.6, hy, 3, .9), cyl(3.8, .6, [0, hy + 2.6, 0], DK), cyl(2.6, 4.4, [0, hy + 3, 0], DK, { sp: .4 }), P({ g: 'torus', a: [2.65, .4, 18, 6] }, [0, hy + 3.8, 0], a)); crown = hy + 8; }
+  else if (HD === 'ape') { o.push(box(5.4, 4.6, 6.4, [4, hy - 1.4, 0], dk, { sp: .4 }, 1.6), box(2.4, 1.2, 6.8, [6.4, hy, 0], '#1e222c', {}, .4), ball(.7, [6.8, hy + .2, -1.6], a, glowC(a, 1)), ball(.7, [6.8, hy + .2, 1.6], a, glowC(a, 1)), box(2, 1.6, 4.8, [6.4, hy - 2.6, 0], lt, {}, .6)); }
+  else if (HD === 'turret') { o.push(P({ g: 'dome', a: [24], s: [5.4, 3.6, 5.4] }, [-1, top, 0], c, { sp: .6 }), cyl(1.8, .8, [-2, top + 3.4, 0], DK), box(2.6, 1.4, 3, [1.8, top + 1.6, 0], '#1e222c', {}, .3), box(.4, .6, 2.4, [3.1, top + 1.6, 0], a, glowC(a, 1), .1)); crown = top + 4.6; }
+  // ---- weapon ----
+  const W = M.weapon, wc = st >= 2 ? a : '#c8d0dc', hx = hand[0], hyy = hand[1], hz = hand[2];
+  if (W === 'xbow') { o.push(tube4(.9, 11 + st, [hx - 2, hyy + 1, hz], DK), fin([[0, 0], [1.4, 3.6], [.8, 4.4], [-.6, .4]], .8, [hx + 6, hyy + 1, hz], st >= 2 ? a : '#8a5a2a', { r: [PI / 2, 0, 0], sp: .6 }), fin([[0, 0], [1.4, -3.6], [.8, -4.4], [-.6, -.4]], .8, [hx + 6, hyy + 1, hz], st >= 2 ? a : '#8a5a2a', { r: [PI / 2, 0, 0], sp: .6 }), cone(.6, 2.2, [hx + 9 + st, hyy + 1, hz], a, { r: [0, 0, -PI / 2] })); }
+  else if (W === 'flamer') { o.push(tube4(1.2, 9, [hx - 1, hyy, hz], DK), P(lathe([[1.2, 0], [2.2, 2], [2, 2.6]], 16), [hx + 8, hyy, hz], '#c8ccd4', { r: [0, 0, -PI / 2] }), cone(1.2, 3 + st, [hx + 10.6, hyy, hz], '#ff8a1a', Object.assign({ r: [0, 0, -PI / 2], noOutline: true }, glowC('#ff6a1a', .8)))); }
+  else if (W === 'mortar') { o.push(tube4(2.6 + st * .3, 9, [-3, top + 2, -2], '#5a6a3a', { sp: .5 }, .9), ring(2.9 + st * .3, .6, [-3 + Math.cos(.9) * 9, top + 2 + Math.sin(.9) * 9, -2], a, { r: [0, 0, PI / 2 + .9] }), tube4(.8, 6, [hx - 2, hyy, hz], DK)); }
+  else if (W === 'staff') { o.push(cyl(.6, 18, [hx, hyy - 6, hz], st >= 2 ? GOLD : '#8a5a2a', { sp: .6 }), st >= 2 ? crystal4(1.8, 5, [hx, hyy + 12, hz], a) : ball(1.8, [hx, hyy + 13, hz], a, glowC(a, 1)), P({ g: 'torus', a: [2.2, .4, 14, 6] }, [hx, hyy + 12, hz], MT)); }
+  else if (W === 'cannon') { o.push(tube4(1.6 + st * .2, 14 + st * 2, [2, top + 1.6, 0], '#5a6a4a', { sp: .6 }), P(lathe([[1.6, 0], [2.6, .5], [2.6, 3], [1.6, 3.4]], 16), [15 + st * 2, top + 1.6, 0], DK, { r: [0, 0, -PI / 2] })); if (st >= 2) o.push(tube4(1.4, 12, [2, top + 1.6, 3.4], '#5a6a4a', { sp: .6 })); }
+  else if (W === 'laptop') { o.push(box(1, 4, 6, [hx + 1, hyy + 1.6, 0], DK, { r: [0, 0, -.4] }, .3), box(.3, 3.4, 5.4, [hx + 1.6, hyy + 1.8, 0], a, Object.assign({ r: [0, 0, -.4], noOutline: true }, glowC(a, .8)), .1)); }
+  else if (W === 'totem') { o.push(cyl(.6, 16, [hx, hyy - 5, hz], '#5a3a2a'), egg(1.8, 2.2, 1.8, [hx, hyy + 12, hz], '#eee8dc'), ball(.5, [hx + 1.4, hyy + 12.4, hz], a, glowC(a, 1)), ...[0, 1, 2].map(k => cone(.4, 2, [hx, hyy + 9 - k * 1.4, hz + 1], a, { r: [PI / 2 + .4, 0, 0] }))); }
+  else if (W === 'fists') { for (const s of [-1, 1]) o.push(box(4.6 + st * .4, 4.4 + st * .4, 4.6 + st * .4, [3.6, hip + 1, s * (sz + .6)], st >= 3 ? GOLD : dk, { sp: .6 }, 1.4), ...[0, 1, 2].map(k => box(1, 1, 1, [5.9 + st * .2, hip + 2.4, s * (sz + .6) - 1.4 + k * 1.4], MT, {}, .3))); }
+  else if (W === 'anchor') { o.push(tube4(1.6, 8, [hx - 1, hyy, hz], DK), ...mine4([hx + 8, hyy - 1.4, hz], .6, '#3a4a6a', a)); }
+  else if (W === 'remote') { o.push(box(2.4, 1.2, 3.2, [hx + .6, hyy + .6, hz], DK, {}, .3), cyl(.25, 3, [hx + .6, hyy + 1.2, hz + 1.2], '#c8ccd4'), ...quad4([4, top + 8 + st, -5], .7 + st * .1, WHITE, a)); }
+  else if (W === 'blade') { o.push(box(1.4, 1.4, 1.4, [hx + .8, hyy, hz], DK, {}, .3), box(14 + st * 2, .5, 1.4, [hx + 8.6 + st, hyy + .4, hz], st >= 2 ? a : '#e8f4ff', Object.assign({ sp: 1.2, sh: 90 }, st >= 2 ? glowC(a, .5) : {}), .2)); if (st >= 1) o.push(box(12, .5, 1.2, [-hx + 2, hyy + .4, -hz], st >= 2 ? a : '#e8f4ff', { r: [0, 0, .3], sp: 1.2 }, .2)); }
+  else if (W === 'orb') { o.push(ball(2.4 + st * .4, [6, top - 1, 0], '#f4e8ff', glowC(a, 1)), ring(3.4 + st * .4, .4, [6, top - 1, 0], a, Object.assign({ r: [.6, 0, .4], noOutline: true }, glowC(a, 1))), ring(3.4 + st * .4, .4, [6, top - 1, 0], a, Object.assign({ r: [-.6, 0, -.4], noOutline: true }, glowC(a, 1)))); }
+  else if (W === 'pack') { o.push(box(5, 9, 8, [-5.6, hip + 5, 0], '#8a5a2a', { sp: .3 }, 1), box(5.4, 1, 8.4, [-5.6, hip + 9.6, 0], '#5a3a1a', {}, .3), ...[0, 1, 2].map(k => cyl(.6, 2 + k, [-6 + k, hip + 10, -2 + k * 2], [RED, '#3a8ae8', '#3ad84a'][k])), tube4(.8, 6, [hx - 1, hyy, hz], DK)); }
+  else if (W === 'blaster') { o.push(box(3.6, 2, 1.6, [hx + 1, hyy + .6, hz], DK, {}, .4), tube4(.7, 5, [hx + 2, hyy + 1, hz], '#c8ccd4'), cyl(.7, .3, [hx + 7.1, hyy + 1, hz], a, Object.assign({ r: [0, 0, -PI / 2] }, glowC(a, 1)))); if (st >= 2) o.push(box(3.6, 2, 1.6, [hx + 1, hyy + .6, -hz], DK, {}, .4), tube4(.7, 5, [hx + 2, hyy + 1, -hz], '#c8ccd4')); }
+  // ---- extras ----
+  const X = new Set(M.extras || []), back = -(B === 'round' ? 4.8 : td / 2) - .4;
+  if (X.has('scarf')) o.push(P({ g: 'torus', a: [3, .9, 16, 8] }, [0, top + .4, 0], a, { sp: .3 }), box(1, 5, 1.6, [back, top - 2, 1.6], a, { r: [.3, 0, 0] }, .4));
+  if (X.has('quiver')) o.push(cyl(1.4, 7, [back - .6, hip + 3, -1.4], '#8a5a2a', { r: [.35, 0, 0] }), ...[0, 1, 2].map(k => cone(.5, 1.4, [back - .6, hip + 10.4, -3.6 + k * .9], a)));
+  if (X.has('tanks')) o.push(...tank4(1.6, 7, [back - 1.4, hip + 1, -1.8], RED), ...tank4(1.6, 7, [back - 1.4, hip + 1, 1.8], RED));
+  if (X.has('horns')) for (const s of [-1, 1]) o.push(cone(1, 3.4, [-.6, hy + 2.4, s * 2.4], '#2a2e38', { r: [s * .5, 0, -.3] }));
+  if (X.has('cap')) o.push(cyl(3.6, 1.2, [0, crown - .4, 0], dk), box(3, .4, 4.4, [2.6, crown - .4, 0], dk, {}, .2), ball(.6, [0, crown + .9, 0], a));
+  if (X.has('antenna')) o.push(cyl(.25, 5, [-1.4, crown - 1, -1.6], '#c8ccd4'), ball(.6, [-1.4, crown + 4, -1.6], a, glowC(a, 1)));
+  if (X.has('leaves')) for (const s of [-1, 1]) o.push(ball(1.8, [-.6, top + 1, s * sz], '#4ab84a', { sp: .2 }), ball(1.2, [.8, top + 1.6, s * (sz - .8)], '#6ad85a', { sp: .2 }));
+  if (X.has('antlers')) for (const s of [-1, 1]) o.push(box(.6, 5, .6, [-.6, crown + 1.4, s * 2], '#8a5a2a', { r: [s * .4, 0, 0] }, .2), box(.6, 2.6, .6, [.4, crown + 2.6, s * 3], '#8a5a2a', { r: [s * .9, 0, 0] }, .2));
+  if (X.has('plates')) for (const s of [-1, 1]) o.push(box(td * .8, 3.4, 1, [0, hip + 2, s * (tw / 2 + .5)], dk, { sp: .6 }, .4));
+  if (X.has('smoke')) o.push(cyl(.9, 4, [-4, top, -3], DK), cyl(.9, 4, [-4, top, 3], DK));
+  if (X.has('hoodie')) o.push(P(lathe([[4, 0], [4.2, 2], [3.6, 4.4], [1, 5.4]], 18), [-.8, hy - 2.6, 0], sh(c, .15), { sp: .3, alpha: 1 }));
+  if (X.has('cloak')) o.push(box(1, th + 6, tw + 3, [back - .4, hip + th / 2 - 2, 0], sh(c, -.2), { r: [0, 0, .12], sp: .3 }, .4));
+  if (X.has('orbs')) for (let k = 0; k < (st >= 2 ? 4 : 2); k++) { const q = k / 4 * TAU; o.push(ball(1, [Math.cos(q) * 7, top + 2 + (k % 2) * 2, Math.sin(q) * 7], a, glowC(a, 1))); }
+  if (X.has('shoulders')) for (const s of [-1, 1]) o.push(egg(3, 2.4, 3, [0, top, s * (sz + 1)], lt, { sp: .6 }));
+  if (X.has('halo')) o.push(ring(3.2, .5, [-1, crown + 2, 0], GOLD, Object.assign({ r: [0, 0, .3] }, glowC(GOLD, .6))));
+  if (X.has('wings')) for (const s of [-1, 1]) o.push(fin([[0, 0], [-4, 6 + st * 2], [-9, 8 + st * 2], [-7, 3], [-10, 2], [-4, -1]], .6, [back, top - 1, s * 2], st >= 2 ? GOLD : WHITE, { r: [s > 0 ? -.5 : PI + .5, 0, 0], sp: 1 }));
+  if (X.has('coat')) o.push(box(1, th + 3, tw + .6, [back - .2, hip + th / 2 - 2, 0], sh(c, -.25), { sp: .3 }, .4));
+  if (X.has('backpack')) o.push(box(3, 6, tw - 1, [back - 1.4, hip + th / 2 + .6, 0], '#5a606c', {}, .8), ball(.6, [back - 1.4, hip + th + 1, 2], a, glowC(a, 1)));
+  if (X.has('drone') && W !== 'remote') o.push(...quad4([-4, top + 9, 5], .6, WHITE, a));
+  if (X.has('ponytail')) o.push(egg(1.2, 3.4, 1.2, [-3.4, hy - .4, 0], a, { r: [0, 0, -.5] }));
+  if (X.has('halo2')) for (let k = 0; k < (st >= 2 ? 3 : 2); k++) o.push(ring(4.6 + k * 1.2, .35, [0, hy + 1, 0], a, Object.assign({ r: [k * .7 + .3, k, .2], noOutline: true }, glowC(a, .9))));
+  if (X.has('feathers')) for (let k = 0; k < 4; k++) o.push(fin([[0, 0], [-1, 5], [1, 4.4]], .4, [back - .4, top - 2 + k * .4, -3 + k * 2], '#1e1e2e', { r: [0, 0, .4 + k * .1] }));
+  if (X.has('monocle')) o.push(ring(1, .25, [2.8, hy + .4, 1.4], GOLD, { r: [0, 0, PI / 2] }));
+  if (X.has('jetpack')) for (const s of [-1, 1]) o.push(cyl(1.4, 7, [back - 1.6, hip + 1.6, s * 1.8], '#5a606c'), cone(1.2, 2.4 + st, [back - 1.6, hip + 1.6, s * 1.8], '#ff9a1a', Object.assign({ r: [PI, 0, 0], noOutline: true }, glowC('#ff7a1a', .8))));
+  if (X.has('blade2') && st >= 2) o.push(box(.6, 12, 1, [back - .6, top - 1, 0], a, { r: [.7, 0, 0], sp: 1 }, .2));
+  // ---- stage flourishes ----
+  if (st >= 2) o.push(P({ g: 'torus', a: [tw / 2 + .2, .5, 20, 6] }, [0, hip + .8, 0], st >= 3 ? GOLD : a, { s: [B === 'slim' ? .75 : 1, 1, 1] }));
+  if (st >= 3) { o.push(...[0, 1, 2, 3, 4].map(k => cone(.6, 2.2, [Math.cos(k / 5 * TAU) * 2, crown + .4, Math.sin(k / 5 * TAU) * 2], GOLD, { sp: 1 })), P({ g: 'torus', a: [2.2, .5, 16, 6] }, [0, crown + .4, 0], GOLD, { sp: 1 })); }
+  return { body, tur: scaleAbout(o, 1.62, 3) };
+}
+
+const heroModel = heroParts;
 const K3 = {
   scope: (n, c) => [tube(1.6, 7 + n * 1.6, [-3, 3, 0], STEEL, { sp: .9 }), cyl(2, .5, [4 + n * 1.6, 3, 0], '#7ad8ff', Object.assign({ r: [0, 0, -PI / 2] }, glowC('#7ad8ff', .6))), cyl(.8, 3, [0, 0, 0], DARK)],
   drum: (n, c) => Array.from({ length: n >= 4 ? 2 : 1 }, (_, i) => [cyl(2.6 + n * .35, 4 + n, [i * 5, 0, 0], c, { sp: .7 }), ring(2.7 + n * .35, .5, [i * 5, 2 + n / 2, 0], BRASS)]).flat(),
@@ -8031,6 +8359,7 @@ const NF = 32, KPX = 2.4, VAR = new Map();
 function colorOf(x) { return typeof x === 'string' && x[0] === '#' ? x : '#888888'; }
 function scaleAbout(parts, k, y0) { return parts.map(q => { const o = Object.assign({}, q), s = q.s || [1, 1, 1]; o.s = [s[0] * k, s[1] * k, s[2] * k]; o.p = [q.p[0] * k, y0 + (q.p[1] - y0) * k, q.p[2] * k]; return o; }); }
 function partsFor(tw) {
+  if (IS.FAM[tw.fam] && IS.FAM[tw.fam].hero) { const r = heroParts(IS.FAM[tw.fam].hero, tw.hlvl || 1); if (!r) return null; r.body.forEach(q => q.c = colorOf(q.c)); r.tur.forEach(q => q.c = colorOf(q.c)); const H = IS.HEROES[IS.FAM[tw.fam].hero]; return { body: r.body, tur: r.tur, rot: H.md.legs !== 'wheel' || true, R: 13 }; }
   if (F4[tw.fam] && !tw.sub && !tw.cosmic) { const th = A.THEME[tw.fam] || A.THEME.ballistic, T = ((IS.tiersOf ? IS.tiersOf(tw) : tw.tiers) || [0, 0, 0]).slice(), D4 = F4[tw.fam];
     if (!T.some(Boolean) && tw.branch != null && tw.level >= 5) T[tw.branch] = tw.level >= 10 ? 5 : tw.level >= 7 ? 4 : 3;
     const r = D4.build(T, th); let body = r.body, tur = r.tur; body.forEach(q => q.c = colorOf(q.c)); tur.forEach(q => q.c = colorOf(q.c));
@@ -8046,7 +8375,7 @@ function boxFor(parts, pad) { let R = 4, H = 4, lo = 0; for (const q of parts) {
     const e0 = q.g === 'sphere' || q.g === 'dome' ? 1 : q.g === 'torus' ? (a[0] || 6) + (a[1] || 2) : q.g === 'rbox' ? Math.hypot(a[0] || 0, a[1] || 0, a[2] || 0) / 2 : q.g === 'lathe' && Array.isArray(a[0]) ? Math.max(...a[0].map(v => Math.hypot(v[0], v[1]))) : q.g === 'extrude' ? 14 : 10, ext = e0 * s + 1;
     R = Math.max(R, Math.hypot(q.p[0], q.p[2]) + ext); H = Math.max(H, q.p[1] + ext); lo = Math.min(lo, q.p[1] - ext); }
   R += pad; H += pad; return [-R, -(H * T3.CE + R * T3.SE), 2 * R, H * T3.CE + R * T3.SE * 2 - lo * T3.CE]; }
-function keyOf(tw) { return [tw.fam, tw.branch, Math.min(10, tw.level), tw.ultra ? 1 : 0, ((IS.tiersOf ? IS.tiersOf(tw) : tw.tiers) || []).join('')].join('|'); }
+function keyOf(tw) { return [tw.fam, tw.branch, Math.min(10, tw.level), tw.ultra ? 1 : 0, tw.hero ? 'h' + ((tw.hlvl || 1) >= 20 ? 3 : (tw.hlvl || 1) >= 10 ? 2 : (tw.hlvl || 1) >= 3 ? 1 : 0) : '', ((IS.tiersOf ? IS.tiersOf(tw) : tw.tiers) || []).join('')].join('|'); }
 A.variant3 = function (tw, kpx) {
   if (!T3.init || !T3.init() || !F3[tw.fam]) return null;
   const key = keyOf(tw) + '@' + (kpx || KPX); let v = VAR.get(key); if (v) return v;
@@ -8284,7 +8613,7 @@ void main(){ vec3 V = normalize(uCam - vW); vec3 N = normalize(vN); float fd = s
         const P_ = partsFor(t); if (!P_) return; S.blend.push(item(shadowDisc(40, .28), [x, 0, z], 0, sc)); S.solid.push(item(P_.body, [x, 0, z], 0, sc)); const turret = item(P_.tur, [x, 0, z], 0, sc); turret.at = [x, z]; turret.rot = P_.rot; turret.fixed = false; turret.sc0 = sc; S.solid.push(turret); S.anim.push(turret); } catch (e) { console.warn(e); } };
     tw('missile', [0, 3, 1], -300, -60, 1.55); tw('ballistic', [1, 4, 0], -215, 175, 1.65); tw('cryo', [3, 1, 0], 150, -250, 1.5); tw('energy', [0, 4, 0], 290, -150, 1.5);
     // hero
-    const H = IS.HEROES[PROF_HERO()] || IS.HEROES.iron; S.blend.push(item(shadowDisc(30, .3), [-85, 0, 215])); S.solid.push(item(heroParts(H.col || '#4fa0ff'), [-85, 0, 215], .3, 1.5));
+    const hk = IS.HEROES[PROF_HERO()] ? PROF_HERO() : 'quill', hm = heroModel(hk, 20); S.blend.push(item(shadowDisc(30, .3), [-85, 0, 215])); if (hm) S.solid.push(item(hm.body.concat(hm.tur), [-85, 0, 215], (window.IS_HOMEYAW != null ? IS_HOMEYAW : 1.9), 1.25));
     // robots
     S.bots = ['red', 'blue', 'armor', 'red'].map((k, i) => { const R_ = robotParts(k), b = { R: R_, u: i * .26, sh: item(shadowDisc(18 * R_.big, .3), [0, 0, 0], 0, 1, { fixed: false }) }; S.blend.push(b.sh); return b; });
     // trees, bushes, rocks
@@ -8297,7 +8626,7 @@ void main(){ vec3 V = normalize(uCam - vW); vec3 N = normalize(vN); float fd = s
     for (let i = 0; i < 22; i++) { const x = -2600 + i * 250 + rnd() * 80, z = -3000 - rnd() * 200, h = 60 + rnd() * 150, w = 40 + rnd() * 60;
       S.solid.push(item([rnd() < .35 ? Q('dome', [20], [0, 0, 0], [w * 1.6, w * 1.4, w * 1.6], '#c8dcec', { noOutline: true }) : Q(...cyl(w * .5, h, 16), [0, 0, 0], null, '#c8dcec', { noOutline: true }), Q('sphere', [10], [0, rnd() < .5 ? h : w * 1.4, 0], [8, 8, 8], '#ffffff', { e: .6, noOutline: true })], [x, 0, z])); }
     return S; }
-  let PROF_HERO = () => 'iron';
+  let PROF_HERO = () => 'quill';
   function frame(now) {
     raf = 0; if (!cv || !cv.isConnected) { stop(); return; } raf = requestAnimationFrame(frame);
     if (document.hidden || now - last < 30) return; const dt = Math.min(.1, (now - (last || now)) / 1000); last = now; const S = scene; S.t += dt;
@@ -8324,7 +8653,7 @@ void main(){ vec3 V = normalize(uCam - vW); vec3 N = normalize(vN); float fd = s
   }
   function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
   HOME3D.mount = function (host, heroKey) {
-    try { if (!window.T3 || !T3.geo) return false; PROF_HERO = () => heroKey || 'iron';
+    try { if (!window.T3 || !T3.geo) return false; PROF_HERO = () => heroKey || 'quill';
       if (!cv) { cv = document.createElement('canvas'); cv.className = 'hscene3'; if (!init(cv)) { cv = null; return false; } cv.addEventListener('webglcontextlost', e => { e.preventDefault(); stop(); HOME3D.lost = true; }); }
       if (HOME3D.lost) return false;
       host.parentNode.insertBefore(cv, host.nextSibling); if (!scene || scene.hero !== heroKey) { scene = build(); scene.hero = heroKey; }
@@ -10456,7 +10785,7 @@ const ghosts = {}; function ghostOf(fam) { return ghosts[fam] || (ghosts[fam] = 
 R.drawIcon = function (canvas, fam, branch, level) {
   const key = fam + branch + level + canvas.width;
   let img = iconCache.get(key);
-  if (!img) { const fake = Object.assign({}, ghostOf(fam), { branch, level, s: IS.statsFor(fam, branch, level), tiers: branch == null ? [Math.max(0, Math.min(2, level - 1)), 0, 0] : [0, 0, 0] }); if (branch != null) fake.tiers[branch] = level >= 10 ? 5 : level >= 7 ? 4 : 3; img = towerPortrait(fake, canvas.width, canvas.height, .06, .2); iconCache.set(key, img); }
+  if (!img) { const fake = Object.assign({}, ghostOf(fam), { branch, level, s: IS.statsFor(fam, branch, level), tiers: branch == null ? [Math.max(0, Math.min(2, level - 1)), 0, 0] : [0, 0, 0] }); if (IS.FAM[fam] && IS.FAM[fam].hero) { fake.hero = IS.FAM[fam].hero; fake.hlvl = level || 1; fake.tiers = [0, 0, 0]; } if (branch != null) fake.tiers[branch] = level >= 10 ? 5 : level >= 7 ? 4 : 3; img = towerPortrait(fake, canvas.width, canvas.height, .06, .2); iconCache.set(key, img); }
   const c = canvas.getContext('2d'); c.clearRect(0, 0, canvas.width, canvas.height); c.drawImage(img, 0, 0);
 };
 R.drawPreview = function (canvas, fam, branch, time) {
@@ -10502,7 +10831,7 @@ const portraitCache = new Map();
 function towerPortrait(tw, w, h, pad, padB, OS) {
   OS = OS || 560; const off = document.createElement('canvas'); off.width = OS; off.height = OS; const c = off.getContext('2d', { willReadFrequently: true }); let sc = (ART.F4 && ART.F4[tw.fam] ? 3.1 : 4.2) * OS / 560;
   for (let tries = 0; tries < 3; tries++) { // long models (rails, cannons) get a smaller camera instead of being cropped
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, OS, OS); c.setTransform(sc, 0, 0, sc, OS / 2, OS * .72); ART.hiRes = true; ART.noShadow = true; const ang = tw.ang; tw.ang = -.45;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, OS, OS); c.setTransform(sc, 0, 0, sc, OS / 2, OS * .72); ART.hiRes = true; ART.noShadow = true; const ang = tw.ang; tw.ang = tw.hero ? R.heroFace : -.45;
     try { R.paintTowerPreview(c, tw, 1.3, false); } catch (e) {} tw.ang = ang; ART.hiRes = false; ART.noShadow = false; c.setTransform(1, 0, 0, 1, 0, 0);
     const e = c.getImageData(0, 0, OS, OS).data; let hit = false; for (let i = 0; i < OS && !hit; i += 3) for (const [x, y] of [[i, 1], [i, OS - 2], [1, i], [OS - 2, i]]) if (e[(y * OS + x) * 4 + 3] > 20) { hit = true; break; }
     if (!hit) break; sc *= .72; }
@@ -10521,7 +10850,7 @@ function towerPortrait(tw, w, h, pad, padB, OS) {
   g.imageSmoothingQuality = 'high'; g.drawImage(off, x0 - 2, y0 - 2, bw, bh, dx, dy, bw * k, bh * k);
   return img;
 }
-R.towerPortrait = towerPortrait;
+R.towerPortrait = towerPortrait; R.heroFace = 2.4;
 R.drawLiveTower = function (cv, tw, t, pad, padB) {
   const key = [tw.fam, tw.branch, tw.level, tw.ultra ? 1 : 0, (tw.tiers || []).join(''), cv.width, cv.height, tw.skin || '', pad, padB].join('|');
   let img = portraitCache.get(key);
@@ -10534,17 +10863,12 @@ R.paintTowerPreview = function (c, tw, t, withAura, skin) {
   if (ud && withAura) drawAura(c, tw, ud, t);
   const tsc = (ud ? 1.42 : 1.0 + Math.min(10, tw.level) * .022 + (tw.level >= 10 ? .06 : 0)) + Math.max(0, tw.level - 10) * .012; c.save(); c.scale(tsc, tsc);
   const sv = ORI; ORI = 0; drawTier(c, tw, t, false, tsc);
-  if (ud) { ART.drawTowerUltra(c, tw, -.5, t, ud); } else if (skin) ART.drawTowerSkin(c, tw, -.5, t, skin); else ART.drawTower(c, tw, -.5, t);
+  if (ud) { ART.drawTowerUltra(c, tw, -.5, t, ud); } else if (skin) ART.drawTowerSkin(c, tw, -.5, t, skin); else ART.drawTower(c, tw, tw.hero ? R.heroFace : -.5, t);
   drawTier(c, tw, t, true, tsc); if (ud) ART.drawUltraPiece(c, tw, t); ORI = sv;
   c.restore();
 };
 R._heroBody = (c, h, t) => { const sv = ORI; ORI = 0; try { drawHeroBody(c, h, t); } finally { ORI = sv; } };
-R.drawHeroIcon = function (canvas, type, t, skin) {
-  const c = canvas.getContext('2d'), sc = canvas.width / 54; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, canvas.width, canvas.height);
-  c.setTransform(sc, 0, 0, sc, canvas.width / 2, canvas.height * .9);
-  const fake = { type, D: IS.HEROES[type], x: 0, y: 0, tx: 0, ty: 0, ang: 0, walk: 0, moving: false, near: 0, atkT: 0, castT: 0, hp: 1, maxHp: 1, lvl: 1 };
-  const sv = ORI; ORI = 0; try { c.save(); c.translate(-3, 2); if (skin) ART.skinDraw(c, 80, 100, 40, 92, g => drawHeroBody(g, fake, t || 1, 1), skin, t || 1, 17); else drawHeroBody(c, fake, t || 1, 1); c.restore(); } finally { ORI = sv; }
-};
+R.drawHeroIcon = function (canvas, type, t, lvl) { if (!IS.HEROES[type]) return; R.drawIcon(canvas, 'h_' + type, null, typeof lvl === 'number' ? lvl : 1); };
 R.drawEnemyIcon = function (canvas, type) {
   if (R.bloonIcon(canvas, type)) return;
   const c = canvas.getContext('2d'), D = IS.ENEMY[type], sc = canvas.width / (D.world ? 210 : D.boss ? 150 : D.layer ? Math.max(48, D.r * 4.4) : D.r > 18 ? 80 : 56); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, canvas.width, canvas.height);
@@ -10811,7 +11135,7 @@ A.play = function (name, tw) {
   if (!ac || A.muted) return;
   if (tw && tw.fam && FIREABLE.has(name)) {
     const t0 = ac.currentTime; if (t0 - fireWin > .1) { fireWin = t0; fireN = 0; } if (++fireN > 5) return;
-    const fn = (tw.branch != null && SNDP[tw.fam + ':' + tw.branch]) || FIRE[tw.fam];
+    const fn = (tw.branch != null && SNDP[tw.fam + ':' + tw.branch]) || FIRE[tw.fam] || (tw.s && FIRE[tw.s.pfam]);
     if (fn) { const key = 'f:' + tw.fam + ':' + (tw.branch == null ? 'x' : tw.branch), g = Math.max(GAP[name] || .06, FGAP[tw.fam] || .07); if (last[key] && t0 - last[key] < g) return; last[key] = t0; try { fn([1, 1.12, .9][tw.branch == null ? 0 : tw.branch] || 1, tw.branch); } catch (e) {} return; }
   }
   if (!S[name]) return;
@@ -11220,6 +11544,35 @@ function btdPanel(t) {
     <div class="bps"><span class="bpv"><i class="coin"></i>${fmtB(IS.sellValue(t))}</span><button class="bpsell" data-act="sell">SELL</button></div>
   </div>`;
 }
+const HAI = ['✦', '✪', '✸'];
+function heroPath(H) {
+  const out = [];
+  for (let L = 1; L <= 20; L++) { const r = [];
+    if (L === 1) r.push(H.role);
+    const m = H.ms[L]; if (m) r.push(m[0]);
+    H.ab.forEach(A => { if (A.lv === L) r.push('Ability: ' + A.name + ' (' + A.desc.replace(/\.$/, '') + ')'); });
+    (H.buff || []).forEach(([lv, b]) => { if (lv === L) r.push('Nearby ' + (b.all ? 'towers' : b.cat ? b.cat + ' towers' : (b.fams || []).map(f => IS.FAM[f] ? IS.FAM[f].short : f).join(', ')) + ': ' + [b.dmg ? '+' + Math.round(b.dmg * 100) + '% damage' : '', b.rate ? '+' + Math.round(b.rate * 100) + '% attack speed' : '', b.range ? '+' + Math.round(b.range * 100) + '% range' : '', b.detect ? 'see cloaked' : ''].filter(Boolean).join(', ')); });
+    if (!r.length) r.push('Stronger attacks');
+    out.push([L, r]); }
+  return out;
+}
+function heroSig(t) { const G = IS.G; return 'H' + t.id + '.' + t.hlvl + '.' + Math.floor(t.hxp) + '.' + t.hab.map(Math.ceil).join(',') + '.' + (G.credits >= IS.heroLevelCost(t) ? 1 : 0) + '.' + (t.prio || '') + JSON.stringify(t.stock || {}) + (t.hero === 'gizmo' ? IS.shopItems().map(i => G.credits >= i.price ? 1 : 0).join('') : '') + (UI.sellArm > performance.now() ? 'S' : '') + (UI.hpath ? 'P' : ''); }
+function heroPanel(t) {
+  const G = IS.G, H = IS.HEROES[t.hero], L = t.hlvl, mx = L >= IS.HMAX, need = mx ? 1 : IS.heroNeed(L, t.hero), lc = IS.heroLevelCost(t);
+  const prios = PRIO.filter(p => p !== 'flyers' || t.s.air), pi = Math.max(0, prios.indexOf(t.prio || 'first'));
+  const abs = H.ab.map((A, i) => { const lk = L < A.lv, cd = t.hab[i] || 0; return `<div class="hab ${lk ? 'lk' : ''}" style="--hc:${H.acc}"><span class="hai">${HAI[i]}</span><span class="hat"><b>${esc(A.name)}</b><small>${esc(A.desc)}</small></span>${lk ? `<em>LV ${A.lv}</em>` : `<button class="hcast ${cd > 0 ? 'cd' : ''}" data-act="hcast" data-i="${i}">${cd > 0 ? Math.ceil(cd) + 's' : 'USE'}</button>`}</div>`; }).join('');
+  const shop = t.hero === 'gizmo' ? `<div class="hshoph">GADGET SHOP</div><div class="hshop">${IS.shopItems().map(it => `<button class="hsi ${it.locked || it.left <= 0 ? 'lk' : ''} ${G.credits >= it.price ? '' : 'poor'}" data-act="hshop" data-id="${it.id}" data-tip="${esc(it.name)}|${esc(it.desc)}|${it.locked ? 'Unlocks at level ' + it.lv : '$' + it.price + ' · ' + it.left + ' left this wave'}"><b>${esc(it.name)}</b><span>${it.locked ? '🔒 LV ' + it.lv : it.left <= 0 ? 'SOLD OUT' : '$' + fmtB(it.price)}</span></button>`).join('')}</div>` : '';
+  const path = UI.hpath ? `<div class="hpath">${heroPath(H).map(([lv, r]) => `<div class="hpl ${lv <= L ? 'on' : ''}"><i>${lv}</i><span>${r.map(esc).join('<br>')}</span></div>`).join('')}</div>` : '';
+  return `<div class="bp hp" style="--fc:${H.col}">
+    <div class="bph"><b class="bpn">${esc(H.name)}</b><span class="bpd">LV ${L}</span><button class="bpx" data-act="close" aria-label="Close">✕</button></div>
+    <div class="bpp"><canvas class="bpc" width="320" height="220" data-tower="${t.id}"></canvas>
+      <div class="bpt"><button data-act="prio" data-p="${prios[(pi + prios.length - 1) % prios.length]}" aria-label="Previous targeting">◀</button><b>${(t.prio || 'first').toUpperCase()}</b><button data-act="prio" data-p="${prios[(pi + 1) % prios.length]}" aria-label="Next targeting">▶</button></div></div>
+    <div class="hlv"><div class="hxp"><i style="width:${mx ? 100 : Math.min(100, t.hxp / need * 100)}%"></i><span>${mx ? 'MAX LEVEL' : 'XP ' + Math.floor(t.hxp) + ' / ' + need}</span></div>${mx ? '' : `<button class="hbuy ${G.credits >= lc ? '' : 'poor'}" data-act="hlevel" data-tip="Level up|Buy the next hero level now instead of waiting for XP.|$${fmtB(lc)}"><b>LEVEL ${L + 1}</b><span>$${fmtB(lc)}</span></button>`}</div>
+    ${abs}${shop}
+    <button class="hpathb" data-act="hpath">${UI.hpath ? '▲ Hide' : '▼ Show'} hero path (levels 1-20)</button>${path}
+    <div class="bps"><span class="bpv"><i class="coin"></i>${fmtB(IS.sellValue(t))}</span><button class="bpsell" data-act="sell">SELL</button></div>
+  </div>`;
+}
 function infoSheet(t, detail) {
   const T = IS.tiersOf(t), F = IS.FAM[t.fam];
   const nexts = [0, 1, 2].map(p => { const cur = T[p], bk = cur < 5 ? IS.tierBlock(t, p) : ''; if (cur === 0 && /Path closed/.test(bk)) return `<div class="tiu" style="--pc:#7d8a9a"><b>${esc(F.branches[p].name)}</b><p>Path closed: a tower can only use two paths.</p></div>`; if (cur >= 5) return `<div class="tiu" style="--pc:${ART.pathCol(t.fam, p)}"><b>${esc(F.branches[p].name)}</b><p>Path complete.</p></div>`; const I = IS.tierInfo(t, p, cur + 1); return `<div class="tiu" style="--pc:${ART.pathCol(t.fam, p)}"><b>${esc(I.name)}</b><p>${esc(I.desc)}</p></div>`; }).join('');
@@ -11259,6 +11612,8 @@ function renderPanel(force) {
     html += `<div class="road"><span class="lbl">Fused weapons</span>${subs.map(o => { const u = IS.ultraDef(o); return `<div class="rd ult done" style="--uc:${u.col}"><i>★</i><span><b>${esc(u.name)}</b> (${esc(F.branches[o.branch].name)}) · ${esc(u.trait)} · ult ×${o.casts}</span></div>`; }).join('')}</div>`;
     const sv = IS.sellValue(t), armed = UI.sellArm > performance.now();
     html += `<button class="btn sell ${armed ? 'armed' : ''}" data-act="sell">${armed ? 'Tap again to sell for ' + sv : 'Sell Cosmic tower (+' + sv + ')'}</button>`;
+  } else if (sel.type === 'tower' && selTower() && selTower().hero) {
+    sig = heroSig(selTower()); if (!force && sig === UI.sig) return;
   } else if (sel.type === 'tower') {
     const t = selTower(); if (!t) return closePanel();
     const s = t.s, F = IS.FAM[t.fam], L = t.level, cost = L === 3 ? null : IS.upgradeCost(t);
@@ -11350,18 +11705,6 @@ function renderPanel(force) {
     html += `<div class="stats"><div><span>Health</span><b>${Math.ceil(e.hp)} / ${Math.round(e.maxHp)}</b></div><div><span>Shield</span><b>${Math.ceil(e.shield)}</b></div><div><span>Armor</span><b>${pct(e.armor)}</b></div>
       <div><span>Speed</span><b>${Math.round(e.spd)}</b></div><div><span>Reactor dmg</span><b>${e.leak}</b></div><div><span>Bounty</span><b>${e.reward}</b></div></div>`;
     html += `<ul class="traits">${D.traits.map(k => `<li><b>${esc(k)}</b> ${esc(IS.TRAITS[k])}</li>`).join('') || '<li>No special traits. Balanced machine.</li>'}</ul>`;
-  } else if (sel.type === 'hero') {
-    const h = G.hero; if (!h) return closePanel();
-    sig = 'h' + h.lvl + h.tal.length + '.' + h.offers.length + Math.floor(h.xp) + Math.ceil(h.hp / 20) + Math.ceil(h.a[0]) + Math.ceil(h.a[1]) + (h.dead > 0 ? 1 : 0) + (UI.heroSel ? 1 : 0); if (!force && sig === UI.sig) return;
-    const D = h.D;
-    html = head(D.name, esc(D.role));
-    html += `<div class="trow"><canvas class="ico big" width="128" height="128" data-hero="${h.type}"></canvas><div class="lv"><div class="lvt">Hero level <b>${h.lvl}</b> / 10</div><div class="xpbar"><i style="width:${h.lvl >= 10 ? 100 : h.xp / IS.heroNeed(h.lvl) * 100}%"></i><span>${h.lvl >= 10 ? 'MAX' : 'XP ' + Math.floor(h.xp) + ' / ' + IS.heroNeed(h.lvl)}</span></div>
-      <div class="xpbar hp"><i style="width:${Math.max(0, h.hp / h.maxHp * 100)}%"></i><span>${h.dead > 0 ? 'Down · back in ' + Math.ceil(h.dead) + 's' : 'HP ' + Math.ceil(h.hp) + ' / ' + Math.round(h.maxHp)}</span></div></div></div>`;
-    html += `<p class="hint">${UI.heroSel ? '<b>Tap the map to move ' + esc(D.name.split(' ').pop()) + ' there.</b>' : 'Tap the hero button or the hero, then tap the map to move.'} Heroes level up from fighting${D.block ? ' and block up to ' + D.block + ' machines' : ''}.</p>`;
-    html += `<div class="stats"><div><span>Damage</span><b>${Math.round(IS.heroStat(h, 'dmg'))}</b></div><div><span>Attack</span><b>${(1 / IS.heroStat(h, 'int')).toFixed(1)}/s</b></div><div><span>Range</span><b>${Math.round(IS.heroStat(h, 'range'))}</b></div><div><span>Kills</span><b>${h.kills}</b></div><div><span>Damage dealt</span><b>${fmtK(h.dmgDealt)}</b></div><div><span>Hits</span><b>${D.air ? 'Ground + Air' : 'Ground'}</b></div></div>`;
-    const TT = IS.HERO_TAL[h.type] || [], off = h.offers[0];
-    html += `<h4 class="talh">Talents${h.offers.length ? ' · <b class="tnew">' + h.offers.length + ' to pick</b>' : ''}</h4><div class="taltree">${TT.map((tier, ti) => `<div class="tier ${off === ti ? 'open' : ''}"><span class="tlv">Lv ${IS.TAL_LV[ti]}</span>${tier.map((T, j) => { const got = h.tal.includes(T.id), other = tier.some(x => x !== T && h.tal.includes(x.id)); return `<button class="tal ${got ? 'got' : ''} ${other ? 'no' : ''}" ${off === ti ? `data-act="tal-${j}"` : 'disabled'} title="${esc(T.desc)}"><span class="ti">${T.icon}</span><b>${esc(T.name)}</b><small>${esc(T.desc)}</small></button>`; }).join('')}</div>`).join('')}</div>`;
-    html += `<div class="road">${D.a.map((a, i) => `<div class="rd ${i === 1 && h.lvl < 4 ? '' : 'done'}"><i>${i + 1}</i><span><b>${esc(a.name)}</b> · ${esc(a.desc)} · ${a.cd}s${h.a[i] > 0 ? ' (' + Math.ceil(h.a[i]) + 's)' : ''}</span></div>`).join('')}</div>`;
   } else if (sel.type === 'stats') {
     sig = 'st' + Math.floor(G.time) + G.towers.length + (UI.showStats ? 1 : 0); if (!force && sig === UI.sig) return;
     const T = G.towers.filter(t => !t.sub).sort((a, b) => (b.dmgDealt + b.earned * 20) - (a.dmgDealt + a.earned * 20));
@@ -11390,7 +11733,7 @@ function renderPanel(force) {
   }
   UI.sig = sig;
   { const ti = $('#tinfo'), tt = sel.type === 'tower' ? selTower() : null;
-    if (tt && !tt.cosmic && !tt.sub) { const det = html; html = btdPanel(tt); panel.classList.add('btd'); app.classList.add('pan'); if (UI.tinfo) { const ss = ti.scrollTop, op = ti.querySelector('details') && ti.querySelector('details').open; ti.innerHTML = infoSheet(tt, det); ti.classList.add('on'); ti.scrollTop = ss; if (op) ti.querySelector('details').open = true; ti.querySelectorAll('canvas[data-ico]').forEach(c => R.drawIcon(c, c.dataset.ico, null, 1)); } else { ti.classList.remove('on'); ti.innerHTML = ''; } }
+    if (tt && !tt.cosmic && !tt.sub) { const det = html; html = tt.hero ? heroPanel(tt) : btdPanel(tt); panel.classList.add('btd'); app.classList.add('pan'); if (UI.tinfo && !tt.hero) { const ss = ti.scrollTop, op = ti.querySelector('details') && ti.querySelector('details').open; ti.innerHTML = infoSheet(tt, det); ti.classList.add('on'); ti.scrollTop = ss; if (op) ti.querySelector('details').open = true; ti.querySelectorAll('canvas[data-ico]').forEach(c => R.drawIcon(c, c.dataset.ico, null, 1)); } else { ti.classList.remove('on'); ti.innerHTML = ''; } }
     else { panel.classList.remove('btd'); app.classList.remove('pan'); ti.classList.remove('on'); ti.innerHTML = ''; } }
   const key = sel.type + (sel.id || ''), sc = key === UI.panelKey ? panel.scrollTop : 0;
   UI.panelKey = key;
@@ -11404,7 +11747,10 @@ function panelClick(ev) {
   if (act === 'close') { closePanel(); return; }
   if (act === 'info') { UI.tinfo = !UI.tinfo; SND.play('click'); UI.sig = ''; renderPanel(true); return; }
   if (act === 'cast') { const t = IS.G.towers.find(x => x.id === UI.sel.id); if (t) castTower(t.id); return; }
-  if (act.startsWith('tal-')) { const r = IS.pickTalent(+act.slice(4)); if (r !== true) toast(r, 'warn'); else toast('Talent learned', 'good'); UI.sig = ''; return; }
+  if (act === 'hpath') { UI.hpath = !UI.hpath; SND.play('click'); UI.sig = ''; renderPanel(true); return; }
+  if (act === 'hlevel' && t) { const r = IS.heroBuyLevel(t.id); if (r !== true) { toast(r, 'warn'); SND.play('error'); } else SND.play('upgrade'); UI.sig = ''; renderPanel(true); return; }
+  if (act === 'hcast' && t) { heroUse(+b.dataset.i); UI.sig = ''; renderPanel(true); return; }
+  if (act === 'hshop' && t) { const it = IS.shopItems().find(x => x.id === b.dataset.id); if (!it) return; if (it.locked) { toast(it.name + ' unlocks at hero level ' + it.lv, 'warn'); SND.play('error'); return; } if (it.road) { startAim('shop:' + it.id); return; } const r = IS.shopBuy(it.id); if (r !== true) { toast(r, 'warn'); SND.play('error'); } else { SND.play('upgrade'); toast(it.name + ' deployed', 'good'); } UI.sig = ''; renderPanel(true); return; }
   if (act === 'build') {
     const k = b.dataset.k;
     if (UI.buildPick === k) {
@@ -11437,12 +11783,14 @@ function panelClick(ev) {
 panel.addEventListener('click', panelClick); $('#tinfo').addEventListener('click', panelClick);
 
 /* ---------- abilities ---------- */
+function aimDef(k) { const h = IS.heroOf && IS.heroOf(); if (/^shop:/.test(k)) return IS.SHOP.find(x => x.id === k.slice(5)) || { name: 'Gadget' }; if (/^h[123]$/.test(k)) { const A = h && IS.HEROES[h.hero].ab[+k[1] - 1]; return A ? { name: A.name, r: A.r || 100, road: A.road } : { name: 'Ability', r: 100 }; } return IS.ABIL[k]; }
+function heroUse(i) { const h = IS.heroOf(); if (!h) return; const A = IS.HEROES[h.hero].ab[i]; if (!A) return; if (h.hlvl < A.lv) { toast(A.name + ' unlocks at hero level ' + A.lv, 'warn'); SND.play('error'); return; } if (!IS.heroAbilReady(i)) { toast(A.name + ' recharging', 'warn'); SND.play('error'); return; } if (A.aim || A.road) { startAim('h' + (i + 1)); return; } const r = IS.heroCast(i); if (r === 'shop') { openSel({ type: 'tower', id: h.id }); return; } if (r !== true) { toast(r, 'warn'); SND.play('error'); } }
 function startAim(k) {
-  const aname = k[0] === 'h' ? IS.G.hero.D.a[k === 'h1' ? 0 : 1].name : IS.ABIL[k].name;
-  if (!IS.abilityReady(k)) { toast(aname + ' recharging', 'warn'); SND.play('error'); return; }
+  const aname = aimDef(k).name;
+  if (!/^shop:/.test(k) && !IS.abilityReady(k)) { toast(aname + ' recharging', 'warn'); SND.play('error'); return; }
   if (UI.aim === k) return cancelAim();
   UI.aim = k; UI.rally = null;
-  $('#aimbar').innerHTML = `<span>Tap the battlefield to fire <b>${esc(aname)}</b>${k === 'squad' ? ' (on a road)' : ''}</span><button class="btn ghost" id="bCancelAim">Cancel</button>`;
+  $('#aimbar').innerHTML = `<span>Tap the battlefield to fire <b>${esc(aname)}</b>${k === 'squad' || /^shop:/.test(k) || aimDef(k).road ? ' (on a road)' : ''}</span><button class="btn ghost" id="bCancelAim">Cancel</button>`;
   $('#aimbar').classList.add('on');
   $('#bCancelAim').onclick = cancelAim;
   document.querySelectorAll('.ab').forEach(x => x.classList.toggle('aiming', x.dataset.k === k));
@@ -11472,7 +11820,7 @@ function tapWorld(w, sx, sy) {
   if (!UI.aim && !UI.placeBarr) { const z = G.enemies.find(e => !e.dead && e.weakT > 0 && !e.weakHit); if (z) { const zz = (z._z || 0) + z.r * 1.6 + 24, q = R.toScreen(z.x, z.y, zz); if (Math.hypot(sx - q.x, sy - q.y) < 48 || Math.hypot(w.x - z.x, w.y - z.y) < 60) { if (IS.strikeWeak(z.x, z.y)) { SND.play('rod'); return; } } } }
   if (!UI.aim && !UI.heroSel && !UI.placeBarr) { const pr = (IS.props || []).find(p => Math.hypot(p.x - w.x, p.y - w.y) < 34 || Math.hypot(p.x - w.x, p.y - 30 - w.y) < 30); if (pr) { const r = IS.useProp(pr.id); if (r !== true) { toast(r, 'warn'); SND.play('error'); } return; } }
   if (UI.aim) {
-    const res = IS.useAbility(UI.aim, w.x, w.y);
+    const res = /^shop:/.test(UI.aim) ? IS.shopBuy(UI.aim.slice(5), w.x, w.y) : IS.useAbility(UI.aim, w.x, w.y);
     if (res === true) cancelAim(); else { toast(res, 'warn'); SND.play('error'); }
     return;
   }
@@ -11481,8 +11829,6 @@ function tapWorld(w, sx, sy) {
     if (res === true) { UI.rally = null; SND.play('click'); renderPanel(true); } else { toast(res, 'warn'); SND.play('error'); }
     return;
   }
-  if (UI.heroSel && G.hero) { const r = IS.moveHero(w.x, w.y); if (r !== true) toast(r, 'warn'); else SND.play('click'); UI.heroSel = false; closePanel(); return; }
-  if (G.hero && G.hero.dead <= 0) { const q = R.toScreen(G.hero.x, G.hero.y, 34); if (Math.hypot(q.x - sx, q.y - sy) < 40) { UI.heroSel = true; SND.play('click'); openSel({ type: 'hero' }); return; } }
   if (IS.grabCrate(w.x, w.y)) return;
   if (UI.placeBarr) { const r = IS.buildBarricade(w.x, w.y); if (r !== true) { toast(r, 'warn'); SND.play('error'); } UI.placeBarr = false; $('#ab-barr').classList.remove('aiming'); return; }
   // towers: screen-space distance to the tower body
@@ -11552,13 +11898,15 @@ function hideOverlay() { ov.classList.remove('on'); ov.innerHTML = ''; }
 
 /* ---------- shop column (right side), tap or drag a tower onto the map ---------- */
 UI.place = null; UI.placePos = null;
-function famLocked(k) { const G = IS.G; return !!(G && ((G.unlocked && !G.unlocked.has(k)) || (G.rules.only && !G.rules.only.includes(k)))); }
+function famLocked(k) { const G = IS.G; if (IS.FAM[k] && IS.FAM[k].hero) return false; return !!(G && ((G.unlocked && !G.unlocked.has(k)) || (G.rules.only && !G.rules.only.includes(k)))); }
 function renderShop(force) {
   const G = IS.G; if (!G) return;
-  const keys = IS.FAM_KEYS.slice().sort((a, b) => famLocked(a) - famLocked(b));
+  const hk = G.heroPick && !IS.heroOf() ? 'h_' + G.heroPick : null;
+  const keys = (hk ? [hk] : []).concat(IS.FAM_KEYS.slice().sort((a, b) => famLocked(a) - famLocked(b)));
   const sig = keys.map(k => famLocked(k) ? 'L' : G.credits >= IS.buildCost(k) ? '1' : '0').join('') + '|' + UI.place;
   if (!force && sig === UI.shopSig) return; UI.shopSig = sig;
   $('#shGrid').innerHTML = keys.map(k => { const F = IS.FAM[k], c = IS.buildCost(k), lk = famLocked(k), ok = G.credits >= c;
+    if (F.hero) return `<button class="shc hero ${ok ? '' : 'poor'} ${UI.place === k ? 'on' : ''}" data-k="${k}" data-cat="hero" style="--fc:${F.color}" title="${esc(F.name)}" data-tip="${esc(F.name)} · HERO|${esc(F.role)}|$${c} · one per game, levels up to 20"><canvas width="120" height="120" data-ico="${k}"></canvas><span class="pr">${c}</span><em class="htag">HERO</em></button>`;
     return `<button class="shc ${lk ? 'lk' : ''} ${ok ? '' : 'poor'} ${UI.place === k ? 'on' : ''}" data-k="${k}" data-cat="${TCAT[k] || 'primary'}" style="--fc:${F.color}" title="${esc(F.name)}"><canvas width="120" height="120" data-ico="${k}"></canvas><span class="pr">${lk ? '🔒' : c}</span></button>`; }).join('');
   $('#shGrid').querySelectorAll('canvas[data-ico]').forEach(c => R.drawIcon(c, c.dataset.ico, null, 1));
   $('#shName').textContent = UI.place ? IS.FAM[UI.place].short.toUpperCase() : 'TOWERS';
@@ -11639,7 +11987,8 @@ ov.addEventListener('click', e => {
   else if (o === 'q-high' || o === 'q-low') { R.setQuality(o.slice(2), true); resize(); UI.autoQ = 'done'; if (UI.menu) showMenu(); else { UI.paused = false; togglePause(true); } }
   else if (o.startsWith('map-')) { UI.map = +o.slice(4); store.set('is_map', UI.map); showMenu(); }
   else if (o.startsWith('mode-')) { UI.mode = o.slice(5); store.set('is_mode', UI.mode); showMenu(); }
-  else if (o === 'go') { const mk = IS.MAPS[UI.map].key; if (UI.mode === 'campaign' && !(PROF.brief || {})[mk]) { showBrief(UI.map, 'menu'); return; } UI.menu = false; restart(); if (!store.get('is_tut') && !(UI.map === 0 && !PROF.tut)) showTutorial(); }
+  else if (o === 'go') goRun();
+  else if (0) { const mk = IS.MAPS[UI.map].key; if (UI.mode === 'campaign' && !(PROF.brief || {})[mk]) { showBrief(UI.map, 'menu'); return; } UI.menu = false; restart(); if (!store.get('is_tut') && !(UI.map === 0 && !PROF.tut)) showTutorial(); }
   else if (o === 'world') showWorld();
   else if (o === 'puzzles') showPuzzles();
   else if (o === 'editor') showEditor();
@@ -11735,16 +12084,18 @@ function showEnd() {
     <p class="best">Best on ${esc(IS.MAP.name)} (${endless ? 'endless' : 'campaign'}): ${best} waves</p>
     <div class="row">${won ? '<button class="btn primary" data-o="endless">Keep going in Endless</button>' : ''}<button class="btn ${won ? 'ghost' : 'primary'}" data-o="restart">Play again</button><button class="btn ghost" data-o="menu">Change map</button></div></div>`);
 }
+function goRun() { const mk = IS.MAPS[UI.map].key; if (UI.mode === 'campaign' && !(PROF.brief || {})[mk]) { showBrief(UI.map, 'menu'); return; } UI.menu = false; restart(); if (!store.get('is_tut') && !(UI.map === 0 && !PROF.tut)) showTutorial(); }
 function restart() {
   clearTimeout(UI.endTimer); UI.epiShown = false;
   { const tb = $('#toasts'); if (tb) tb.innerHTML = ''; const lb = document.getElementById('lvlban'); if (lb) lb.classList.remove('on'); }
-  const mapChanged = IS.G == null || IS.G.map !== UI.map || !UI.loaded;
-  const opts = { diff: PROF.diff, res: PROF.res, hero: PROF.hero, heroGear: gearStats(PROF.hero), unlocked: PROF.unlocked, mastery: masteryRanks() }; let mode = UI.mode;
+  const mapChanged = IS.G == null || IS.G.map !== UI.map || !UI.loaded || !!IS.MAP.rev !== (UI.mode === 'campaign' && (BMD[bDiff()].find(x => x.id === UI.bmode) || {}).rules && !!BMD[bDiff()].find(x => x.id === UI.bmode).rules.reverse);
+  const opts = { diff: PROF.diff, res: PROF.res, hero: PROF.hero, unlocked: PROF.unlocked, mastery: masteryRanks() }; let mode = UI.mode;
   if (mode === 'daily') { const D = dailyInfo(); opts.rules = Object.assign({}, D.rules); opts.diff = 'normal'; UI.map = D.map; mode = 'campaign'; UI.dailyKey = D.key; } else UI.dailyKey = null;
   UI.weeklyKey = null; UI.puzzleId = null;
   if (mode === 'weekly') { const Wk = weeklyInfo(); opts.rules = Object.assign({}, Wk.rules); opts.diff = 'normal'; UI.map = Wk.map; mode = 'campaign'; UI.weeklyKey = Wk.key; }
   if (/^pz-/.test(mode)) { const P = IS.PUZZLES[+mode.slice(3)]; opts.rules = JSON.parse(JSON.stringify(P.rules)); opts.diff = 'normal'; opts.res = {}; opts.mastery = {}; opts.hero = null; opts.heroGear = null; opts.unlocked = IS.FAM_KEYS; UI.map = IS.MAPS.findIndex(m => m.key === P.map); mode = 'campaign'; UI.puzzleId = P.id; }
   if (mode === 'ch0' || mode === 'ch1') { const ch = mapChallenges(UI.map)[+mode[2]]; opts.rules = ch.rules; opts.challenge = { id: ch.id, idx: +mode[2], name: ch.name }; mode = 'campaign'; }
+  else if (mode === 'campaign' && !UI.dailyKey && !UI.weeklyKey && !UI.puzzleId && !IS.MAPS[UI.map].custom) { opts.rules = modeRules(bDiff(), UI.bmode || 'standard'); opts.diff = 'normal'; if (opts.rules.noRes) opts.res = {}; }
   UI.runOpts = opts; IS.newGame(UI.map, mode, opts); IS.G.daily = UI.dailyKey; IS.G.weekly = UI.weeklyKey; IS.G.puzzle = UI.puzzleId; clearRun(); UI.savedWave = 0; tutStart(); IS.G.auto = $('#cAuto').checked; UI.cardShown = false; UI.heroSel = false; UI.lastAward = null; heroBar();
   if (mapChanged) { R.loadMap(UI.map); UI.loaded = true; } else R.clear();
   closePanel(); cancelAim(); hideOverlay();
@@ -11836,7 +12187,7 @@ function frameBody(nowT) {
   if (UI.place && UI.placePos) { const pp = UI.placePos; uiState.spot = { x: pp.x, y: pp.y, valid: !IS.canPlace(pp.x, pp.y), fam: UI.place }; uiState.range = { x: pp.x, y: pp.y, r: IS.statsFor(UI.place, null, 1).range, white: !!IS.canPlace(pp.x, pp.y) }; }
   if (UI.sel && UI.sel.type === 'spot') { if (IS.canPlace(UI.sel.x, UI.sel.y)) { closePanel(); } else uiState.range = { x: UI.sel.x, y: UI.sel.y, r: UI.buildPick ? IS.statsFor(UI.buildPick, null, 1).range : 150, white: !UI.buildPick }; }
   if (st && UI.specPick != null && st.level === 3) { const s4 = IS.statsFor(st.fam, UI.specPick, 4); uiState.range = { x: st.x, y: st.y, r: s4.range, white: true }; }
-  if (UI.aim && UI.aimPos) uiState.aim = { x: UI.aimPos.x, y: UI.aimPos.y, r: UI.aim[0] === 'h' ? G.hero.D.a[UI.aim === 'h1' ? 0 : 1].r : IS.ABIL[UI.aim].r, valid: IS.validAbility(UI.aim, UI.aimPos.x, UI.aimPos.y) && IS.abilityReady(UI.aim) };
+  if (UI.aim && UI.aimPos) uiState.aim = { x: UI.aimPos.x, y: UI.aimPos.y, r: (/^shop:/.test(UI.aim) ? (aimDef(UI.aim).fx || {}).r : aimDef(UI.aim).r) || 90, valid: /^shop:/.test(UI.aim) || (IS.validAbility(UI.aim, UI.aimPos.x, UI.aimPos.y) && IS.abilityReady(UI.aim)) };
   // phone: slide the map up so the selection stays visible above the bottom sheet
   let panT = 0;
   if (UI.sel && panel.classList.contains('open') && app.clientWidth <= 820) {
@@ -11886,18 +12237,18 @@ const PKEY = 'is_profile_v1';
 let PROF = (() => { try { return JSON.parse(store.get(PKEY) || 'null'); } catch (e) { return null; } })() || {};
 (function profDefaults() {
   PROF.maps = PROF.maps || {}; PROF.spent = PROF.spent || 0; PROF.res = PROF.res || {}; PROF.unlocked = PROF.unlocked || IS.STARTER.slice();
-  PROF.heroes = PROF.heroes || ['iron', 'vex']; PROF.hero = PROF.hero || 'iron'; PROF.seen = PROF.seen || { e: {}, u: {}, c: {} }; PROF.ach = PROF.ach || {};
+  PROF.heroes = (PROF.heroes || []).filter(k => IS.HEROES[k]); if (!PROF.heroes.includes('quill')) PROF.heroes.unshift('quill'); if (!IS.HEROES[PROF.hero]) PROF.hero = 'quill'; PROF.seen = PROF.seen || { e: {}, u: {}, c: {} }; PROF.ach = PROF.ach || {};
   PROF.badges = PROF.badges || {}; PROF.daily = PROF.daily || {};
   PROF.tot = Object.assign({ kills: 0, waves: 0, elites: 0, combos: 0, wins: 0, ultras: 0, cosmics: 0 }, PROF.tot || {}); PROF.diff = PROF.diff || 'normal'; PROF.waveUnl = PROF.waveUnl || 0;
 })();
 function saveProf() { PROF.savedAt = Date.now(); store.set(PKEY, JSON.stringify(PROF)); if (typeof cloudSoon === 'function') cloudSoon(); }
 function mapRec(i) { return PROF.maps[i] = PROF.maps[i] || { stars: 0, hard: 0, brutal: 0, ch: [0, 0], endless: 0 }; }
-function starsTotal() { let n = 0; for (const k in PROF.maps) { const m = PROF.maps[k]; n += m.stars + m.hard + m.brutal + m.ch[0] + m.ch[1] + m.endless; } for (const k in PROF.badges) n += Object.keys(PROF.badges[k]).length; return n + Object.keys(PROF.ach).length + Object.keys(PROF.daily).length * 2 + Object.keys(PROF.weekly || {}).length * 3 + Object.values(PROF.puzzles || {}).reduce((a, b) => a + b, 0) + (PROF.expStars || 0) + (PROF.passStars || 0); }
+function starsTotal() { let n = 0; for (const k in PROF.maps) { const m = PROF.maps[k]; n += m.stars + m.hard + m.brutal + m.ch[0] + m.ch[1] + m.endless; for (const q in m.md || {}) n += /chimps$/.test(q) ? 3 : 1; } for (const k in PROF.badges) n += Object.keys(PROF.badges[k]).length; return n + Object.keys(PROF.ach).length + Object.keys(PROF.daily).length * 2 + Object.keys(PROF.weekly || {}).length * 3 + Object.values(PROF.puzzles || {}).reduce((a, b) => a + b, 0) + (PROF.expStars || 0) + (PROF.passStars || 0); }
 /* ---------- badges ---------- */
 function mapBadges(i) { const r = IS.BADGE_ROT, st = (i * 5) % r.length; return ['flawless'].concat([0, 1, 2, 3].map(k => r[(st + k * 3) % r.length]), ['ironwill']); }
 const BADGE_CHK = {
   flawless: G => G.stats.leaks === 0, minimal: G => G.stats.maxTowers <= 6, purist: G => Object.keys(G.stats.types).length <= 3, handsoff: G => G.stats.abil === 0,
-  blitz: G => G.stats.early >= 10, tycoon: G => G.credits >= 2000, combo: G => G.stats.combos >= 150, hunter: G => G.stats.elites >= 15, hero: G => G.hero && G.hero.kills >= 60,
+  blitz: G => G.stats.early >= 10, tycoon: G => G.credits >= 2000, combo: G => G.stats.combos >= 150, hunter: G => G.stats.elites >= 15, hero: G => G.towers.some(t => t.hero && t.kills >= 60),
   ascend: G => G.towers.filter(t => t.ultra && !t.sub).length >= 2, steadfast: G => G.stats.sold === 0, architect: G => G.stats.keystones >= 3, overach: G => G.towers.some(t => t.level >= 15), ironwill: G => G.diffKey === 'hard' || G.diffKey === 'brutal'
 };
 const badgeRec = i => PROF.badges[i] = PROF.badges[i] || {};
@@ -11925,7 +12276,7 @@ const ACHK = {
   ultra: G => PROF.tot.ultras > 0 || G.stats.ultras > 0, cosmic: G => PROF.tot.cosmics > 0 || G.stats.cosmics > 0, combo100: G => G.stats.combos >= 100, elite50: () => PROF.tot.elites >= 50, kills5k: () => PROF.tot.kills >= 5000,
   endless40: G => G.mode === 'endless' && G.stats.wavesDone >= 40, endless80: G => G.mode === 'endless' && G.stats.wavesDone >= 80, nolosses: G => G.state === 'won' && G.stats.leaks === 0,
   challenge: () => Object.values(PROF.maps).some(m => m.ch[0] || m.ch[1]), challenge5: () => Object.values(PROF.maps).reduce((a, m) => a + m.ch[0] + m.ch[1], 0) >= 5,
-  hero10: G => G.hero && G.hero.lvl >= 10, maps7: () => Object.values(PROF.maps).filter(m => m.stars > 0).length >= 7, maps14: () => Object.values(PROF.maps).filter(m => m.stars > 0).length >= 14,
+  hero10: G => G.towers.some(t => t.hero && t.hlvl >= 10), maps7: () => Object.values(PROF.maps).filter(m => m.stars > 0).length >= 7, maps14: () => Object.values(PROF.maps).filter(m => m.stars > 0).length >= 14,
   unlockall: () => PROF.unlocked.length >= IS.FAM_KEYS.length, cards: G => G.cards.length >= 8, rich: G => G.credits >= 5000, legend: G => G.towers.filter(t => !t.sub && t.rank >= 3).length >= 5, threat8: G => G.threat >= 8, apex: G => G.towers.some(t => t.level >= 20), overclock3: G => G.towers.filter(t => t.level >= 15 && !t.sub).length >= 3
 };
 function checkAch(out) {
@@ -11945,6 +12296,7 @@ function awardRun(won) {
   if (won && !G.challenge && !G.daily && !G.weekly && !G.puzzle && !IS.MAP.custom) {
     const f = G.integrity / Math.max(1, G.maxIntegrity); let st = f >= .9 ? 3 : f >= .5 ? 2 : 1; st = Math.min(st, G.diff.starCap);
     out.got = st; if (st > rec.stars) { out.stars = st - rec.stars; rec.stars = st; }
+    if (G.rules.btd && !G.rules.noMedal) { const md = rec.md = rec.md || {}; if (!md[G.rules.btd]) { md[G.rules.btd] = 1; const [dk, mk] = G.rules.btd.split(':'), X = BMD[dk].find(x => x.id === mk); out.medals.push(BDF[dk].name + ' · ' + X.name + ' medal (+' + (mk === 'chimps' ? 3 : 1) + ' ★)'); } }
     if ((G.diffKey === 'hard' || G.diffKey === 'brutal') && !rec.hard) { rec.hard = 1; out.medals.push('Hard medal'); }
     if (G.diffKey === 'brutal' && !rec.brutal) { rec.brutal = 1; out.medals.push('Brutal medal'); }
   }
@@ -12144,7 +12496,7 @@ function newFeatPopup() { const k = Object.keys(FEAT).find(q => featOpen(q) && !
   ov.appendChild(d); SND.play && SND.play('unlock'); }
 showMenu = function () {
   if (/^(daily|weekly|pz-)/.test(UI.mode)) UI.mode = 'campaign';
-  featInit(); if (PROF.diff === 'brutal' && !featOpen('brutal') || PROF.diff === 'hard' && !featOpen('hard')) PROF.diff = 'normal'; if (!featOpen(UI.mode === 'endless' ? 'endless' : /^ch/.test(UI.mode) ? 'challenges' : 'research') && UI.mode !== 'campaign') UI.mode = 'campaign';
+  featInit(); if (!BDF[PROF.diff]) PROF.diff = 'hard'; if (!featOpen(UI.mode === 'endless' ? 'endless' : /^ch/.test(UI.mode) ? 'challenges' : 'research') && UI.mode !== 'campaign') UI.mode = 'campaign';
   UI.menu = true; UI.paused = true; closePanel(); SND.music.start('menu', 0);
   const maps = IS.MAPS.map((m, i) => m.custom || (m.final && !finalOpen()) ? '' : `<button class="mapc ${UI.map === i ? 'pick' : ''}" data-o="map-${i}"><canvas class="mprev" width="256" height="180" data-map="${i}"></canvas><span class="mt"><b>${esc(m.name)}</b><i>${esc(m.diff)}</i></span>${starRow(i)}<span class="bcount">🎖 ${Object.keys(badgeRec(i)).length}/6</span></button>`).join('');
   const chs = mapChallenges(UI.map), rec = mapRec(UI.map);
@@ -12161,12 +12513,12 @@ showMenu = function () {
     <div class="row"><span class="lbl">Mode</span><div class="seg2 modes">${modes.map(([k, n, d]) => `<button data-o="mode-${k}" class="${UI.mode === k ? 'on' : ''}"><b>${esc(n)}</b><small>${esc(d)}</small></button>`).join('')}</div></div>
     <div class="row"><span class="lbl">Badges</span>${badgeRow(UI.map)}</div>
     <div class="row"><span class="lbl">Difficulty</span><div class="seg2">${Object.keys(IS.DIFF).filter(k => (k !== 'hard' || featOpen('hard')) && (k !== 'brutal' || featOpen('brutal'))).map(k => `<button data-o="diff-${k}" class="${PROF.diff === k ? 'on' : ''}">${IS.DIFF[k].name}</button>`).join('')}</div><span class="dd">${esc(IS.DIFF[PROF.diff].desc)}</span></div>
-    <div class="row"><span class="lbl">Hero</span><div class="heroes">${heroes}</div>${featOpen('gear') ? `<button class="btn ghost gearbtn" data-o="gear">🎒 Gear${PROF.gear && PROF.gear.length ? ' · ' + PROF.gear.length : ''}</button>` : ''}</div>
+    <div class="row"><span class="lbl">Hero</span><div class="heroes">${heroes}</div>}</div>
     ${soundRow()}
     <div class="row"><span class="lbl">Graphics</span><div class="seg2"><button data-o="q-high" class="${R.quality() === 'high' ? 'on' : ''}">High</button><button data-o="q-low" class="${R.quality() === 'low' ? 'on' : ''}">Fast</button></div></div>
     <div class="row"><button class="btn primary big" data-o="go">Deploy to ${esc(IS.MAPS[UI.map].name)}</button><button class="btn ghost" data-o="help">How to play</button></div></div>`);
   ov.querySelectorAll('canvas[data-map]').forEach(c => drawMapPreview(c, +c.dataset.map));
-  ov.querySelectorAll('canvas[data-hero]').forEach(c => R.drawHeroIcon(c, c.dataset.hero));
+  ov.querySelectorAll('canvas[data-hero]').forEach(c => R.drawHeroIcon(c, c.dataset.hero, 0, +c.dataset.hlv || 1));
   setTimeout(newFeatPopup, 350);
 };
 /* =================== HOME HUB (Bloons-style) ===================
@@ -12198,10 +12550,45 @@ function hubHome() {
     ${winsCount() === 0 ? '<div class="hfirst"><b>Welcome, Commander!</b> Tap <em>PLAY</em> for a quick training run.</div>' : nextFeatHint() ? `<div class="hfirst small">${esc(nextFeatHint())}</div>` : ''}
     <div class="hbot">${bottom}</div></div>`;
 }
-function hubScreen(title, body, cls) { return `<div class="hub hsub ${cls || ''}"><div class="hsbg"></div><div class="hsh"><button class="hback" data-o="scr-${UI.scr === 'setup' ? 'play' : 'home'}" aria-label="Back">↩</button><h2>${esc(title)}</h2><span class="grow"></span><button class="hcur" data-o="research"><span>★</span><b>${starsAvail()}</b></button></div><div class="hsb">${body}</div></div>`; }
+function hubScreen(title, body, cls) { return `<div class="hub hsub ${cls || ''}"><div class="hsbg"></div><div class="hsh"><button class="hback" data-o="scr-${{ setup: 'play', diff: 'play', modes: 'diff' }[UI.scr] || (UI.scr === 'heroes' && UI.heroBack ? UI.heroBack : 'home')}" aria-label="Back">↩</button><h2>${esc(title)}</h2><span class="grow"></span><button class="hcur" data-o="research"><span>★</span><b>${starsAvail()}</b></button></div><div class="hsb">${body}</div></div>`; }
+const BDF = window.IS_DATA.BDIFF, BMD = window.IS_DATA.BMODES, MCATS = window.IS_DATA.MAPCATS, MCAT = window.IS_DATA.MAPCAT;
+function bDiff() { return BDF[PROF.diff] ? PROF.diff : 'normal'; }
+function medals(i) { const r = mapRec(i); return r.md = r.md || {}; }
+function modeOpen(i, d, M) { return !M.req || !!medals(i)[d + ':' + M.req]; }
+function medalIco(d, m, on, big) { const B = d === 'hard' && (m === 'impoppable' || m === 'chimps'); return `<i class="mdl ${d} ${on ? 'on' : ''} ${B ? 'blk' : ''} ${big ? 'big' : ''}" title="${esc(BDF[d].name)} ${esc(m)}">${m === 'chimps' ? 'C' : m === 'impoppable' ? '!' : m === 'standard' ? '★' : (BMD[d].find(x => x.id === m) || { name: '?' }).name[0]}</i>`; }
+function medalRow(i) { const M = medals(i); return `<span class="mdrow">${['easy', 'normal', 'hard'].map(d => medalIco(d, 'standard', M[d + ':standard'])).join('')}${M['hard:chimps'] ? medalIco('hard', 'chimps', 1) : ''}</span>`; }
+function modeRules(d, mid) {
+  const D = BDF[d], M = BMD[d].find(x => x.id === mid) || BMD[d][0], m = Object.assign({}, M.rules || {});
+  const r = { integrity: D.lives, leakMul: 8, costMul: D.cost, spd: D.spd, waves: D.waves, btd: d + ':' + M.id };
+  if (D.start > 1) r.startWave = D.start;
+  if (m.cat) { r.only = IS.FAM_KEYS.filter(f => (IS.TCAT || {})[f] === m.cat); delete m.cat; }
+  if (m.lives) { r.integrity = m.lives; delete m.lives; }
+  if (m.costMul) { r.costMul *= m.costMul; delete m.costMul; }
+  if (m.sandbox) { r.credits = 99999999; r.integrity = 99999; r.noMedal = 1; }
+  return Object.assign(r, m);
+}
 function hubPlay() {
-  const cards = IS.MAPS.map((m, i) => m.custom || (m.final && !finalOpen()) ? '' : `<button class="hmap ${UI.map === i ? 'pick' : ''}" data-o="map-${i}"><canvas width="320" height="200" data-map="${i}"></canvas><span class="hmn">${esc(m.name)}</span>${starRow(i)}<span class="hmd d-${esc((m.diff || '').toLowerCase())}">${esc(m.diff || '')}</span></button>`).join('');
-  return hubScreen('CHOOSE A MAP', `<div class="hmtop">${worldCard()}</div><div class="hmaps">${cards}</div>`, 'play');
+  const tab = UI.mtab != null ? UI.mtab : (MCAT[IS.MAPS[UI.map].key] || 0);
+  const tabs = MCATS.map((n, k) => `<button class="mtab t${k} ${k === tab ? 'on' : ''}" data-o="mtab-${k}">${esc(n)}</button>`).join('');
+  const cards = IS.MAPS.map((m, i) => m.custom || (MCAT[m.key] || 0) !== tab ? '' : m.final && !finalOpen() ? `<div class="hmap locked"><canvas width="320" height="200" data-map="${i}"></canvas><span class="hmn">${esc(m.name)}</span><span class="hml">🔒 Win every other map to unlock</span></div>` : `<button class="hmap ${UI.map === i ? 'pick' : ''}" data-o="map-${i}"><canvas width="320" height="200" data-map="${i}"></canvas><span class="hmn">${esc(m.name)}</span>${medalRow(i)}</button>`).join('');
+  return hubScreen('CHOOSE A MAP', `<div class="hmtop">${worldCard()}</div><div class="mtabs">${tabs}</div><div class="hmaps">${cards}</div>`, 'play');
+}
+function hubDiff() {
+  const i = UI.map, m = IS.MAPS[i], M = medals(i), H = IS.HEROES[PROF.hero];
+  const cards = ['easy', 'normal', 'hard'].map(d => { const D = BDF[d]; return `<button class="dcard d-${d}" data-o="pickd-${d}" style="--dc:${D.col}"><b>${esc(D.name)}</b><span class="dmed">${BMD[d].filter(x => x.id !== 'sandbox').map(x => medalIco(d, x.id, M[d + ':' + x.id], 1)).join('')}</span><small>${esc(D.desc)}</small><em>❤ ${D.lives} · ${D.waves} rounds</em></button>`; }).join('');
+  const chs = mapChallenges(i), rec = mapRec(i);
+  const extra = [featOpen('endless') ? ['endless', 'Endless', 'How long can you last?'] : null].concat(featOpen('challenges') ? [0, 1].map(k => ['ch' + k, chs[k].name, chs[k].desc + (rec.ch[k] ? ' ✓' : '')]) : []).filter(Boolean);
+  return hubScreen(m.name.toUpperCase(), `<div class="hdiff"><div class="dcards">${cards}</div>
+    <div class="dfoot"><div class="hhero"><canvas width="120" height="120" data-hero="${PROF.hero}"></canvas><span><small>HERO</small><b>${esc(H.name)}</b><i>${esc(H.title)}</i></span><button class="hchg" data-o="heroback">Change</button></div>
+    ${extra.length ? `<div class="dextra">${extra.map(([k, n, d]) => `<button class="hopt" data-o="xmode-${k}"><b>${esc(n)}</b><small>${esc(d)}</small></button>`).join('')}</div>` : ''}</div></div>`, 'diff');
+}
+function hubModes() {
+  const i = UI.map, d = bDiff(), D = BDF[d], M = medals(i), L = BMD[d];
+  const node = X => { const op = modeOpen(i, d, X), got = M[d + ':' + X.id]; return `<button class="mnode ${op ? '' : 'lk'} ${got ? 'got' : ''} ${X.id === 'standard' ? 'std' : ''}" data-o="${op ? 'pickm-' + X.id : 'lockm-' + X.id}" style="--dc:${D.col}" data-tip="${esc(X.name)}|${esc(X.desc)}|${op ? (got ? 'Medal earned' : 'Win for a medal') : 'Win ' + esc((L.find(y => y.id === X.req) || {}).name || '') + ' first'}">${X.id === 'sandbox' ? '<i class="mdl sbx">🧰</i>' : medalIco(d, X.id, got, 1)}<b>${esc(X.name)}</b>${op ? '' : '<span class="lki">🔒</span>'}</button>`; };
+  // chains: walk from standard following req links
+  const kids = id => L.filter(x => x.req === id);
+  const chains = kids('standard').map(k => { const c = [k]; let n = k; for (;;) { const nx = kids(n.id); if (!nx.length) break; n = nx[0]; c.push(n); } return c; });
+  return hubScreen(D.name.toUpperCase() + ' · ' + IS.MAPS[i].name.toUpperCase(), `<div class="hmodes"><div class="mstd">${node(L[0])}</div><div class="mchains">${chains.map(c => `<div class="mchain">${c.map(node).join('<span class="marr">➜</span>')}</div>`).join('')}</div></div>`, 'modes');
 }
 function hubSetup() {
   const i = UI.map, m = IS.MAPS[i], chs = mapChallenges(i), rec = mapRec(i), H = IS.HEROES[PROF.hero];
@@ -12210,12 +12597,19 @@ function hubSetup() {
   return hubScreen(m.name.toUpperCase(), `<div class="hset"><div class="hsl"><canvas width="560" height="350" data-map="${i}"></canvas><p>${esc(m.desc || '')}</p>${m.blurb ? `<p class="tw">✦ ${esc(m.blurb)}</p>` : ''}${starRow(i)}<div class="hbadges">${badgeRow(i)}</div></div>
     <div class="hsr"><h3>MODE</h3><div class="hopts">${modes.map(([k, n, d]) => `<button data-o="mode-${k}" class="hopt ${UI.mode === k ? 'on' : ''}"><b>${esc(n)}</b><small>${esc(d)}</small></button>`).join('')}</div>
       <h3>DIFFICULTY</h3><div class="hopts d">${diffs.map(k => `<button data-o="diff-${k}" class="hopt ${PROF.diff === k ? 'on' : ''} d-${k}"><b>${esc(IS.DIFF[k].name)}</b></button>`).join('')}</div><small class="hdd">${esc(IS.DIFF[PROF.diff].desc)}</small>
-      <div class="hhero"><canvas width="120" height="120" data-hero="${PROF.hero}"></canvas><span><small>HERO</small><b>${esc(H.name)}</b><i>${esc(H.role)}</i></span><button class="hchg" data-o="scr-heroes">Change</button>${featOpen('gear') ? '<button class="hchg" data-o="gear">🎒 Gear</button>' : ''}</div>
+      <div class="hhero"><canvas width="120" height="120" data-hero="${PROF.hero}"></canvas><span><small>HERO</small><b>${esc(H.name)}</b><i>${esc(H.role)}</i></span><button class="hchg" data-o="scr-heroes">Change</button></div>
       <button class="hdeploy" data-o="go">DEPLOY ▶</button></div></div>`, 'setup');
 }
 function hubHeroes() {
-  const cards = Object.keys(IS.HEROES).map(k => { const H = IS.HEROES[k], own = PROF.heroes.includes(k); return `<button class="hhc ${PROF.hero === k ? 'pick' : ''} ${own ? '' : 'locked'}" data-o="hero-${k}" style="--hc:${H.col}"><canvas width="240" height="240" data-hero="${k}"></canvas><b>${esc(H.name)}</b><small>${own ? esc(H.role) : '🔒 ★ ' + IS.HERO_COST[k] + ' in Research'}</small>${PROF.hero === k ? '<em>SELECTED</em>' : ''}</button>`; }).join('');
-  return hubScreen('HEROES', `<div class="hheroes">${cards}</div>${featOpen('gear') ? '<div class="hrow"><button class="hdeploy sm" data-o="gear">🎒 Hero Gear</button></div>' : ''}`, 'heroes');
+  const v = IS.HEROES[UI.hview] ? UI.hview : PROF.hero, H = IS.HEROES[v], own = PROF.heroes.includes(v), lv = UI.hvlv || 1, cost = IS.HERO_COST[v] || 0;
+  const roster = IS.HERO_ORDER.map(k => { const o = PROF.heroes.includes(k); return `<button class="hrc ${k === v ? 'on' : ''} ${PROF.hero === k ? 'eq' : ''} ${o ? '' : 'locked'}" data-o="hview-${k}" style="--hc:${IS.HEROES[k].col}"><canvas width="120" height="120" data-hero="${k}"></canvas>${o ? '' : '<i>🔒</i>'}</button>`; }).join('');
+  const path = heroPath(H).filter(([L, r]) => L === 1 || H.ms[L] || H.ab.some(A => A.lv === L) || (H.buff || []).some(b => b[0] === L)).map(([L, r]) => `<div class="hpl"><i>${L}</i><span>${r.map(esc).join('<br>')}</span></div>`).join('');
+  const btn = PROF.hero === v ? '<button class="hdeploy sm dis">SELECTED</button>' : own ? `<button class="hdeploy sm" data-o="hero-${v}">SELECT</button>` : `<button class="hdeploy sm ${starsAvail() >= cost ? '' : 'dis'}" data-o="unlockh-${v}">UNLOCK ★ ${cost}</button>`;
+  return hubScreen('HEROES', `<div class="hroster">${roster}</div><div class="hhero2" style="--hc:${H.col}">
+    <div class="hhl"><canvas width="420" height="420" data-hero="${v}" data-hlv="${lv}"></canvas><div class="hlvs">${[1, 3, 10, 20].map(L => `<button class="${lv === L ? 'on' : ''}" data-o="hvlv-${L}">LV ${L}</button>`).join('')}</div></div>
+    <div class="hhr"><h3>${esc(H.name)}</h3><em>${esc(H.title)}</em><p>${esc(H.role)}</p><div class="hcost">Place cost: $${H.cost}${H.xr > 1 ? ' · levels ' + Math.round((H.xr - 1) * 100) + '% slower' : ''}</div>
+      <div class="hpath">${path}</div>${btn}</div></div>
+`, 'heroes');
 }
 function hubEvents() {
   const cards = [featOpen('daily') ? dailyCard() : '', featOpen('weekly') ? weeklyCard() : '', featOpen('puzzles') ? puzzleCard() : '', featOpen('pass') ? passCard() : '', featOpen('editor') ? '<button class="daily edc" data-o="editor"><span class="dh"><b>🛠 MAP EDITOR</b><em>' + edSaved().length + ' saved</em></span><span class="dm">Draw your own battlefield, test it, and share it with a code.</span><span class="dgo">Build →</span></button>' : ''].filter(Boolean);
@@ -12327,12 +12721,12 @@ function paintScene(cv) { const TAU = Math.PI * 2, OL = '#16200f';
 }
 showMenu = (function (old) { return function () {
   if (/^(daily|weekly|pz-)/.test(UI.mode)) UI.mode = 'campaign';
-  featInit(); if (PROF.diff === 'brutal' && !featOpen('brutal') || PROF.diff === 'hard' && !featOpen('hard')) PROF.diff = 'normal'; if (!featOpen(UI.mode === 'endless' ? 'endless' : /^ch/.test(UI.mode) ? 'challenges' : 'research') && UI.mode !== 'campaign') UI.mode = 'campaign';
+  featInit(); if (!BDF[PROF.diff]) PROF.diff = 'hard'; if (!featOpen(UI.mode === 'endless' ? 'endless' : /^ch/.test(UI.mode) ? 'challenges' : 'research') && UI.mode !== 'campaign') UI.mode = 'campaign';
   UI.menu = true; UI.paused = true; closePanel(); SND.music.start('menu', 0);
-  const S = { home: hubHome, play: hubPlay, setup: hubSetup, heroes: hubHeroes, events: hubEvents, settings: hubSettings }[UI.scr] || hubHome;
+  const S = { home: hubHome, play: hubPlay, setup: hubSetup, diff: hubDiff, modes: hubModes, heroes: hubHeroes, events: hubEvents, settings: hubSettings }[UI.scr] || hubHome;
   showOverlay(S()); ov.classList.add('hubon');
   ov.querySelectorAll('canvas[data-map]').forEach(c => drawMapPreview(c, +c.dataset.map));
-  ov.querySelectorAll('canvas[data-hero]').forEach(c => R.drawHeroIcon(c, c.dataset.hero));
+  ov.querySelectorAll('canvas[data-hero]').forEach(c => R.drawHeroIcon(c, c.dataset.hero, 0, +c.dataset.hlv || 1));
   ov.querySelectorAll('canvas[data-ico]').forEach(c => R.drawIcon(c, c.dataset.ico, 1, 7));
   const sc = ov.querySelector('canvas[data-scene]'); if (sc) requestAnimationFrame(() => paintScene(sc));
   if (UI.scr === 'home') setTimeout(newFeatPopup, 350);
@@ -12341,9 +12735,9 @@ const _hideOv = hideOverlay; hideOverlay = function () { ov.classList.remove('hu
 const _showOv = showOverlay; showOverlay = function (h) { ov.classList.remove('hubon'); _showOv(h); };
 ov.addEventListener('click', e => {
   const b = e.target.closest('[data-o]'); if (!b || !UI.menu) return; const o = b.dataset.o;
-  if (o.startsWith('scr-')) { UI.scr = o.slice(4); SND.play('click'); showMenu(); e.stopImmediatePropagation(); }
+  if (o.startsWith('scr-')) { if (o !== 'scr-heroes' && UI.scr === 'heroes') UI.heroBack = null; UI.scr = o.slice(4); SND.play('click'); showMenu(); e.stopImmediatePropagation(); }
   else if (o === 'towers') { SND.play('click'); UI.showUpgrades(IS.FAM_KEYS[0]); e.stopImmediatePropagation(); }
-  else if (o.startsWith('map-') && UI.scr === 'play') { UI.scr = 'setup'; }
+  else if (o.startsWith('map-') && UI.scr === 'play') { UI.scr = 'diff'; }
 }, true);
 addEventListener('resize', () => { const sc = UI.menu && ov.querySelector('canvas[data-scene]'); if (sc) paintScene(sc); });
 UI.showMenu = () => showMenu();
@@ -12372,7 +12766,7 @@ function showCodex(tab) {
   else if (tab === 'ultras') body = `<p class="hint">${Object.keys(PROF.seen.u).length}/${Object.keys(IS.ULTRA).length} discovered. Ascend a tower to discover its Ultra.</p><div class="cxg">${Object.keys(IS.ULTRA).map(k => { const U = IS.ULTRA[k], seen = PROF.seen.u[k], [f, bk] = k.split(':'), b = IS.FAM[f].branches.findIndex(x => x.key === bk); return `<div class="cxi ${seen ? '' : 'unk'}"><canvas width="80" height="80" data-ultrax="${seen ? f + ':' + b : ''}"></canvas><b>${seen ? esc(U.name) : '???'}</b><small>${seen ? esc(U.trait) + ': ' + esc(U.tdesc) : esc(IS.FAM[f].branches[b].name) + ' Ultra'}</small></div>`; }).join('')}</div>`;
   else if (tab === 'cosmic') body = `<p class="hint">${Object.keys(PROF.seen.c).length}/${IS.FAM_KEYS.length} summoned. Max one tower of a type on each path, then fuse them.</p><div class="cxg">${IS.FAM_KEYS.map(f => { const seen = PROF.seen.c[f]; return `<div class="cxi ${seen ? '' : 'unk'}"><canvas width="80" height="80" data-cosmicx="${seen ? f : ''}"></canvas><b>${seen ? esc(IS.COSMIC.names[f]) : '???'}</b><small>${esc(IS.FAM[f].short)} fusion</small></div>`; }).join('')}</div>`;
   else if (tab === 'combos') body = `<div class="cxl">${IS.COMBOS.map(c => `<div class="cxr"><b style="color:${c.col}">${c.icon || ''} ${esc(c.name)}${(PROF.rx || {})[c.name] ? '' : ' <em class="undis">undiscovered</em>'}</b><span class="rcp">${esc(c.recipe || '')}</span><span>${esc(c.desc)}</span><small>${esc(c.how)}</small></div>`).join('')}</div><p class="hint">Combo cards (from card picks) make these even stronger.</p>`;
-  else if (tab === 'heroes') body = `<div class="cxg">${Object.keys(IS.HEROES).map(k => { const H = IS.HEROES[k]; return `<div class="cxi"><canvas width="80" height="80" data-hero="${k}"></canvas><b>${esc(H.name)}</b><small>${esc(H.role)}<br>${H.a.map(a => '<u>' + esc(a.name) + '</u>: ' + esc(a.desc)).join('<br>')}</small></div>`; }).join('')}</div>`;
+  else if (tab === 'heroes') body = `<div class="cxg">${Object.keys(IS.HEROES).map(k => { const H = IS.HEROES[k]; return `<div class="cxi"><canvas width="80" height="80" data-hero="${k}"></canvas><b>${esc(H.name)}</b><small>${esc(H.role)}<br>${H.ab.map(a => '<u>' + esc(a.name) + ' (LV ' + a.lv + ')</u>: ' + esc(a.desc)).join('<br>')}</small></div>`; }).join('')}</div>`;
   else body = `<p class="hint">${Object.keys(PROF.ach).length}/${IS.ACH.length} unlocked · each gives +1 ★</p><div class="cxl">${IS.ACH.map(a => `<div class="cxr ${PROF.ach[a.id] ? 'got' : ''}"><b>${a.icon} ${esc(a.name)}</b><span>${esc(a.desc)}</span>${PROF.ach[a.id] ? '<small>✓ Unlocked</small>' : ''}</div>`).join('')}</div>`;
   showOverlay(`<div class="card menu codex"><div class="mh"><h1>Codex</h1><div class="mhb"><button class="btn ghost" data-o="menu">← Back</button></div></div>
     <div class="seg2 cxt">${tabs.map(([k, n]) => `<button data-o="cx-${k}" class="${tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>${body}</div>`);
@@ -12380,7 +12774,7 @@ function showCodex(tab) {
   ov.querySelectorAll('canvas[data-enemy]').forEach(c => c.dataset.enemy && R.drawEnemyIcon(c, c.dataset.enemy));
   ov.querySelectorAll('canvas[data-ultrax]').forEach(c => { if (c.dataset.ultrax) { const [f, b] = c.dataset.ultrax.split(':'); R.drawUltraIcon(c, f, +b, 1.2); } });
   ov.querySelectorAll('canvas[data-cosmicx]').forEach(c => c.dataset.cosmicx && R.drawCosmicIcon(c, c.dataset.cosmicx, 1.2));
-  ov.querySelectorAll('canvas[data-hero]').forEach(c => R.drawHeroIcon(c, c.dataset.hero));
+  ov.querySelectorAll('canvas[data-hero]').forEach(c => R.drawHeroIcon(c, c.dataset.hero, 0, +c.dataset.hlv || 1));
 }
 /* ---------- cards ---------- */
 function showCards() {
@@ -12403,30 +12797,34 @@ ov.addEventListener('click', e => {
   else if (o === 'codex') showCodex();
   else if (o.startsWith('cx-')) showCodex(o.slice(3));
   else if (o.startsWith('diff-')) { PROF.diff = o.slice(5); saveProf(); showMenu(); }
-  else if (o.startsWith('hero-')) { const k = o.slice(5); if (PROF.heroes.includes(k)) { PROF.hero = k; saveProf(); showMenu(); } else toast('Unlock ' + IS.HEROES[k].name + ' in Research', 'warn'); }
+  else if (o.startsWith('mtab-')) { UI.mtab = +o.slice(5); SND.play('click'); showMenu(); }
+  else if (o.startsWith('pickd-')) { PROF.diff = o.slice(6); saveProf(); UI.scr = 'modes'; SND.play('click'); showMenu(); }
+  else if (o.startsWith('pickm-')) { UI.bmode = o.slice(6); UI.mode = 'campaign'; store.set('is_mode', 'campaign'); SND.play('click'); goRun(); }
+  else if (o.startsWith('lockm-')) { const X = BMD[bDiff()].find(x => x.id === o.slice(6)), Q = BMD[bDiff()].find(x => x.id === X.req); toast('Win ' + (Q ? Q.name : 'the previous mode') + ' on this map first', 'warn'); SND.play('error'); }
+  else if (o.startsWith('xmode-')) { UI.mode = o.slice(6); store.set('is_mode', UI.mode); SND.play('click'); goRun(); }
+  else if (o.startsWith('hero-')) { const k = o.slice(5); if (PROF.heroes.includes(k)) { PROF.hero = k; UI.hview = k; saveProf(); SND.play('upgrade'); showMenu(); } else { UI.hview = k; UI.scr = 'heroes'; showMenu(); } }
+  else if (o === 'heroback') { UI.heroBack = 'diff'; UI.scr = 'heroes'; showMenu(); }
+  else if (o.startsWith('hview-')) { UI.hview = o.slice(6); SND.play('click'); showMenu(); }
+  else if (o.startsWith('hvlv-')) { UI.hvlv = +o.slice(5); SND.play('click'); showMenu(); }
   else if (o.startsWith('buyres-')) { const r = IS.RESEARCH.find(x => x.id === o.slice(7)), lv = PROF.res[r.id] || 0, cost = r.cost[lv]; if (lv < r.cost.length && starsAvail() >= cost) { PROF.res[r.id] = lv + 1; PROF.spent += cost; saveProf(); SND.play('upgrade'); } else { toast('Not enough stars', 'warn'); SND.play('error'); } showResearch(); }
   else if (o.startsWith('unlockt-')) { const f = o.slice(8); if (starsAvail() >= IS.TOWER_UNLOCK_COST) { PROF.spent += IS.TOWER_UNLOCK_COST; unlockTower(f); saveProf(); SND.play('upgrade'); } else { toast('Not enough stars', 'warn'); SND.play('error'); } showResearch(); }
-  else if (o.startsWith('unlockh-')) { const k = o.slice(8), cost = IS.HERO_COST[k]; if (starsAvail() >= cost) { PROF.spent += cost; PROF.heroes.push(k); PROF.hero = k; saveProf(); SND.play('upgrade'); } else { toast('Not enough stars', 'warn'); SND.play('error'); } showResearch(); }
+  else if (o.startsWith('unlockh-')) { const k = o.slice(8), cost = IS.HERO_COST[k]; if (starsAvail() >= cost) { PROF.spent += cost; PROF.heroes.push(k); PROF.hero = k; saveProf(); SND.play('upgrade'); } else { toast('Not enough stars', 'warn'); SND.play('error'); } if (!$('.card.research') && UI.scr === 'heroes') showMenu(); else showResearch(); }
   else if (o === 'resetres') { let n = 0; for (const r of IS.RESEARCH) for (let i = 0; i < (PROF.res[r.id] || 0); i++) n += r.cost[i]; PROF.res = {}; PROF.spent = Math.max(0, PROF.spent - n); saveProf(); showResearch(); }
 });
 /* ---------- hero controls ---------- */
 function heroBar() {
   const box = $('#heroBar'); if (box) box.remove();
-  const G = IS.G; if (!G.hero) return;
-  const H = G.hero.D, el = document.createElement('div'); el.id = 'heroBar'; el.className = 'abils herobar';
-  el.innerHTML = `<button class="ab hb" id="ab-hero" title="${esc(H.name)}: tap, then tap the map to move"><canvas width="64" height="64" data-hero="${G.hero.type}"></canvas><span class="abn" id="vHeroLv">★1</span><i class="hpr"></i></button>
-    ${H.a.map((a, i) => `<button class="ab" id="ab-h${i + 1}" data-k="h${i + 1}" title="${esc(a.name)}: ${esc(a.desc)}"><span class="hai">${['✦', '✪'][i]}</span><span class="abn">${esc(a.name.split(' ')[0])}</span><i class="cdv"></i><em class="cdt"></em></button>`).join('')}`;
+  const G = IS.G; if (!G.heroPick) return;
+  const H = IS.HEROES[G.heroPick], el = document.createElement('div'); el.id = 'heroBar'; el.className = 'abils herobar';
+  el.innerHTML = H.ab.map((a, i) => `<button class="ab" id="ab-h${i + 1}" data-k="h${i + 1}" title="${esc(a.name)}: ${esc(a.desc)}" data-tip="${esc(a.name)}|${esc(a.desc)}|Unlocks at hero level ${a.lv}"><span class="hai">${HAI[i]}</span><span class="abn">${esc(a.name.split(' ')[0])}</span><i class="cdv"></i><em class="cdt"></em></button>`).join('');
   $('#bot .abils').after(el);
-  R.drawHeroIcon(el.querySelector('canvas'), G.hero.type);
   requestAnimationFrame(resize);
-  $('#ab-hero').onclick = () => { SND.unlock(); SND.play('click'); UI.heroSel = !UI.heroSel; if (UI.heroSel) openSel({ type: 'hero' }); else closePanel(); };
-  el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { SND.unlock(); const k = b.dataset.k, i = k === 'h1' ? 0 : 1, A = H.a[i]; if (!IS.abilityReady(k)) { toast(i === 1 && G.hero.lvl < 4 ? A.name + ' unlocks at hero level 4' : A.name + ' recharging', 'warn'); SND.play('error'); return; } if (A.aim) startAim(k); else { const r = IS.useAbility(k, G.hero.x, G.hero.y); if (r !== true) toast(r, 'warn'); } });
+  el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { SND.unlock(); heroUse(+b.dataset.k[1] - 1); });
+  heroHud();
 }
 function heroHud() {
-  const G = IS.G, h = G.hero; if (!h || !$('#heroBar')) return;
-  $('#vHeroLv').textContent = h.dead > 0 ? Math.ceil(h.dead) + 's' : '★' + h.lvl;
-  $('#ab-hero').classList.toggle('aiming', !!UI.heroSel); $('#ab-hero').classList.toggle('talent', h.offers.length > 0); $('#ab-hero').style.setProperty('--hp', Math.max(0, h.hp / h.maxHp));
-  [0, 1].forEach(i => { const b = $('#ab-h' + (i + 1)), cd = h.a[i], f = cd / h.D.a[i].cd, locked = i === 1 && h.lvl < 4; b.querySelector('.cdv').style.height = (locked ? 100 : f * 100) + '%'; b.querySelector('.cdt').textContent = locked ? '🔒' : cd > 0 ? Math.ceil(cd) : ''; b.classList.toggle('ready', !locked && cd <= 0 && h.dead <= 0); });
+  const G = IS.G, el = $('#heroBar'); if (!el) return; const h = IS.heroOf(); el.style.display = h ? '' : 'none'; if (!h) return;
+  IS.HEROES[h.hero].ab.forEach((A, i) => { const b = $('#ab-h' + (i + 1)); if (!b) return; const cd = h.hab[i] || 0, locked = h.hlvl < A.lv; b.querySelector('.cdv').style.height = (locked ? 100 : cd / A.cd * 100) + '%'; b.querySelector('.cdt').textContent = locked ? 'L' + A.lv : cd > 0 ? Math.ceil(cd) : ''; b.classList.toggle('ready', !locked && cd <= 0); });
 }
 
 /* ================= QUALITY OF LIFE: resume, coverage, tutorial, tips ================= */
@@ -12486,7 +12884,7 @@ function coachSpot(n) {
   const samp = []; for (let f = 0; f <= 1; f += .02) { const q = at(f); if (q) samp.push(q); }
   let best = null, bs = -1; const fr = n ? [.42, .48, .54, .6] : [.18, .24, .3, .36];
   for (const f of fr) { const q = at(f); if (!q) continue; for (const off of [70, -70, 85, -85]) { const x = q[0] - q[3] * off, y = q[1] + q[2] * off;
-    if (IS.canPlace(x, y) !== '' || IS.G.towers.some(t => Math.hypot(t.x - x, t.y - y) < 60) || (IS.G.hero && (() => { const a = R.toScreen(IS.G.hero.x, IS.G.hero.y), b = R.toScreen(x, y); return Math.hypot(a.x - b.x, a.y - b.y) < 70 || Math.hypot(IS.G.hero.x - x, IS.G.hero.y - y) < 90; })()) || (IS.props || []).some(q => Math.hypot(q.x - x, q.y - y) < 50) || x < 60 || x > 1220 || y < 60 || y > 840) continue;
+    if (IS.canPlace(x, y) !== '' || IS.G.towers.some(t => Math.hypot(t.x - x, t.y - y) < 60) || (0 && (() => { const a = R.toScreen(0, 0), b = R.toScreen(x, y); return Math.hypot(a.x - b.x, a.y - b.y) < 70 || Math.hypot(IS.G.hero.x - x, IS.G.hero.y - y) < 90; })()) || (IS.props || []).some(q => Math.hypot(q.x - x, q.y - y) < 50) || x < 60 || x > 1220 || y < 60 || y > 840) continue;
     const sc = samp.filter(p => Math.hypot(p[0] - x, p[1] - y) < 150).length; if (sc > bs) { bs = sc; best = { x, y }; } } }
   UI.cspot[key] = best; return best;
 }
@@ -12662,7 +13060,7 @@ function expNode(r, lane) {
 function expBattle(t) {
   const run = PROF.run, A_ = IS.ACTS[run.act], rnd = seeded(run.seed + run.act * 100 + run.row * 10 + run.lane);
   UI.map = A_.maps[Math.floor(rnd() * A_.maps.length)]; UI.mode = 'expedition'; UI.expType = t;
-  const opts = { diff: 'normal', res: PROF.res, hero: PROF.hero, heroGear: gearStats(PROF.hero), mastery: masteryRanks(), unlocked: run.loadout, relics: run.relics, maxIntegrity: run.maxHp,
+  const opts = { diff: 'normal', res: PROF.res, hero: PROF.hero, mastery: masteryRanks(), unlocked: run.loadout, relics: run.relics, maxIntegrity: run.maxHp,
     rules: { only: run.loadout, integrity: run.hp, elite: (t === 'elite' ? .25 : 0) + (run.curse ? .3 : 0), hp: t === 'elite' ? 1.12 : 1 },
     exp: { offset: A_.offset + Math.max(0, run.row), len: t === 'boss' ? A_.len + 2 : t === 'elite' ? A_.len : A_.len - 2, boss: t === 'boss' ? A_.boss : null } };
   clearTimeout(UI.endTimer); UI.runOpts = opts; IS.newGame(UI.map, 'expedition', opts); IS.G.auto = $('#cAuto').checked; clearRun(); UI.savedWave = 0; UI.tut = -1; renderTut();
@@ -12785,7 +13183,7 @@ function showGear() {
     <h3>Inventory · ${PROF.gear.length}/40 <span class="dust">⚗ ${PROF.dust} dust</span> <button class="btn ${PROF.dust >= CRAFT_COST ? 'primary' : 'dis'} sm" data-o="gcraft">Craft rare+ (${CRAFT_COST} ⚗)</button></h3>
     <p class="hint">Gear drops when you win a battle, beat an expedition world boss, or finish the Daily Operation. Harder difficulties drop better gear. Gear can be shared between heroes.</p>
     <div class="ginv">${inv}</div></div>`);
-  ov.querySelectorAll('canvas[data-hero]').forEach(c => R.drawHeroIcon(c, c.dataset.hero));
+  ov.querySelectorAll('canvas[data-hero]').forEach(c => R.drawHeroIcon(c, c.dataset.hero, 0, +c.dataset.hlv || 1));
 }
 ov.addEventListener('click', e => {
   const b = e.target.closest('[data-o]'); if (!b) return; const o = b.dataset.o;
@@ -12806,7 +13204,7 @@ const MODE_N = { campaign: 'Campaign', endless: 'Endless', daily: 'Daily', chall
 function runScore(G, won) { const st = G.stats; return Math.round((st.wavesDone * 400 + st.killed * 4 + st.combos * 10 + (won ? 4000 + Math.max(0, G.integrity) * 150 : 0)) * (DMUL[G.diffKey] || 1)); }
 function pushHist(e) { PROF.hist.unshift(e); if (PROF.hist.length > 25) PROF.hist.length = 25; const k = e.mode + ':' + (e.map == null ? '-' : e.map), nb = !PROF.pb[k] || e.score > PROF.pb[k].score; if (nb) PROF.pb[k] = { score: e.score, wave: e.wave, t: e.t, won: e.won }; return nb; }
 function recordRun(G, won) {
-  const mode = G.daily ? 'daily' : G.challenge ? 'challenge' : G.mode, e = { t: Date.now(), map: G.map, mode, won: !!won, wave: G.stats.wavesDone, integ: Math.max(0, G.integrity), kills: G.stats.killed, score: runScore(G, won), hero: G.hero ? G.hero.type : null, diff: G.diffKey };
+  const mode = G.daily ? 'daily' : G.challenge ? 'challenge' : G.mode, e = { t: Date.now(), map: G.map, mode, won: !!won, wave: G.stats.wavesDone, integ: Math.max(0, G.integrity), kills: G.stats.killed, score: runScore(G, won), hero: G.heroPick || null, diff: G.diffKey };
   const pb = pushHist(e); if (mode === 'daily') submitDaily(e); return { score: e.score, pb };
 }
 function recordExp(run, win) { const e = { t: Date.now(), map: null, mode: 'expedition', won: !!win, wave: run.battles, integ: run.hp, kills: run.kills, score: Math.round((win ? 3 : run.act) * 5000 + run.battles * 300 + run.kills * 2 + (win ? 10000 : 0)), hero: PROF.hero, diff: 'normal' }; return { score: e.score, pb: pushHist(e) }; }
