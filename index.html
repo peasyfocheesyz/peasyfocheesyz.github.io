@@ -2269,7 +2269,7 @@ D.HEROES = {
   quill: { name: 'Quill', title: 'Rookie Ranger', like: 'Quincy', cost: 245, xr: 1, col: '#3a8ae8', acc: '#ffd23f', pfam: 'needle',
     role: 'Fires ricochet bolts. A steady all-rounder for any map.',
     s: { kind: 'bullet', type: 'phys', ground: true, air: true, dmg: 15, int: .62, range: 165 },
-    ms: { 2: ['Bolts hit a little harder'], 4: ['Fires two bolts at once', { shots: 2 }], 6: ['Bolts reveal cloaked machines', { detect: true }], 9: ['Tougher bolts punch through armour', { pen: .25 }],
+    ms: { 2: ['Bolts deal 6% more damage', { dmgMul: 1.06 }], 4: ['Fires two bolts at once', { shots: 2 }], 6: ['Bolts reveal cloaked machines', { detect: true }], 9: ['Tougher bolts punch through armour', { pen: .25 }],
       12: ['Ricochet: bolts bounce between 3 machines', { kind: 'chain', chain: 3, chainR: 85, fall: .9, dmg: 34, int: .7 }], 15: ['Bolts bounce between 4 machines', { chain: 4 }], 18: ['Explosive bolts deal extra damage', { dmgMul: 1.25 }], 20: ['Master Ranger: bolts bounce between 6 machines', { chain: 6, dmgMul: 1.3 }] },
     ab: [{ lv: 3, name: 'Rapid Shot', desc: 'Fires three times faster for 6 seconds.', cd: 45, fx: { t: 'frenzy', rate: 3, dur: 6 } },
       { lv: 10, name: 'Bolt Storm', desc: 'Rains a storm of bolts on an area.', cd: 60, aim: true, r: 120, fx: { t: 'strike', dmg: 520, type: 'phys', pen: .3 } }],
@@ -2389,6 +2389,24 @@ D.HEROES = {
       { lv: 10, name: 'Overdrive Laser', desc: 'Fires four times faster and hits harder for 7 seconds.', cd: 55, fx: { t: 'frenzy', rate: 4, dmg: 1.5, dur: 7 } }],
     md: { legs: 'biped', body: 'slim', head: 'goggles', weapon: 'blaster', extras: ['jetpack', 'ponytail'] } }
 };
+/* Every hero level gives something, like BTD6: fill the levels without a hand-written milestone with a concrete upgrade. */
+(function fillHeroLevels() {
+  const NOUN = { quill: 'Bolts', ember: 'Flames', volt: 'Shells', grove: 'Thorns', bulwark: 'Cannon shells', cipher: 'Zaps', hex: 'Nanites', titan: 'Shockwaves', solara: 'Sun beams', nyx: 'Mines', etienne: 'Drones', blade: 'Blades', psyche: 'Psi blasts', gizmo: 'Gadget shots', raven: 'Spirit bolts', rosa: 'Lasers' };
+  const SHOPLV = {}; for (const it of D.SHOP || []) SHOPLV[it.lv] = (SHOPLV[it.lv] || []).concat(it.name);
+  for (const k in D.HEROES) { const H = D.HEROES[k], N = NOUN[k] || 'Attacks', ms = H.ms = H.ms || {}; let n = 0;
+    if (k === 'gizmo') for (const L in SHOPLV) if (!ms[L]) ms[L] = ['Gadget Shop: ' + SHOPLV[L].join(', ') + ' now for sale'];
+    const taken = L => ms[L] || H.ab.some(A => A.lv === L) || (H.buff || []).some(b => b[0] === L);
+    for (let L = 2; L <= 20; L++) { if (taken(L)) continue;
+      const abs = H.ab.map((A, i) => [A, i]).filter(([A]) => A.lv < L && A.fx.t !== 'shop'), A = abs.length ? abs[(L + n) % abs.length] : null, step = n++ % 5;
+      if (step === 0) ms[L] = [N + ' deal 8% more damage', { dmgMul: 1.08 }];
+      else if (step === 1) ms[L] = A ? [A[0].name + ' recharges 15% faster', { ab: [A[1], 'cd', .85] }] : ['+8% range', { rangeMul: 1.08 }];
+      else if (step === 2) ms[L] = [N + ' fire 10% faster', { rateMul: 1.1 }];
+      else if (step === 3) ms[L] = A ? (A[0].fx.dur ? [A[0].name + ' lasts 25% longer', { ab: [A[1], 'dur', 1.25] }] : [A[0].name + ' is 25% stronger', { ab: [A[1], 'pow', 1.25] }]) : [N + ' deal 8% more damage', { dmgMul: 1.08 }];
+      else ms[L] = A && step === 4 && n % 2 ? [A[0].name + ' recharges 10% faster', { ab: [A[1], 'cd', .9] }] : ['+8% range', { rangeMul: 1.08 }];
+    }
+    for (const L in ms) if (ms[L][0] === 'Bolts hit a little harder' || !ms[L][1] && !/Gadget Shop|Nearby/.test(ms[L][0])) ms[L][1] = ms[L][1] || { dmgMul: 1.06 };
+  }
+})();
 D.HERO_ORDER = ['quill', 'ember', 'volt', 'grove', 'bulwark', 'cipher', 'hex', 'titan', 'solara', 'nyx', 'etienne', 'blade', 'psyche', 'gizmo', 'raven', 'rosa'];
 D.HERO_COST = { ember: 3, volt: 3, grove: 3, bulwark: 6, cipher: 5, hex: 4, titan: 4, solara: 6, nyx: 5, etienne: 4, blade: 3, psyche: 6, gizmo: 4, raven: 5, rosa: 5 };
 D.SHOP = [
@@ -5180,14 +5198,15 @@ const HMAX = 20, heroOf = () => G && G.towers.find(t => t.hero);
 function heroNeed(L, k) { return Math.round(26 * Math.pow(L, 1.55) * ((HEROES[k] && HEROES[k].xr) || 1)); }
 function heroWaveXp(w) { const cat = MAP.cat || 0; return (20 + 10 * w) * (1 + .1 * cat) * (G.rules.btd && w > (G.rules.waves || 1e9) ? (w <= 100 ? .3 : .1) : 1); }
 function heroStats(t) {
-  const H = HEROES[t.hero], L = t.hlvl || 1, s = JSON.parse(JSON.stringify(H.s)); let mul = 1;
-  for (const lv of Object.keys(H.ms || {}).map(Number).sort((a, b) => a - b)) { if (lv > L) break; const o = H.ms[lv][1]; if (!o) continue; for (const k in o) { if (k === 'dmgMul') mul *= o[k]; else s[k] = JSON.parse(JSON.stringify(o[k])); } }
-  const g = 1 + .09 * (L - 1); s.dmg = s.dmg * mul * g; s.int = s.int / (1 + .015 * (L - 1)); s.range = Math.round(s.range * (1 + .006 * (L - 1)));
+  const H = HEROES[t.hero], L = t.hlvl || 1, s = JSON.parse(JSON.stringify(H.s)); let mul = 1, rmul = 1, gmul = 1, inc = 0;
+  for (const lv of Object.keys(H.ms || {}).map(Number).sort((a, b) => a - b)) { if (lv > L) break; const o = H.ms[lv][1]; if (!o) continue; for (const k in o) { if (k === 'dmgMul') mul *= o[k]; else if (k === 'rateMul') rmul *= o[k]; else if (k === 'rangeMul') gmul *= o[k]; else if (k === 'incomeAdd') inc += o[k]; else if (k === 'ab') continue; else s[k] = JSON.parse(JSON.stringify(o[k])); } }
+  const g = 1 + .07 * (L - 1); s.dmg = s.dmg * mul * g; s.int = s.int / (1 + .01 * (L - 1)) / rmul; s.range = Math.round(s.range * (1 + .004 * (L - 1)) * gmul); if (s.income != null || inc) s.income = (s.income || 0) + inc;
   if (s.burn) s.burn.dps *= g * mul; if (s.nanite) s.nanite.dps *= g * mul; if (s.zone) s.zone.dps *= g * mul; if (s.dps) s.dps *= g * mul;
   if (s.income) s.income = Math.round(s.income);
   s.level = 1; s.fam = t.fam; s.branch = null; s.heroKey = t.hero; s.pfam = H.pfam;
   return s;
 }
+function heroAbMod(h, i) { const H = HEROES[h.hero], m = { cd: 1, pow: 1, dur: 1 }; for (const lv in H.ms || {}) { const o = H.ms[lv][1]; if (+lv <= h.hlvl && o && o.ab && o.ab[0] === i) m[o.ab[1]] *= o.ab[2]; } return m; }
 function heroMs(k, L) { const H = HEROES[k], m = H.ms && H.ms[L]; if (m) return m[0]; return ['Attacks a little faster', 'Deals a little more damage', 'Slightly longer range'][L % 3]; }
 function heroBuffOf(h) { const H = HEROES[h.hero], out = {}; for (const [lv, b] of H.buff || []) if (h.hlvl >= lv) Object.assign(out, b); return out; }
 function applyHeroBuff(t) { // passive aura from the hero onto towers in its range
@@ -5200,7 +5219,7 @@ function refreshAllForHero() { for (const t of G.towers) if (!t.sub && !t.cosmic
 function heroLevelUp(t, silent) {
   if (t.hlvl >= HMAX) return; t.hlvl++; refreshTower(t); refreshAllForHero();
   const H = HEROES[t.hero]; H.ab.forEach((a, i) => { if (a.lv === t.hlvl) { t.hab[i] = 0; if (!silent) hooks.toast('★ ' + H.name + ' unlocked ' + a.name + '!', 'good'); } });
-  if (!silent) { hooks.fx('heroLevel', { x: t.x, y: t.y, lvl: t.hlvl }); hooks.sfx('upgrade'); if (H.ms && H.ms[t.hlvl] && !H.ab.some(a => a.lv === t.hlvl)) hooks.toast('★ ' + H.name + ' level ' + t.hlvl + ': ' + H.ms[t.hlvl][0], 'good'); }
+  if (!silent) { hooks.fx('heroLevel', { x: t.x, y: t.y, lvl: t.hlvl }); hooks.sfx('upgrade'); if (H.ms && H.ms[t.hlvl] && !H.ab.some(a => a.lv === t.hlvl)) hooks.toast('★ ' + H.name + ' level ' + t.hlvl + ': ' + H.ms[t.hlvl][0], 'good'); else if (!H.ab.some(a => a.lv === t.hlvl) && (H.buff || []).some(b => b[0] === t.hlvl)) hooks.toast('★ ' + H.name + ' level ' + t.hlvl + ': nearby towers get a stronger boost', 'good'); }
 }
 function heroGainXp(t, v) { if (!t || !t.hero || t.hlvl >= HMAX) return; t.hxp += v; while (t.hlvl < HMAX && t.hxp >= heroNeed(t.hlvl, t.hero)) { t.hxp -= heroNeed(t.hlvl, t.hero); heroLevelUp(t); } if (t.hlvl >= HMAX) t.hxp = 0; }
 function heroLevelCost(t) { if (!t || t.hlvl >= HMAX) return 0; return round5(Math.max(5, heroNeed(t.hlvl, t.hero) - t.hxp) * priceMul()); }
@@ -5215,11 +5234,12 @@ function heroCast(i, x, y) {
   const h = heroOf(); if (!h) return 'Place your hero first'; const H = HEROES[h.hero], A = H.ab[i]; if (!A) return 'No ability';
   if (h.hlvl < A.lv) return 'Unlocks at hero level ' + A.lv; if (h.hab[i] > 0) return 'Recharging';
   if (G.rules.noAbil) return 'Abilities are disabled in this mode';
-  const r = heroFx(h, A.fx, A, x, y); if (r !== true) return r;
-  h.hab[i] = A.cd; G.stats.abil = (G.stats.abil || 0) + 1; h.castT = .6; hooks.sfx('special'); return true;
+  const M = heroAbMod(h, i), F = Object.assign({}, A.fx); if (F.dur) F.dur *= M.dur; h._pow = M.pow;
+  const r = heroFx(h, F, A, x, y); h._pow = 1; if (r !== true) return r;
+  h.hab[i] = A.cd * M.cd; G.stats.abil = (G.stats.abil || 0) + 1; h.castT = .6; hooks.sfx('special'); return true;
 }
 function heroFx(h, F, A, x, y, item) {
-  const sc = 1 + .08 * ((h ? h.hlvl : 10) - 1), R = (A && A.r) || F.r || 120, HD = h ? HEROES[h.hero] : null, col = HD ? HD.col : '#ffd23f';
+  const sc = (1 + .08 * ((h ? h.hlvl : 10) - 1)) * ((h && h._pow) || 1), R = (A && A.r) || F.r || 120, HD = h ? HEROES[h.hero] : null, col = HD ? HD.col : '#ffd23f';
   if ((A && A.road) || (item && item.road)) { const sp = roadSpot(x, y); if (!sp) return 'Aim at a road'; x = sp.x; y = sp.y; }
   if (x == null) { x = h ? h.x : W / 2; y = h ? h.y : H / 2; }
   const live = e => !e.dead && !isHidden(e);
@@ -5354,7 +5374,7 @@ root.IS = {
   get G() { return G; }, newGame, setMap, step, build, upgrade, specialize, sell, sellValue, setPriority, setRally, upgradeCost, costOf,
   statsFor, levelNote, towerName, canCallWave, launchWave, earlyBonus, remainingCount, useAbility, abilityReady, validAbility,
   nearestGround, routePoint, hpMul, isHidden, towerById, getWave, totalWaves, continueEndless,
-  canPlace, chaikin, strikeWeak, jamOf, buyTier, tierBlock, tierCost, tierPreview, tierInfo, tiersOf, tierCode, BRIEF: DATA.BRIEF, PUZZLES: DATA.PUZZLES, applyFx, RELICS: DATA.RELICS, ACTS: DATA.ACTS, EXP_EVENTS: DATA.EXP_EVENTS, buildCost, highAt, get HIGH() { return HIGH; }, EVENTS: DATA.EVENTS, startEvent, grabCrate, buildBarricade, barricadeCost, routeProject, deal, applyBurn, effSpeed, canSave, saveState, loadState, undo, canUndo, MASTERY, MAXLV, masteryOf, threatHp, KEYSTONE, KS_LV: DATA.KS_LV, BADGES: DATA.BADGES, BADGE_ROT: DATA.BADGE_ROT, DAILY_MODS: DATA.DAILY_MODS, isEpic: L => EPIC_LV.has(L), isKeystone: L => KS_LV.has(L), choiceList: makeOffers, COMBOS: DATA.COMBOS, STARTER: DATA.STARTER, UNLOCK_ORDER: DATA.UNLOCK_ORDER, RESEARCH: DATA.RESEARCH, TOWER_UNLOCK_COST: DATA.TOWER_UNLOCK_COST, HERO_COST: DATA.HERO_COST, ACH: DATA.ACH, THREAT, DIFF, CARDS, HEROES, CHALLENGES, pickCard, rerollCards, heroNeed, heroStats, heroLevelCost, heroBuyLevel, heroCast, heroAbilReady, heroOf, heroMs, heroBuffOf, shopItems, shopBuy, HMAX, HERO_ORDER: DATA.HERO_ORDER, SHOP: DATA.SHOP, TCAT: DATA.TCAT, gridCheck, gridNeed, gridHave, get POOLS() { return POOLS; }, get CRYSTALS() { return CRYSTALS; }, get props() { return G.props; }, get tw() { return G.tw; }, useProp, routeAt, LINKS: DATA.LINKS, TMASTERY: DATA.TMASTERY, get links() { return G.links; }, activeDef, castActive, towerAbilityReady, abilityHasTargets, TAL_LV: DATA.TAL_LV, GEAR_SLOTS: DATA.GEAR_SLOTS, GEAR_BASE: DATA.GEAR_BASE, GEAR_AFFIX: DATA.GEAR_AFFIX, GEAR_RAR: DATA.GEAR_RAR, GEAR_UNIQUE: DATA.GEAR_UNIQUE, HSTAT: DATA.HSTAT, SIG: DATA.SIG, get prioId() { return G.prioId; }, ultraNeed, choicesFor, choiceInfo, previewChoice, CHOICE, fuse, fusionSet, canFuse: t => { const f = fusionSet(t); return !!(f && f.ok); }, COSMIC, PERKS, RANKS, ULTRA, ULTRA_XP, ULTRA_BONUS, ascend, ultraCost, ultraDef, canAscend, rankOf, perkText, rateOf, dmgFactor, refreshTower
+  canPlace, chaikin, strikeWeak, jamOf, buyTier, tierBlock, tierCost, tierPreview, tierInfo, tiersOf, tierCode, BRIEF: DATA.BRIEF, PUZZLES: DATA.PUZZLES, applyFx, RELICS: DATA.RELICS, ACTS: DATA.ACTS, EXP_EVENTS: DATA.EXP_EVENTS, buildCost, highAt, get HIGH() { return HIGH; }, EVENTS: DATA.EVENTS, startEvent, grabCrate, buildBarricade, barricadeCost, routeProject, deal, applyBurn, effSpeed, canSave, saveState, loadState, undo, canUndo, MASTERY, MAXLV, masteryOf, threatHp, KEYSTONE, KS_LV: DATA.KS_LV, BADGES: DATA.BADGES, BADGE_ROT: DATA.BADGE_ROT, DAILY_MODS: DATA.DAILY_MODS, isEpic: L => EPIC_LV.has(L), isKeystone: L => KS_LV.has(L), choiceList: makeOffers, COMBOS: DATA.COMBOS, STARTER: DATA.STARTER, UNLOCK_ORDER: DATA.UNLOCK_ORDER, RESEARCH: DATA.RESEARCH, TOWER_UNLOCK_COST: DATA.TOWER_UNLOCK_COST, HERO_COST: DATA.HERO_COST, ACH: DATA.ACH, THREAT, DIFF, CARDS, HEROES, CHALLENGES, pickCard, rerollCards, heroNeed, heroStats, heroAbMod, heroLevelCost, heroBuyLevel, heroCast, heroAbilReady, heroOf, heroMs, heroBuffOf, shopItems, shopBuy, HMAX, HERO_ORDER: DATA.HERO_ORDER, SHOP: DATA.SHOP, TCAT: DATA.TCAT, gridCheck, gridNeed, gridHave, get POOLS() { return POOLS; }, get CRYSTALS() { return CRYSTALS; }, get props() { return G.props; }, get tw() { return G.tw; }, useProp, routeAt, LINKS: DATA.LINKS, TMASTERY: DATA.TMASTERY, get links() { return G.links; }, activeDef, castActive, towerAbilityReady, abilityHasTargets, TAL_LV: DATA.TAL_LV, GEAR_SLOTS: DATA.GEAR_SLOTS, GEAR_BASE: DATA.GEAR_BASE, GEAR_AFFIX: DATA.GEAR_AFFIX, GEAR_RAR: DATA.GEAR_RAR, GEAR_UNIQUE: DATA.GEAR_UNIQUE, HSTAT: DATA.HSTAT, SIG: DATA.SIG, get prioId() { return G.prioId; }, ultraNeed, choicesFor, choiceInfo, previewChoice, CHOICE, fuse, fusionSet, canFuse: t => { const f = fusionSet(t); return !!(f && f.ok); }, COSMIC, PERKS, RANKS, ULTRA, ULTRA_XP, ULTRA_BONUS, ascend, ultraCost, ultraDef, canAscend, rankOf, perkText, rateOf, dmgFactor, refreshTower
 };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -12861,7 +12881,7 @@ function heroBar() {
 }
 function heroHud() {
   const G = IS.G, el = $('#heroBar'); if (!el) return; const h = IS.heroOf(); el.style.display = h ? '' : 'none'; if (!h) return;
-  IS.HEROES[h.hero].ab.forEach((A, i) => { const b = $('#ab-h' + (i + 1)); if (!b) return; const cd = h.hab[i] || 0, locked = h.hlvl < A.lv; b.querySelector('.cdv').style.height = (locked ? 100 : cd / A.cd * 100) + '%'; b.querySelector('.cdt').textContent = locked ? 'L' + A.lv : cd > 0 ? Math.ceil(cd) : ''; b.classList.toggle('ready', !locked && cd <= 0); });
+  IS.HEROES[h.hero].ab.forEach((A, i) => { const b = $('#ab-h' + (i + 1)); if (!b) return; const cd = h.hab[i] || 0, locked = h.hlvl < A.lv; b.querySelector('.cdv').style.height = (locked ? 100 : Math.min(1, cd / (A.cd * IS.heroAbMod(h, i).cd)) * 100) + '%'; b.querySelector('.cdt').textContent = locked ? 'L' + A.lv : cd > 0 ? Math.ceil(cd) : ''; b.classList.toggle('ready', !locked && cd <= 0); });
 }
 
 /* ================= QUALITY OF LIFE: resume, coverage, tutorial, tips ================= */
