@@ -989,6 +989,35 @@ body.portrait #rot{display:flex}
 .mnode.lk{filter:saturate(.25) brightness(.7)}.mnode .lki{position:absolute;right:4px;top:2px;font-size:16px}
 .mnode.got{box-shadow:0 0 0 3px #ffd23f,0 5px 0 rgba(0,0,0,.35)}
 @media (max-height:420px){.dcard{padding:6px}.dcard small{display:none}.mnode{padding:5px 8px}}
+/* ===== BTD6 detail pass: shop cards + upgrade panel ===== */
+.shgrid{padding-top:12px!important;row-gap:14px!important}
+.shc{overflow:visible!important;border:2.5px solid rgba(20,40,80,.55)!important;border-radius:14px!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.18),0 3px 0 rgba(0,0,0,.3)!important}
+.shc[data-cat=primary]{background:linear-gradient(#8fd4ff,#3e9ae6 70%,#2a78c8)!important;border-color:#1d5aa0!important}
+.shc[data-cat=military]{background:linear-gradient(#a8ee7a,#4fb03a 70%,#378a26)!important;border-color:#2a6a1c!important}
+.shc[data-cat=magic]{background:linear-gradient(#d2b4ff,#9a68f0 70%,#6a40cc)!important;border-color:#4a2a9a!important}
+.shc[data-cat=support]{background:linear-gradient(#ffd890,#f0a040 70%,#c8701a)!important;border-color:#8a4a10!important}
+.shc canvas{inset:-16% -6% auto -6%!important;width:112%!important;height:auto!important;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+.shc .pr{bottom:2px!important;font-size:clamp(14px,1.6vw,22px)!important;-webkit-text-stroke:5px #102030!important;letter-spacing:.3px;z-index:2}
+.shc.on{border-color:#ffd23f!important;box-shadow:0 0 0 3px #ffd23f,0 3px 0 rgba(0,0,0,.3)!important}
+.shname{font-size:clamp(13px,1.5vw,19px)!important;line-height:1.05;white-space:normal!important;min-height:2.3em;display:grid;place-items:center}
+/* panel */
+.bpp,.upport{background:radial-gradient(ellipse at 50% 70%,#ffffff,#bfe6ff 45%,#6cc0f4)!important;border:3px solid #2a5a8a!important;border-radius:14px!important}
+.bpc{inset:0 0 4px 0!important;width:100%!important;height:calc(100% - 4px)!important;object-fit:contain}
+.bp:not(.hp) .bpp{flex:1.5 1 0!important}
+.bpt{z-index:2}
+.bpt b{font-size:clamp(14px,1.6vw,20px)!important}
+.bpr{gap:4px!important;background:linear-gradient(#5a3a1e,#4a2e14)!important;border:2.5px solid #2a1808!important;border-radius:12px!important;padding:3px!important}
+.bpips{gap:3px!important;padding:2px 0 2px 2px}.bpips i{width:11px!important;flex:1;max-height:13px!important;border-radius:4px!important;background:#2e1c0c!important;border:2px solid #1a0e04!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.08)}
+.bpips i.on{background:linear-gradient(#c8ff8a,#46c02a)!important;border-color:#1a4a10!important}
+.bpown{background:rgba(0,0,0,.18);border-radius:9px}
+.bpown.none span{font-size:clamp(12px,1.4vw,18px)!important;color:#d8b080!important;-webkit-text-stroke:3px #2a1808;paint-order:stroke fill}
+.bpnx{clip-path:polygon(9% 0,100% 0,100% 100%,9% 100%,0 50%);border:0!important;border-radius:10px!important;padding-left:8%!important;background:linear-gradient(#a6f27a,#4cc236 55%,#2f9e2a)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -4px 0 rgba(0,0,0,.2)!important}
+.bpnx.poor{background:linear-gradient(#8ac870,#3e8a30)!important}.bpnx.poor .pr{color:#ff5a4a!important}
+.bpnx.t5{background:linear-gradient(#fff08a,#ffc020 55%,#e88a0e)!important}
+.bpown canvas,.bpnx canvas{height:clamp(36px,calc((100vh - 200px) / 4.2),88px)!important;width:auto!important;margin:-6px 0 -4px!important;filter:drop-shadow(0 2px 0 rgba(0,0,0,.3))!important}
+.bpown b,.bpnx b{font-size:clamp(10.5px,1.2vw,15px)!important;-webkit-text-stroke:3.5px #143010!important}
+.bpnx .pr{font-size:clamp(14px,1.6vw,21px)!important;-webkit-text-stroke:4.5px #143010!important}
+.bps .bpv{font-size:clamp(14px,1.6vw,21px)!important}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -6617,20 +6646,20 @@ function badge(c, w, fam, p, n, name, state) { // BTD-style: no frame, the art s
   const col = pathCol(fam, p), R0 = w / 2;
   c.save(); c.translate(R0, R0);
   // glow + rays behind the subject
-  { const g = c.createRadialGradient(0, 0, 1, 0, 0, R0); const gc = n >= 5 ? '#ffe46a' : n >= 3 ? col : '#ffffff'; g.addColorStop(0, rgba(gc, n >= 3 ? .85 : .55)); g.addColorStop(.55, rgba(gc, n >= 3 ? .35 : .18)); g.addColorStop(1, rgba(gc, 0)); c.fillStyle = g; c.fillRect(-R0, -R0, w, w); }
+  if (n >= 3 || !(window.R && R.towerPortrait && A.iconPortraits)) { const g = c.createRadialGradient(0, 0, 1, 0, 0, R0); const gc = n >= 5 ? '#ffe46a' : n >= 3 ? col : '#ffffff'; g.addColorStop(0, rgba(gc, n >= 3 ? .85 : .55)); g.addColorStop(.55, rgba(gc, n >= 3 ? .35 : .18)); g.addColorStop(1, rgba(gc, 0)); c.fillStyle = g; c.fillRect(-R0, -R0, w, w); }
   if (n >= 4) { c.save(); c.beginPath(); c.arc(0, 0, R0 * .95, 0, TAU); c.clip(); sunburst(c, R0, n >= 5 ? 16 : 12, -.2, n >= 5 ? '#fff6c0' : '#ffffff', n >= 5 ? .4 : .22); c.restore(); }
   if (n >= 5) { c.beginPath(); for (let i = 0; i < 20; i++) { const a = -Math.PI / 2 + i * TAU / 20, q = i % 2 ? R0 * .62 : R0 * .94; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); const g = c.createRadialGradient(0, 0, R0 * .2, 0, 0, R0); g.addColorStop(0, 'rgba(255,240,170,.95)'); g.addColorStop(1, 'rgba(255,170,30,.85)'); c.fillStyle = g; c.fill(); c.lineWidth = w * .02; c.strokeStyle = 'rgba(120,60,0,.6)'; c.stroke(); }
   if (n === 4) for (let i = 0; i < 2; i++) { c.beginPath(); c.ellipse(0, R0 * .2, R0 * (.86 - i * .12), R0 * (.34 - i * .05), -.25, 0, TAU); c.strokeStyle = rgba(i ? '#ffffff' : col, i ? .7 : .95); c.lineWidth = w * (.035 - i * .012); c.stroke(); }
   // subject on its own layer so it can get a sticker edge and drop shadow
   const sub = document.createElement('canvas'); sub.width = sub.height = w; const sc = sub.getContext('2d'); let drew = false;
-  if (n >= 3 && window.R && R.towerPortrait && A.iconPortraits) {
-    try { const L = [0, 0, 0, 5, 7, 10][n], T = [0, 0, 0]; T[p] = n; const tw = { id: 7, fam, branch: p, level: L, ultra: n === 5, tiers: T, ang: -.45, recoil: 0, spin: 0, spinAng: .4, charge: .7, cd: 0, disabledT: 0, drones: [], perks: [], s: IS.statsFor(fam, p, L) };
-      const pad = n >= 5 ? .1 : n === 4 ? .04 : .08, im = R.towerPortrait(tw, w, w, pad, pad * .6, 420); sc.drawImage(im, 0, 0); drew = true; } catch (e) {} }
+  if (n >= 1 && window.R && R.towerPortrait && A.iconPortraits) {
+    try { const L = [0, 2, 3, 5, 7, 10][n], T = [0, 0, 0]; T[p] = n; const tw = { id: 7, fam, branch: p, level: L, ultra: n === 5, tiers: T, ang: -.45, recoil: 0, spin: 0, spinAng: .4, charge: .7, cd: 0, disabledT: 0, drones: [], perks: [], s: IS.statsFor(fam, p, L) };
+      const pad = n >= 5 ? .06 : .02, im = R.towerPortrait(tw, w, w, pad, pad, 460); sc.drawImage(im, 0, 0); drew = true; } catch (e) {} }
   if (!drew) { const gname = glyphFor(fam, p, n, name), G_ = GI[gname]; sc.translate(R0, R0 * 1.02); const k = w * (n >= 3 ? .4 : .44); sc.scale(k, k); try { G_(sc, { col, n2: n === 2 || n >= 4, fx: n >= 3, n }); } catch (e) {} sc.setTransform(1, 0, 0, 1, 0, 0); }
   // white sticker edge, then the subject with a soft shadow
   const edge = document.createElement('canvas'); edge.width = edge.height = w; const ec = edge.getContext('2d'), rr = Math.max(2, w * .028);
-  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; ec.drawImage(sub, Math.cos(a) * rr, Math.sin(a) * rr); } ec.globalCompositeOperation = 'source-in'; ec.fillStyle = n >= 5 ? '#fff6d0' : '#ffffff'; ec.fillRect(0, 0, w, w);
-  c.save(); c.shadowColor = 'rgba(20,10,0,.45)'; c.shadowBlur = w * .05; c.shadowOffsetY = w * .03; c.drawImage(edge, -R0, -R0); c.restore();
+  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; ec.drawImage(sub, Math.cos(a) * rr, Math.sin(a) * rr); } ec.globalCompositeOperation = 'source-in'; ec.fillStyle = n >= 5 ? '#fff6d0' : drew ? '#16202c' : '#ffffff'; ec.fillRect(0, 0, w, w);
+  if (!drew) { c.save(); c.shadowColor = 'rgba(20,10,0,.45)'; c.shadowBlur = w * .05; c.shadowOffsetY = w * .03; c.drawImage(edge, -R0, -R0); c.restore(); }
   c.drawImage(sub, -R0, -R0);
   if (n >= 4) { for (const [x, y, s_] of [[-.62, -.55, .09], [.6, -.62, .07], [.7, .1, .05]]) { c.save(); c.translate(x * R0, y * R0); c.fillStyle = '#ffffff'; c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? s_ * .35 : s_; c.lineTo(Math.cos(a) * q * w, Math.sin(a) * q * w); } c.closePath(); c.fill(); c.restore(); } }
   // pips: how many tiers deep this is
@@ -6682,7 +6711,7 @@ const TIC = new Map(), ICQ = []; let icPump = 0; A.iconPortraits = true; A.iconQ
 function pumpIcons() { if (icPump) return; icPump = setTimeout(function step() { icPump = 0; const q = ICQ.shift(); if (!q) return; A.iconSync = true; try { const cv = document.createElement('canvas'); cv.width = cv.height = q.w; A.drawTierIcon(cv, q.fam, q.p, q.n, q.state); } catch (e) {} A.iconSync = false; if (A.onIcon) A.onIcon(); if (ICQ.length) icPump = setTimeout(step, 16); }, 30); }
 A.drawTierIcon = function (cv, fam, p, n, state) {
   const key = fam + p + n + state + cv.width; let img = TIC.get(key);
-  if (!img && n >= 3 && window.R && R.towerPortrait && !A.iconSync) { // tower close-ups are slow: paint a quick placeholder, render the real one in the background
+  if (!img && n >= 1 && window.R && R.towerPortrait && !A.iconSync) { // tower close-ups are slow: paint a quick placeholder, render the real one in the background
     if (!ICQ.some(q => q.key === key)) { ICQ.push({ key, fam, p, n, state, w: cv.width }); pumpIcons(); }
     const ph = TIC.get(key + '~') || (() => { const im = document.createElement('canvas'); im.width = im.height = cv.width; A.iconPortraits = false; try { badge(im.getContext('2d'), im.width, fam, p, n, '', state); } catch (e) {} A.iconPortraits = true; TIC.set(key + '~', im); return im; })();
     const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(ph, 0, 0); return;
@@ -8415,7 +8444,7 @@ const NF = 32, KPX = 2.4, VAR = new Map();
 function colorOf(x) { return typeof x === 'string' && x[0] === '#' ? x : '#888888'; }
 function scaleAbout(parts, k, y0) { return parts.map(q => { const o = Object.assign({}, q), s = q.s || [1, 1, 1]; o.s = [s[0] * k, s[1] * k, s[2] * k]; o.p = [q.p[0] * k, y0 + (q.p[1] - y0) * k, q.p[2] * k]; return o; }); }
 function partsFor(tw) {
-  if (IS.FAM[tw.fam] && IS.FAM[tw.fam].hero) { const r = heroParts(IS.FAM[tw.fam].hero, tw.hlvl || 1); if (!r) return null; r.body.forEach(q => q.c = colorOf(q.c)); r.tur.forEach(q => q.c = colorOf(q.c)); const H = IS.HEROES[IS.FAM[tw.fam].hero]; return { body: r.body, tur: r.tur, rot: H.md.legs !== 'wheel' || true, R: 13 }; }
+  if (IS.FAM[tw.fam] && IS.FAM[tw.fam].hero) { const r = heroParts(IS.FAM[tw.fam].hero, tw.hlvl || 1); if (!r) return null; if (tw.noPed) r.body = [cyl(.4, .2, [0, 0, 0], '#2a2e38', {})]; r.body.forEach(q => q.c = colorOf(q.c)); r.tur.forEach(q => q.c = colorOf(q.c)); const H = IS.HEROES[IS.FAM[tw.fam].hero]; return { body: r.body, tur: r.tur, rot: H.md.legs !== 'wheel' || true, R: 13 }; }
   if (F4[tw.fam] && !tw.sub && !tw.cosmic) { const th = A.THEME[tw.fam] || A.THEME.ballistic, T = ((IS.tiersOf ? IS.tiersOf(tw) : tw.tiers) || [0, 0, 0]).slice(), D4 = F4[tw.fam];
     if (!T.some(Boolean) && tw.branch != null && tw.level >= 5) T[tw.branch] = tw.level >= 10 ? 5 : tw.level >= 7 ? 4 : 3;
     const r = D4.build(T, th); let body = r.body, tur = r.tur; body.forEach(q => q.c = colorOf(q.c)); tur.forEach(q => q.c = colorOf(q.c));
@@ -8431,7 +8460,7 @@ function boxFor(parts, pad) { let R = 4, H = 4, lo = 0; for (const q of parts) {
     const e0 = q.g === 'sphere' || q.g === 'dome' ? 1 : q.g === 'torus' ? (a[0] || 6) + (a[1] || 2) : q.g === 'rbox' ? Math.hypot(a[0] || 0, a[1] || 0, a[2] || 0) / 2 : q.g === 'lathe' && Array.isArray(a[0]) ? Math.max(...a[0].map(v => Math.hypot(v[0], v[1]))) : q.g === 'extrude' ? 14 : 10, ext = e0 * s + 1;
     R = Math.max(R, Math.hypot(q.p[0], q.p[2]) + ext); H = Math.max(H, q.p[1] + ext); lo = Math.min(lo, q.p[1] - ext); }
   R += pad; H += pad; return [-R, -(H * T3.CE + R * T3.SE), 2 * R, H * T3.CE + R * T3.SE * 2 - lo * T3.CE]; }
-function keyOf(tw) { return [tw.fam, tw.branch, Math.min(10, tw.level), tw.ultra ? 1 : 0, tw.hero ? 'h' + ((tw.hlvl || 1) >= 20 ? 3 : (tw.hlvl || 1) >= 10 ? 2 : (tw.hlvl || 1) >= 3 ? 1 : 0) : '', ((IS.tiersOf ? IS.tiersOf(tw) : tw.tiers) || []).join('')].join('|'); }
+function keyOf(tw) { return [tw.fam, tw.branch, Math.min(10, tw.level), tw.ultra ? 1 : 0, tw.hero ? 'h' + ((tw.hlvl || 1) >= 20 ? 3 : (tw.hlvl || 1) >= 10 ? 2 : (tw.hlvl || 1) >= 3 ? 1 : 0) + (tw.noPed ? 'n' : '') : '', ((IS.tiersOf ? IS.tiersOf(tw) : tw.tiers) || []).join('')].join('|'); }
 A.variant3 = function (tw, kpx) {
   if (!T3.init || !T3.init() || !F3[tw.fam]) return null;
   const key = keyOf(tw) + '@' + (kpx || KPX); let v = VAR.get(key); if (v) return v;
@@ -10842,7 +10871,7 @@ const ghosts = {}; function ghostOf(fam) { return ghosts[fam] || (ghosts[fam] = 
 R.drawIcon = function (canvas, fam, branch, level) {
   const key = fam + branch + level + canvas.width;
   let img = iconCache.get(key);
-  if (!img) { const fake = Object.assign({}, ghostOf(fam), { branch, level, s: IS.statsFor(fam, branch, level), tiers: branch == null ? [Math.max(0, Math.min(2, level - 1)), 0, 0] : [0, 0, 0] }); if (IS.FAM[fam] && IS.FAM[fam].hero) { fake.hero = IS.FAM[fam].hero; fake.hlvl = level || 1; fake.tiers = [0, 0, 0]; } if (branch != null) fake.tiers[branch] = level >= 10 ? 5 : level >= 7 ? 4 : 3; img = towerPortrait(fake, canvas.width, canvas.height, .06, .2); iconCache.set(key, img); }
+  if (!img) { const fake = Object.assign({}, ghostOf(fam), { branch, level, s: IS.statsFor(fam, branch, level), tiers: branch == null ? [Math.max(0, Math.min(2, level - 1)), 0, 0] : [0, 0, 0] }); if (IS.FAM[fam] && IS.FAM[fam].hero) { fake.hero = IS.FAM[fam].hero; fake.hlvl = level || 1; fake.tiers = [0, 0, 0]; } if (branch != null) fake.tiers[branch] = level >= 10 ? 5 : level >= 7 ? 4 : 3; img = towerPortrait(fake, canvas.width, canvas.height, .02, .16); iconCache.set(key, img); }
   const c = canvas.getContext('2d'); c.clearRect(0, 0, canvas.width, canvas.height); c.drawImage(img, 0, 0);
 };
 R.drawPreview = function (canvas, fam, branch, time) {
@@ -10893,6 +10922,7 @@ function towerPortrait(tw, w, h, pad, padB, OS) {
     const e = c.getImageData(0, 0, OS, OS).data; let hit = false; for (let i = 0; i < OS && !hit; i += 3) for (const [x, y] of [[i, 1], [i, OS - 2], [1, i], [OS - 2, i]]) if (e[(y * OS + x) * 4 + 3] > 20) { hit = true; break; }
     if (!hit) break; sc *= .72; }
   ART.stylize(off, { sat: 1.22, con: 1.08, light: .14, ol: Math.max(3, Math.round(5 * OS / 560)) });
+  { const id = c.getImageData(0, 0, OS, OS), q = id.data; for (let i = 3; i < q.length; i += 4) if (q[i] < 120) q[i] = 0; c.putImageData(id, 0, 0); }
   const d = c.getImageData(0, 0, OS, OS).data; let x0 = OS, y0 = OS, x1 = 0, y1 = 0;
   for (let y = 0; y < OS; y += 2) for (let x = 0; x < OS; x += 2) if (d[(y * OS + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   const img = document.createElement('canvas'); img.width = w; img.height = h; if (x1 <= x0) return img;
@@ -10909,9 +10939,9 @@ function towerPortrait(tw, w, h, pad, padB, OS) {
 }
 R.towerPortrait = towerPortrait; R.heroFace = 2.4;
 R.drawLiveTower = function (cv, tw, t, pad, padB) {
-  const key = [tw.fam, tw.branch, tw.level, tw.ultra ? 1 : 0, (tw.tiers || []).join(''), cv.width, cv.height, tw.skin || '', pad, padB].join('|');
+  const key = [tw.fam, tw.branch, tw.level, tw.ultra ? 1 : 0, (tw.tiers || []).join(''), cv.width, cv.height, tw.skin || '', pad, padB, tw.hlvl || 0].join('|');
   let img = portraitCache.get(key);
-  if (!img) { R.pedestal = cv.width >= 200 ? (tw.branch != null ? ART.pathCol(tw.fam, tw.branch) : '#ffd23f') : null; try { img = towerPortrait(tw, cv.width, cv.height, pad == null ? .08 : pad, (padB == null ? .2 : padB) + (R.pedestal ? .16 : 0)); } finally { R.pedestal = null; } if (portraitCache.size > 80) portraitCache.clear(); portraitCache.set(key, img); }
+  if (!img) { R.pedestal = null; try { img = towerPortrait(tw, cv.width, cv.height, pad == null ? .03 : pad, padB == null ? .05 : padB); } finally { R.pedestal = null; } if (portraitCache.size > 80) portraitCache.clear(); portraitCache.set(key, img); }
   const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(img, 0, 0);
 };
 R.paintTowerPreview = function (c, tw, t, withAura, skin) {
@@ -11586,19 +11616,19 @@ function btdPanel(t) {
   const rows = [0, 1, 2].map(p => {
     const cur = T[p], col = ART.pathCol(t.fam, p), blk = cur >= 5 ? '' : IS.tierBlock(t, p), pips = [5, 4, 3, 2, 1].map(k => `<i class="${k <= cur ? 'on' : ''}"></i>`).join('');
     if (cur === 0 && /Path closed/.test(blk)) return `<div class="bpr closed" style="--pc:${col}"><div class="bpips">${pips}</div><div class="bpclosed"><span class="lock">🔒</span>PATH CLOSED</div></div>`;
-    const own = cur ? `<div class="bpown" data-tip="${esc(IS.tierInfo(t, p, cur).name)}|${esc(IS.tierInfo(t, p, cur).desc)}|OWNED"><b>${esc(IS.tierInfo(t, p, cur).name)}</b><canvas width="96" height="96" data-tic="${t.fam}:${p}:${cur}:own"></canvas><em>OWNED</em></div>` : `<div class="bpown none"><span>NOT<br>UPGRADED</span></div>`;
+    const own = cur ? `<div class="bpown" data-tip="${esc(IS.tierInfo(t, p, cur).name)}|${esc(IS.tierInfo(t, p, cur).desc)}|OWNED"><b>${esc(IS.tierInfo(t, p, cur).name)}</b><canvas width="160" height="160" data-tic="${t.fam}:${p}:${cur}:own"></canvas><em>OWNED</em></div>` : `<div class="bpown none"><span>NOT<br>UPGRADED</span></div>`;
     let nx;
     if (cur >= 5) nx = `<div class="bpnx max"><span>MAX<br>UPGRADES</span></div>`;
     else if (blk) nx = `<div class="bpnx max" title="${esc(blk)}"><span>${esc(shortBlock(blk)).replace(' ', '<br>')}</span></div>`;
-    else { const I = IS.tierInfo(t, p, cur + 1), c = IS.tierCost(t, p), ok = G.credits >= c; nx = `<button class="bpnx ${ok ? '' : 'poor'} ${cur + 1 === 5 ? 't5' : ''}" data-act="tier" data-p="${p}" title="${esc(I.desc)}" data-tip="${esc(I.name)}|${esc(I.desc)}|$${fmtB(c)} · tap to buy"><b>${esc(I.name)}</b><canvas width="96" height="96" data-tic="${t.fam}:${p}:${cur + 1}:own"></canvas><span class="pr">${fmtB(c)}</span></button>`; }
+    else { const I = IS.tierInfo(t, p, cur + 1), c = IS.tierCost(t, p), ok = G.credits >= c; nx = `<button class="bpnx ${ok ? '' : 'poor'} ${cur + 1 === 5 ? 't5' : ''}" data-act="tier" data-p="${p}" title="${esc(I.desc)}" data-tip="${esc(I.name)}|${esc(I.desc)}|$${fmtB(c)} · tap to buy"><b>${esc(I.name)}</b><canvas width="160" height="160" data-tic="${t.fam}:${p}:${cur + 1}:own"></canvas><span class="pr">$${fmtB(c)}</span></button>`; }
     return `<div class="bpr" style="--pc:${col}"><div class="bpips">${pips}</div>${own}${nx}</div>`;
   }).join('');
   return `<div class="bp" style="--fc:${F.color}">
     <div class="bph"><b class="bpn">${esc(name)}</b><span class="bpd" title="Damage dealt">💥 ${fmtB(t.dmgDealt || 0)}</span><button class="bpx" data-act="close" aria-label="Close">✕</button></div>
-    <div class="bpp"><button class="bpi ${UI.tinfo ? 'on' : ''}" data-act="info" title="Tower info">i</button>${act ? `<button class="bpab ${IS.towerAbilityReady(t) ? 'rdy' : ''}" data-act="cast" title="${esc(act.name || 'Ability')}">⚡</button>` : ''}<canvas class="bpc" width="320" height="220" data-tower="${t.id}"></canvas>
+    <div class="bpp"><button class="bpi ${UI.tinfo ? 'on' : ''}" data-act="info" title="Tower info">i</button>${act ? `<button class="bpab ${IS.towerAbilityReady(t) ? 'rdy' : ''}" data-act="cast" title="${esc(act.name || 'Ability')}">⚡</button>` : ''}<canvas class="bpc" width="480" height="250" data-tower="${t.id}"></canvas>
       <div class="bpt"><button data-act="prio" data-p="${prios[(pi + prios.length - 1) % prios.length]}" aria-label="Previous targeting">◀</button><b>${(t.prio || 'first').toUpperCase()}</b><button data-act="prio" data-p="${prios[(pi + 1) % prios.length]}" aria-label="Next targeting">▶</button></div></div>
     ${rows}
-    <div class="bps"><span class="bpv"><i class="coin"></i>${fmtB(IS.sellValue(t))}</span><button class="bpsell" data-act="sell">SELL</button></div>
+    <div class="bps"><span class="bpv"><i class="coin"></i>$${fmtB(IS.sellValue(t))}</span><button class="bpsell" data-act="sell">SELL</button></div>
   </div>`;
 }
 const HAI = ['✦', '✪', '✸'];
@@ -11622,12 +11652,12 @@ function heroPanel(t) {
   const path = UI.hpath ? `<div class="hpath">${heroPath(H).map(([lv, r]) => `<div class="hpl ${lv <= L ? 'on' : ''}"><i>${lv}</i><span>${r.map(esc).join('<br>')}</span></div>`).join('')}</div>` : '';
   return `<div class="bp hp" style="--fc:${H.col}">
     <div class="bph"><b class="bpn">${esc(H.name)}</b><span class="bpd">LV ${L}</span><button class="bpx" data-act="close" aria-label="Close">✕</button></div>
-    <div class="bpp"><canvas class="bpc" width="320" height="220" data-tower="${t.id}"></canvas>
+    <div class="bpp"><canvas class="bpc" width="480" height="250" data-tower="${t.id}"></canvas>
       <div class="bpt"><button data-act="prio" data-p="${prios[(pi + prios.length - 1) % prios.length]}" aria-label="Previous targeting">◀</button><b>${(t.prio || 'first').toUpperCase()}</b><button data-act="prio" data-p="${prios[(pi + 1) % prios.length]}" aria-label="Next targeting">▶</button></div></div>
     <div class="hlv"><div class="hxp"><i style="width:${mx ? 100 : Math.min(100, t.hxp / need * 100)}%"></i><span>${mx ? 'MAX LEVEL' : 'XP ' + Math.floor(t.hxp) + ' / ' + need}</span></div>${mx ? '' : `<button class="hbuy ${G.credits >= lc ? '' : 'poor'}" data-act="hlevel" data-tip="Level up|Buy the next hero level now instead of waiting for XP.|$${fmtB(lc)}"><b>LEVEL ${L + 1}</b><span>$${fmtB(lc)}</span></button>`}</div>
     ${abs}${shop}
     <button class="hpathb" data-act="hpath">${UI.hpath ? '▲ Hide' : '▼ Show'} hero path (levels 1-20)</button>${path}
-    <div class="bps"><span class="bpv"><i class="coin"></i>${fmtB(IS.sellValue(t))}</span><button class="bpsell" data-act="sell">SELL</button></div>
+    <div class="bps"><span class="bpv"><i class="coin"></i>$${fmtB(IS.sellValue(t))}</span><button class="bpsell" data-act="sell">SELL</button></div>
   </div>`;
 }
 function infoSheet(t, detail) {
@@ -11963,10 +11993,10 @@ function renderShop(force) {
   const sig = keys.map(k => famLocked(k) ? 'L' : G.credits >= IS.buildCost(k) ? '1' : '0').join('') + '|' + UI.place;
   if (!force && sig === UI.shopSig) return; UI.shopSig = sig;
   $('#shGrid').innerHTML = keys.map(k => { const F = IS.FAM[k], c = IS.buildCost(k), lk = famLocked(k), ok = G.credits >= c;
-    if (F.hero) return `<button class="shc hero ${ok ? '' : 'poor'} ${UI.place === k ? 'on' : ''}" data-k="${k}" data-cat="hero" style="--fc:${F.color}" title="${esc(F.name)}" data-tip="${esc(F.name)} · HERO|${esc(F.role)}|$${c} · one per game, levels up to 20"><canvas width="120" height="120" data-ico="${k}"></canvas><span class="pr">${c}</span><em class="htag">HERO</em></button>`;
-    return `<button class="shc ${lk ? 'lk' : ''} ${ok ? '' : 'poor'} ${UI.place === k ? 'on' : ''}" data-k="${k}" data-cat="${TCAT[k] || 'primary'}" style="--fc:${F.color}" title="${esc(F.name)}"><canvas width="120" height="120" data-ico="${k}"></canvas><span class="pr">${lk ? '🔒' : c}</span></button>`; }).join('');
+    if (F.hero) return `<button class="shc hero ${ok ? '' : 'poor'} ${UI.place === k ? 'on' : ''}" data-k="${k}" data-cat="hero" style="--fc:${F.color}" title="${esc(F.name)}" data-tip="${esc(F.name)} · HERO|${esc(F.role)}|$${c} · one per game, levels up to 20"><canvas width="200" height="200" data-ico="${k}"></canvas><span class="pr">$${c}</span><em class="htag">HERO</em></button>`;
+    return `<button class="shc ${lk ? 'lk' : ''} ${ok ? '' : 'poor'} ${UI.place === k ? 'on' : ''}" data-k="${k}" data-cat="${TCAT[k] || 'primary'}" style="--fc:${F.color}" title="${esc(F.name)}"><canvas width="200" height="200" data-ico="${k}"></canvas><span class="pr">${lk ? '🔒' : '$' + c}</span></button>`; }).join('');
   $('#shGrid').querySelectorAll('canvas[data-ico]').forEach(c => R.drawIcon(c, c.dataset.ico, null, 1));
-  $('#shName').textContent = UI.place ? IS.FAM[UI.place].short.toUpperCase() : 'TOWERS';
+  $('#shName').textContent = UI.place ? IS.FAM[UI.place].name : 'Towers';
 }
 UI.renderShop = renderShop;
 function startPlace(k) { closePanel(); cancelAim(); UI.place = k; UI.placePos = null; SND.play('click'); renderShop(true); }
