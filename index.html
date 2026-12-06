@@ -2237,8 +2237,8 @@ D.BMODES = {
     { id: 'doublehp', name: 'Double HP Haulers', req: 'magic', desc: 'Haulers and every bigger machine have double health.', rules: { bigHp: 2 } },
     { id: 'halfcash', name: 'Half Cash', req: 'doublehp', desc: 'Half starting cash and half money from everything.', rules: { cashMul: .5, reward: .5, incomeMul: .5 } },
     { id: 'alternate', name: 'Alternate Rounds', req: 'standard', desc: 'Different, nastier machine mixes every round.', rules: { alt: true } },
-    { id: 'impoppable', name: 'Impoppable', req: 'alternate', desc: 'One life. Towers cost 20% more than Hard.', rules: { lives: 1, costMul: 1.2 / 1.08 } },
-    { id: 'chimps', name: 'C.H.I.M.P.S.', req: 'impoppable', desc: 'One life. No income towers, no tactics cards, no research bonuses, no selling.', rules: { lives: 1, noIncome: true, noCards: true, noSell: true, noRes: true } },
+    { id: 'impoppable', name: 'Impoppable', req: 'alternate', desc: 'One life. Towers cost 20% more than Hard. Beat round 100.', rules: { lives: 1, costMul: 1.2 / 1.08, waves: 100 } },
+    { id: 'chimps', name: 'C.H.I.M.P.S.', req: 'impoppable', desc: 'One life. No income towers, no tactics cards, no research bonuses, no selling. Beat round 100.', rules: { lives: 1, waves: 100, noIncome: true, noCards: true, noSell: true, noRes: true } },
     { id: 'sandbox', name: 'Sandbox', req: 'standard', desc: 'Unlimited money and lives. Test anything. No medal.', rules: { sandbox: true } }]
 };
 D.MAPCATS = ['Beginner', 'Intermediate', 'Advanced', 'Expert'];
@@ -3678,7 +3678,14 @@ function layerKid(wave, tough) { const L = ['lsprinter', 'zipper', 'overclock', 
 function layerHpMul(wave) { return wave > 20 ? hpMul(wave) / hpMul(20) : 1; }
 /* BTD6 freeplay ramping: regular layers never gain health; blimps (and Spectre/Dreadnought) only after round 80; everything speeds up after 80; pop cash falls off after 50. */
 function btdHp(r) { if (r <= 80) return 1; let m = 1, prev = 80; for (const [end, k] of [[100, .02], [124, .05], [150, .15], [250, .35], [300, 1], [400, 1.5], [500, 2.5], [1e9, 5]]) { if (r <= prev) break; m += (Math.min(r, end) - prev) * k; prev = end; } return m; }
-function btdSpd(r) { return r <= 80 ? 1 : 1 + (Math.min(r, 150) - 80) * .02 + Math.max(0, r - 150) * .03; }
+function btdSpd(r) { return r <= 80 ? 1 : r <= 100 ? 1 + (r - 80) * .02 : r <= 150 ? 1.6 + (r - 101) * .02 : r <= 200 ? 3 + (r - 151) * .02 : r <= 251 ? 4.5 + (r - 201) * .02 : .02 * r + .96; }
+function btdRes(r) { return r < 150 ? 1 : r < 200 ? .9 : r < 250 ? .8 : r < 300 ? .7 : r < 350 ? .6 : .5; }
+/* Round 81+: every non-blimp layer drops only its first child, Ceramites become Super Ceramites (6x health, $87, 65 lives / 75 fortified). */
+const LATE_LEAK = {};
+function lateLeak(k, f) { const key = k + (f ? 'f' : ''); if (LATE_LEAK[key] != null) return LATE_LEAK[key]; const E = ENEMY[k]; let v;
+  if (k === 'ceramite') v = f ? 75 : 65;
+  else { v = E.hp * (f ? 2 : 1); const C = E.child || []; if (E.big) for (const [c, n] of C) v += lateLeak(c, false) * n; else if (C.length) v += lateLeak(C[0][0], false); }
+  return LATE_LEAK[key] = v; }
 function btdCash(r) { return r <= 50 ? 1 : r <= 60 ? .5 : r <= 85 ? .2 : r <= 100 ? .1 : r <= 120 ? .05 : .02; }
 function layerInit(e, D, wave, tm, mods) {
   const fort0 = mods.includes('f');
@@ -3686,7 +3693,9 @@ function layerInit(e, D, wave, tm, mods) {
   e.shield = e.maxShield = (D.shield || 0) * DATA.LU * (e.maxHp / (D.hp * DATA.LU || 1)); e.armor = Math.min(.6, G.rules.armor || 0);
   if (!D.boss && !D.big && (G.threat > 0 || G.diff.elite || G.rules.elite) && Math.random() < Math.min(THREAT.eliteMax, (G.threat || 0) * THREAT.elite + (G.diff.elite || 0) + (G.rules.elite || 0))) mods += Math.random() < .5 ? 'r' : 'f';
   e.reward = D.reward * (G.diff.reward || 1) * (G.rules.reward != null ? G.rules.reward : 1) * (1 + (G.cm.bountyPct || 0)) * (D.boss ? (wave > 30 ? .5 : 1) : btdCash(wave));
-  e.leak = G.rules.leakMul && !D.boss ? Math.max(1, Math.round((DATA.RBE[e.type] || D.leak * 8) * (mods.includes('f') ? 2 : 1))) : Math.ceil(D.leak * (G.diff.leak || 1));
+  const late = wave > 80 && !D.boss;
+  if (late && e.type === 'ceramite') { e.hp *= 6; e.maxHp *= 6; e.reward = 87 * (G.rules.reward != null ? G.rules.reward : 1) * (1 + (G.cm.bountyPct || 0)) * btdCash(wave); e.superC = true; }
+  e.leak = G.rules.leakMul && late ? lateLeak(e.type, mods.includes('f')) : G.rules.leakMul && !D.boss ? Math.max(1, Math.round((DATA.RBE[e.type] || D.leak * 8) * (mods.includes('f') ? 2 : 1))) : Math.ceil(D.leak * (G.diff.leak || 1));
   if (D.big && G.rules.bigHp) { e.hp *= G.rules.bigHp; e.maxHp *= G.rules.bigHp; }
   const fort = mods.includes('f'); if (fort && !fort0) { e.hp *= 2; e.maxHp *= 2; }
   e.camo = D.camo || mods.includes('c'); e.regrow = mods.includes('r'); e.fort = fort; e.mods = mods;
@@ -3999,7 +4008,8 @@ function strikeWeak(x, y) { let best = null, bd = 1e9; for (const e of G.enemies
   if (!best) return false; best.weakHit = true; best.weakT = Math.min(best.weakT, .5); const dmg = best.maxHp * (best.D.world ? .03 : .05); if (best.shield > 0) best.shield = Math.max(0, best.shield - dmg); best.hp -= dmg; best.hitFlash = .3; if (best.hp <= 0) kill(best, null); best.stunT = Math.max(best.stunT || 0, 1); G.stats.weak = (G.stats.weak || 0) + 1; hooks.fx('weakHit', { x: best.x, y: best.y, dmg: Math.round(dmg), air: best.air }); hooks.sfx('rod'); return true; }
 function layerSplit(e) {
   const D = e.D, kids = [], mods = (e.mods || '').replace('f', '') + (D.childMods || '') + (e.fort && !D.big ? 'f' : '');
-  let k = 0; for (const [ct, n] of D.child) for (let i = 0; i < n; i++, k++) {
+  const CH = e.wave > 80 && !D.big && D.layer ? [[D.child[0][0], 1]] : D.child;
+  let k = 0; for (const [ct, n] of CH) for (let i = 0; i < n; i++, k++) {
     const c = spawn(ct, e.wave, e.rkey < 0 ? 0 : e.rkey, Math.max(0, e.d - k * (D.big ? 14 : 6)), mods);
     c.route = e.route; c.anc = (e.anc || []).concat([e.type]); const q = routePoint(c.route, c.d, c); c.x = q.x + (k % 2 ? 3 : -3); c.y = q.y; c.ang = q.ang;
     c.slowM = e.slowM; c.slowT = e.slowT; c.frozenT = e.D.noCold ? 0 : Math.min(e.frozenT || 0, .4); c.stunT = Math.min(e.stunT || 0, .3);
@@ -4070,7 +4080,7 @@ function resistToast(e, what) {
 function applySlow(e, m, t, allowAir) {
   if ((e.air && !allowAir) || e.dead || e.unyield || e.D.noCold) return;
   if (e.boss) m = 1 - (1 - m) * .5;
-  m = Math.max(.25, m);
+  m = Math.max(.25, m); if (e.D.layer) t *= btdRes(e.wave || 1);
   if (e.slowT <= 0 || m <= e.slowM) { e.slowM = m; e.slowT = Math.max(e.slowT, t); }
   else if (m === e.slowM) e.slowT = Math.max(e.slowT, t);
 }
@@ -4078,7 +4088,7 @@ function applyStun(e, t, shatter) {
   if (e.dead) return;
   if (e.unyield) { resistToast(e, 'stuns (Unyielding)'); return; }
   if (e.stunImm > 0) { resistToast(e, 'disable (recovering)'); return; }
-  if (e.boss) t *= .3;
+  if (e.boss) t *= .3; else if (e.D.layer) t *= btdRes(e.wave || 1);
   e.stunT = Math.max(e.stunT, t); e.stunImm = t + (e.boss ? 4 : 1.2);
   e.shatterV = shatter || 0;
   if (e.tele > 0 && !e.boss) { e.tele = 0; e.teleKind = ''; }
@@ -4088,7 +4098,7 @@ function applyFreeze(e, amt, s) {
   if (e.freezeImm > 0) { if (e.boss) resistToast(e, 'freeze'); return; }
   e.fz += e.boss ? amt / 3 : amt;
   if (e.fz >= 100) {
-    e.fz = 0; const T = s.freezeT * (e.boss ? .35 : 1);
+    e.fz = 0; const T = s.freezeT * (e.boss ? .35 : 1) * (e.D.layer ? btdRes(e.wave || 1) : 1);
     e.frozenT = T; e.freezeImm = T + (e.boss ? 6 : 2.5); e.brittle = s.brittle || 0;
     hooks.fx('freeze', { x: e.x, y: e.y, r: e.r }); hooks.sfx('freeze');
     if (e.tele > 0 && !e.boss) { e.tele = 0; e.teleKind = ''; }
@@ -4895,7 +4905,7 @@ function countWaves() {
   for (const sp of G.spawners) {
     if (sp.done && !sp.counted && G.waveAlive[sp.wave] <= 0) {
       sp.counted = true; G.stats.wavesDone++;
-      let bonus = G.rules.noBonus ? 0 : Math.round((60 + 12 * Math.min(sp.wave, 30)) * (1 + RES('wave') * .12));
+      let bonus = G.rules.noBonus ? 0 : G.rules.btd ? Math.round((100 + sp.wave) * (G.rules.incomeMul || 1)) : Math.round((60 + 12 * Math.min(sp.wave, 30)) * (1 + RES('wave') * .12));
       let inc = 0, interest = 0;
       for (const t of G.towers) {
         if (t.s.income && !G.rules.noIncome) { const v = Math.round(t.s.income * (1 + (t.pIncome || 0)) * (G.rules.incomeMul || 1)); inc += v; t.earned += v; }
@@ -4903,7 +4913,7 @@ function countWaves() {
         if (t.s.interest && !G.rules.noIncome) interest = Math.max(interest, Math.min(Math.round(t.s.interestMax * (1 + (t.pIncome || 0))), Math.floor(G.credits * t.s.interest * (1 + (t.pIncome || 0)))));
       }
       if (G.cm.interest) { const ci = Math.min(90, Math.floor(G.credits * G.cm.interest)); interest += ci; }
-      if (!G.rules.noBonus) interest += Math.min(25 + 2 * sp.wave, Math.floor(G.credits * .01));
+      if (!G.rules.noBonus && !G.rules.btd) interest += Math.min(25 + 2 * sp.wave, Math.floor(G.credits * .01));
       G.credits += bonus + inc + interest; G.stats.earned += bonus + inc + interest;
       hooks.toast('Wave ' + sp.wave + ' cleared +' + bonus + (inc ? ' · salvage +' + inc : '') + (interest ? ' · interest +' + interest : ''), 'good');
       if (inc || interest) hooks.fx('income', { amt: inc + interest });
@@ -5146,7 +5156,7 @@ function comboCheck(e, amt, type, src) {
 // ----- HEROES: placeable towers, one per game, levels 1-20 (BTD6 style) -----
 const HMAX = 20, heroOf = () => G && G.towers.find(t => t.hero);
 function heroNeed(L, k) { return Math.round(26 * Math.pow(L, 1.55) * ((HEROES[k] && HEROES[k].xr) || 1)); }
-function heroWaveXp(w) { const cat = MAP.cat || 0; return (20 + 10 * w) * (1 + .1 * cat); }
+function heroWaveXp(w) { const cat = MAP.cat || 0; return (20 + 10 * w) * (1 + .1 * cat) * (G.rules.btd && w > (G.rules.waves || 1e9) ? (w <= 100 ? .3 : .1) : 1); }
 function heroStats(t) {
   const H = HEROES[t.hero], L = t.hlvl || 1, s = JSON.parse(JSON.stringify(H.s)); let mul = 1;
   for (const lv of Object.keys(H.ms || {}).map(Number).sort((a, b) => a - b)) { if (lv > L) break; const o = H.ms[lv][1]; if (!o) continue; for (const k in o) { if (k === 'dmgMul') mul *= o[k]; else s[k] = JSON.parse(JSON.stringify(o[k])); } }
