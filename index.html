@@ -3158,16 +3158,158 @@ BT.gunner = { pcol: ['#ffb03a', '#ff3a2a', '#b8a8ff'], name: 'Outlaw Unit', cat:
      P('Desert Phantom', 31000, 'Pistol deals 50 (+50 Ceramite) at double speed. Pellets deal 10 (+40 Haulers) and shrapnel sets machines ablaze.', (s, T) => { const a = A0(s), g = s.atk.find(x => x.k === 'shotgun'); a.dmg = 50; a.b = { ceram: 50 }; a.cd /= 2; if (g) { g.dmg = 10; g.b = { moab: 40 }; g.knock = 6; g.knockMoab = 4; g.shrap = { n: 3, dmg: 3, pierce: 6, burn: { dps: 7, t: 9 } }; } a.look = 'phantom'; })]
   ] };
 
+
+/* ---------------- MILITARY ---------------- */
+BT.sniper = { pcol: ['#ff5a3a', '#ffd23f', '#5ac8ff'], name: 'Longshot Unit', cat: 'military', cost: 350, color: '#5a7a3a', role: 'Hits any machine it can see, anywhere on the map.',
+  base: { range: 9999, atk: [{ k: 'hit', range: 9999, cd: 1.59, dmg: 2, pierce: 1, type: 'sharp', look: 'snipe' }] },
+  paths: [
+    [P('Tungsten Rounds', 350, '4 damage and pops Tungsten machines.', (s, T) => { const a = A0(s); a.dmg = 4; a.type = 'normal'; }),
+     P('Heavy Calibre', 1300, '7 damage. Punches through Ceramite.', (s, T) => { A0(s).dmg = 7; }),
+     P('Deadly Precision', 2500, '20 damage, +15 to Ceramite.', (s, T) => { const a = A0(s); a.dmg = 20; a.b = Object.assign(a.b || {}, { ceram: 15 }); a.look = 'snipe3'; }),
+     P('Maim Hauler', 5000, '30 damage. Stuns Haulers on hit.', (s, T) => { const a = A0(s); a.dmg = 30; a.stunBig = 3; }),
+     P('Cripple Hauler', 34000, '280 damage. Long Hauler stuns, and crippled Haulers take +5 from everything.', (s, T) => { const a = A0(s); a.dmg = 280; a.stunBig = 7; a.crip = { t: 7, add: 5 }; a.look = 'snipe5'; })],
+    [P('Thermal Scope', 300, 'Sees cloaked machines and deals +2 to them.', (s, T) => { s.camo = 1; A0(s).b = Object.assign(A0(s).b || {}, { camo: 2 }); }),
+     P('Shrapnel Rounds', 450, 'Shots burst into 5 shrapnel bits.', (s, T) => { A0(s).shrap = { n: 5, dmg: 1, pierce: 2, spread: 14 }; }),
+     P('Ricochet Rounds', 3200, '5 damage. Bullets ricochet to 3 more machines.', (s, T) => { const a = A0(s); a.dmg = Math.max(a.dmg, 5); a.bounce = { n: 3, r: 40 }; a.shrap.dmg = 2; }),
+     P('Supply Drop', 7200, 'Ability: an airdrop crate worth credits.', (s, T) => { s.abil = { name: 'Supply Drop', cd: 60, fx: 'cash', cash: 1300, col: '#ffd23f' }; }),
+     P('Elite Longshot', 13000, 'All Longshot Units fire 60% faster. Bigger supply drops. Ricochets 6 times.', (s, T) => { const a = A0(s); a.bounce.n = 6; a.dmg += 4; s.abil = { name: 'Supply Drop', cd: 40, fx: 'cash', cash: 2000, col: '#ffd23f' }; s.buff = { global: 1, fam: 'sniper', rate: 1.6, self: 1 }; a.look = 'snipe5'; })],
+    [P('Fast Cycling', 400, 'Fires 30% faster.', (s, T) => { A0(s).cd *= .7; }),
+     P('Rapid Cycling', 400, 'Fires 30% faster again.', (s, T) => { A0(s).cd *= .7; }),
+     P('Semi-Auto', 3500, 'Fires 3x as fast.', (s, T) => { A0(s).cd /= 3; A0(s).look = 'snipe3'; }),
+     P('Full-Auto Rifle', 4750, 'Fires twice as fast again and pops Tungsten.', (s, T) => { const a = A0(s); a.cd /= 2; a.type = 'normal'; }),
+     P('Elite Defender', 14000, 'Even faster, and fires faster still the closer the machines get to the reactor.', (s, T) => { const a = A0(s); a.cd /= 2; a.dmg += 2; s.dyn = Object.assign(s.dyn || {}, { elite: 3 }); a.look = 'snipe5'; })]
+  ] };
+
+BT.sub = { pcol: ['#7ae84a', '#ff7a2a', '#5ac8ff'], name: 'Hover Sub', cat: 'military', cost: 325, color: '#3a6a8a', role: 'Fires homing darts. Some upgrades go stealthy and radioactive.',
+  base: { range: 42, atk: [{ k: 'proj', cd: .75, dmg: 1, pierce: 2, spd: 260, life: .45, r: 3, type: 'sharp', look: 'subdart', seek: 1 }] },
+  paths: [
+    [P('Long Sonar', 130, 'Range +10.', (s, T) => { s.range += 10; }),
+     P('Advanced Intel', 500, 'Can shoot any machine inside another tower\'s range.', (s, T) => { A0(s).intel = 1; }),
+     P('Submerge & Support', 500, 'Submerges: sonar pings strip cloak and regrow; nearby towers see cloaked machines and recharge abilities 15% faster.', (s, T) => { s.atk[0] = { k: 'ring', cd: 1.5, dmg: 1, pierce: 40, type: 'normal', decamo: 1, strip: 0, look: 'sonar', camoHit: 1 }; s.buff = { r: s.range, camo: 1, cdr: 1.15 }; s.camo = 1; }),
+     P('Core Reactor', 2500, 'A radioactive pulse hits 50 machines every 0.25s.', (s, T) => { Object.assign(A0(s), { cd: .25, dmg: 2, pierce: 50, look: 'rad' }); }),
+     P('Energizer', 32000, 'Pulse deals 5 (+5 to Haulers). Towers in range recharge abilities 75% faster.', (s, T) => { const a = A0(s); a.dmg = 5; a.b = { moab: 5 }; s.buff = { r: s.range, camo: 1, cdr: 1.75, dmg: 1 }; a.look = 'rad5'; })],
+    [P('Barbed Darts', 450, 'Darts pierce 3 more machines.', (s, T) => { A0(s).pierce += 3; }),
+     P('Heat-Tipped Darts', 300, '+1 damage, pops Tungsten.', (s, T) => { const a = A0(s); a.dmg += 1; a.type = 'normal'; a.look = 'subdart2'; }),
+     P('Ballistic Missile', 1300, 'Adds a missile with long range that wrecks Haulers.', (s, T) => { s.atk.push({ k: 'homing', cd: 1.5, dmg: 2, b: { moab: 6, ceram: 3 }, range: s.range * 1.6, spd: 300, look: 'missile', type: 'normal', moabFirst: 1, end: null }); }),
+     P('First Strike', 13000, 'Ability: an ICBM hits the strongest machine for 10,000.', (s, T) => { s.abil = { name: 'First Strike', cd: 45, fx: 'strike', dmg: 10000, splash: 60, col: '#ff5a2a' }; s.atk[s.atk.length - 1].dmg = 10; }),
+     P('Pre-Emptive Strike', 29000, 'Every Hauler that appears gets hit by a missile for 1,500. First Strike recharges faster.', (s, T) => { s.preempt = 1500; s.abil = { name: 'First Strike', cd: 30, fx: 'strike', dmg: 15000, splash: 80, col: '#ff5a2a' }; })],
+    [P('Twin Guns', 450, 'Fires twice as fast.', (s, T) => { A0(s).cd /= 2; }),
+     P('Airburst Darts', 1000, 'Darts split into 3 on impact.', (s, T) => { A0(s).split3 = 1; }),
+     P('Triple Guns', 1100, 'Fires 50% faster.', (s, T) => { A0(s).cd /= 1.5; }),
+     P('Armor-Piercing Darts', 3000, '+2 damage, +2 to Haulers and Ceramite.', (s, T) => { const a = A0(s); a.dmg += 2; a.b = { moab: 2, ceram: 2 }; a.type = 'normal'; a.look = 'subdart2'; }),
+     P('Sub Commander', 25000, 'Hits for 6. Every Hover Sub on the map gets double pierce and +1 damage.', (s, T) => { const a = A0(s); a.dmg = 6; a.pierce *= 2; s.buff = { global: 1, fam: 'sub', pierce: 4, dmg: 1, self: 1 }; a.look = 'subdart5'; })]
+  ] };
+
+BT.bucc = { pcol: ['#5ab8ff', '#ff7a2a', '#ffd23f'], name: 'Sky Frigate', cat: 'military', cost: 500, color: '#8a6a3a', role: 'A hover frigate with darts, grapes and cannons.',
+  base: { range: 60, atk: [{ k: 'proj', cd: 1, n: 2, spread: 8, dmg: 1, pierce: 4, spd: 360, life: .35, r: 3, type: 'sharp', look: 'dart' }] },
+  paths: [
+    [P('Faster Loading', 350, 'Fires 33% faster.', (s, T) => { A0(s).cd *= .75; }),
+     P('Double Volley', 550, 'Fires twice as many darts.', (s, T) => { A0(s).n = 4; A0(s).spread = 6; }),
+     P('Destroyer', 2950, 'Fires extremely fast.', (s, T) => { A0(s).cd /= 5; }),
+     P('Drone Carrier', 7500, 'Launches 3 strike drones that circle and fire at machines.', (s, T) => { s.atk.push({ k: 'carrier', cd: .4, n: 3, R: 32, pr: 38, dart: { k: 'proj', dmg: 2, pierce: 4, spd: 420, life: .3, r: 3, type: 'sharp', look: 'dart', b: { moab: 1 } } }); }),
+     P('Carrier Flagship', 25000, '6 drones with anti-Hauler missiles. Towers nearby fire 15% faster.', (s, T) => { const c = s.atk.find(x => x.k === 'carrier'); c.n = 6; c.dart.dmg = 4; c.missile = { dmg: 30, b: { moab: 20 }, type: 'normal', end: { r: 14, dmg: 3, pierce: 12, type: 'explosion' } }; s.buff = { r: 50, rate: 1.15 }; A0(s).dmg = 3; })],
+    [P('Grape Shot', 500, 'Adds a spread of 5 grapes.', (s, T) => { s.atk.push({ k: 'proj', cd: 1, n: 5, spread: 12, dmg: 1, pierce: 1, spd: 380, life: .3, r: 3, type: 'sharp', look: 'grape' }); }),
+     P('Hot Shot', 900, 'Grapes burn and pop Tungsten.', (s, T) => { const g = s.atk.find(x => x.look === 'grape'); g.dmg = 2; g.type = 'fire'; g.burn = { dps: 1, t: 1.5 }; g.look = 'grape2'; }),
+     P('Cannon Ship', 3900, 'Adds a cannon that fires exploding shells.', (s, T) => { s.atk.push({ k: 'proj', cd: 1.2, dmg: 0, pierce: 1, spd: 300, life: .5, r: 5, type: 'explosion', look: 'bomb', boom: { r: 20, dmg: 2, pierce: 30, type: 'explosion', b: { moab: 2 } } }); }),
+     P('Sky Pirates', 5500, 'Bigger cannons. Ability: grapples a Hauler or Breaker and pulls it out of the sky.', (s, T) => { const c = s.atk.find(x => x.boom); c.boom.dmg = 4; c.boom.r = 26; c.boom.b = { moab: 8 }; s.abil = { name: 'Grapple', cd: 60, fx: 'hook', n: 1, maxHp: 1200, col: '#ffb03a' }; }),
+     P('Pirate Lord', 41000, 'Grapples up to 3 Haulers at once, even Leviathans. Cannons deal heavy damage.', (s, T) => { const c = s.atk.find(x => x.boom); c.boom.dmg = 12; c.boom.b = { moab: 20 }; c.n = 2; c.spread = 15; s.abil = { name: 'Grapple x3', cd: 45, fx: 'hook', n: 3, maxHp: 8000, col: '#ffcf3a' }; })],
+    [P('Long Range', 180, 'Range +15.', (s, T) => { s.range += 15; }),
+     P('Lookout Mast', 400, 'Sees cloaked machines.', (s, T) => { s.camo = 1; }),
+     P('Merchant Frigate', 2300, 'Earns 200 credits every round.', (s, T) => { s.income = 200; }),
+     P('Favored Trades', 5500, 'Earns 450 credits every round.', (s, T) => { s.income = 450; }),
+     P('Trade Empire', 23000, 'Earns 800 per round, +20 for every merchant frigate (up to 20). Frigates nearby deal +1 damage.', (s, T) => { s.income = s.income0 = 800; s.tradeEmp = 1; s.buff = { global: 1, fam: 'bucc', dmg: 1, self: 1 }; })]
+  ] };
+
+BT.ace = { pcol: ['#5ab8ff', '#ff7a2a', '#ffd23f'], name: 'Strike Jet', cat: 'military', cost: 800, color: '#6a7a9a', role: 'A jet that circles the map spraying darts in every direction.',
+  base: { range: 30, unit: { k: 'plane', R: 48, spd: 70 }, atk: [{ k: 'radial', fromUnit: 1, range: 9999, cd: 1.68, n: 8, dmg: 1, pierce: 5, spd: 300, life: .45, r: 3, type: 'sharp', look: 'dart' }] },
+  paths: [
+    [P('Rapid Fire', 650, 'Fires 30% faster.', (s, T) => { A0(s).cd *= .7; }),
+     P('Lots More Darts', 650, '12 darts per volley.', (s, T) => { A0(s).n = 12; }),
+     P('Fighter Jet', 1000, 'Fires homing missiles that wreck Haulers.', (s, T) => { s.atk.push({ k: 'homing', fromUnit: 1, range: 9999, cd: 1, n: 2, dmg: 1, b: { moab: 6 }, spd: 420, look: 'missile', type: 'normal', moabFirst: 1, end: { r: 10, dmg: 1, pierce: 8, type: 'explosion' } }); s.camo = 1; }),
+     P('Operation Dart Storm', 3000, '16 darts, twice as fast.', (s, T) => { const a = A0(s); a.n = 16; a.cd /= 2; }),
+     P('Sky Shredder', 40000, '32 darts of 5 damage with 8 pierce. Missiles hit far harder.', (s, T) => { const a = A0(s); a.n = 32; a.dmg = 5; a.pierce = 8; a.type = 'normal'; const m = s.atk.find(x => x.k === 'homing'); if (m) { m.n = 4; m.dmg = 10; m.b = { moab: 30 }; } a.look = 'dart5'; })],
+    [P('Exploding Pineapple', 200, 'Drops a bomb on machines below every 3 seconds.', (s, T) => { s.atk.push({ k: 'drop', cd: 3, r: 30, look: 'pine', boom: { r: 20, dmg: 1, pierce: 25, type: 'explosion' } }); }),
+     P('Spy Plane', 350, 'Sees cloaked machines.', (s, T) => { s.camo = 1; }),
+     P('Bomber Jet', 900, 'Drops heavy bombs on the track.', (s, T) => { const d = s.atk.find(x => x.k === 'drop'); Object.assign(d, { cd: 1.4, r: 40, look: 'bomb' }); d.boom = { r: 22, dmg: 3, pierce: 30, type: 'explosion', b: { moab: 2 } }; }),
+     P('Ground Zero', 14000, 'Ability: carpet bomb hits every machine on screen for 700.', (s, T) => { s.abil = { name: 'Ground Zero', cd: 60, fx: 'bombAll', dmg: 700, col: '#ff7a2a' }; s.atk.find(x => x.k === 'drop').boom.dmg = 5; }),
+     P('Tsar Bomba', 35000, 'Ability: a colossal bomb hits everything for 3,000 and stuns it.', (s, T) => { s.abil = { name: 'Tsar Bomba', cd: 60, fx: 'bombAll', dmg: 3000, stun: 8, col: '#ffe24a' }; s.atk.find(x => x.k === 'drop').boom.dmg = 10; })],
+    [P('Sharper Darts', 500, 'Darts pierce 3 more.', (s, T) => { A0(s).pierce += 3; }),
+     P('Centered Path', 300, 'Flies a tight loop around the middle of the map.', (s, T) => { s.unit.center = 1; s.unit.R = 34; }),
+     P('Never-Miss Targeting', 2200, 'Darts home in on machines.', (s, T) => { A0(s).seek = 1; A0(s).life *= 1.4; A0(s).look = 'dart3'; }),
+     P('Gunship', 24000, 'Circles the map raining darts and bombs on machines.', (s, T) => { s.camo = 1; s.atk.push({ k: 'proj', fromUnit: 1, range: 9999, cd: .06, dmg: 2, pierce: 3, spd: 500, life: .8, r: 3, type: 'sharp', look: 'dart', jitter: 8 }, { k: 'proj', fromUnit: 1, range: 9999, cd: .2, dmg: 0, pierce: 1, spd: 420, life: .8, r: 4, type: 'explosion', look: 'bomb', boom: { r: 16, dmg: 3, pierce: 18, type: 'explosion' } }); s.unit.spd = 60; }),
+     P('Flying Fortress', 100000, 'A sky fortress: far more guns, bigger bombs, all hitting harder.', (s, T) => { const g = s.atk.filter(x => x.fromUnit && x.k === 'proj'); if (g[0]) { g[0].dmg = 5; g[0].cd = .03; g[0].pierce = 6; g[0].type = 'normal'; } if (g[1]) { g[1].cd = .12; g[1].boom.dmg = 10; g[1].boom.r = 22; } A0(s).dmg = 4; A0(s).n = 16; })]
+  ] };
+
+BT.heli = { pcol: ['#ff5a3a', '#5ac8ff', '#ffd23f'], name: 'Gunship Heli', cat: 'military', cost: 1600, color: '#5a6a4a', role: 'A helicopter that chases the lead machine.',
+  base: { range: 45, unit: { k: 'heli', spd: 110 }, atk: [{ k: 'proj', fromUnit: 1, cd: .57, n: 2, spread: 6, dmg: 1, pierce: 3, spd: 400, life: .3, r: 3, type: 'sharp', look: 'dart' }] },
+  paths: [
+    [P('Quad Darts', 800, 'Fires 4 darts.', (s, T) => { A0(s).n = 4; A0(s).spread = 5; }),
+     P('Pursuit', 500, 'Chases the machines much faster.', (s, T) => { s.unit.pursuit = 1; }),
+     P('Razor Rotors', 1750, 'Its rotors slice nearby machines.', (s, T) => { s.atk.push({ k: 'ring', fromUnit: 1, range: 18, cd: .5, dmg: 2, pierce: 20, type: 'normal', look: 'rotor' }); }),
+     P('Apache Gunship', 19600, 'Adds a chain gun and rocket pods.', (s, T) => { s.atk.push({ k: 'proj', fromUnit: 1, cd: .06, dmg: 1, pierce: 3, spd: 520, life: .3, r: 3, type: 'sharp', look: 'bullet', jitter: 10 }, { k: 'homing', fromUnit: 1, cd: 1, n: 2, dmg: 4, b: { moab: 6 }, spd: 360, type: 'normal', look: 'missile', end: { r: 14, dmg: 2, pierce: 12, type: 'explosion' } }); }),
+     P('Apache Prime', 45000, 'Plasma cannons and heavy rockets.', (s, T) => { const g = s.atk.find(x => x.look === 'bullet'); if (g) { g.dmg = 6; g.type = 'plasma'; g.look = 'plasma'; g.pierce = 5; } const m = s.atk.find(x => x.k === 'homing'); if (m) { m.dmg = 12; m.b = { moab: 20 }; m.n = 4; } A0(s).dmg = 3; A0(s).type = 'normal'; })],
+    [P('Bigger Jets', 300, 'Flies faster.', (s, T) => { s.unit.spd *= 1.4; }),
+     P('Thermal Imaging', 600, 'Sees cloaked machines.', (s, T) => { s.camo = 1; }),
+     P('Downdraft', 3000, 'Blasts nearby machines back down the track.', (s, T) => { s.atk.push({ k: 'ring', fromUnit: 1, range: 22, cd: .9, dmg: 0, pierce: 12, type: 'normal', knock: 6, look: 'gust' }); }),
+     P('Support Chinook', 12000, 'Ability: drops credits and repairs the reactor.', (s, T) => { s.abil = { name: 'Supply Run', cd: 60, fx: 'chinook', cash: 1200, lives: 25, col: '#ffd23f' }; }),
+     P('Special Operations', 35000, 'Ability: drops a heavy-weapons squad that shreds machines for 20s. Bigger supply runs.', (s, T) => { s.abil = { name: 'Special Ops', cd: 60, fx: 'enable', dur: 20, col: '#5ac8ff' }; s.atk.push({ k: 'hit', abilOnly: 1, cd: .1, dmg: 30, pierce: 1, range: 60, type: 'normal', look: 'rifle' }); s.income = 400; })],
+    [P('Faster Darts', 250, 'Darts fly faster and further.', (s, T) => { A0(s).spd *= 1.3; s.range += 5; }),
+     P('Faster Firing', 400, 'Fires 33% faster.', (s, T) => { A0(s).cd *= .75; }),
+     P('Hauler Shove', 3500, 'Slowly pushes Haulers back along the track.', (s, T) => { s.atk.push({ k: 'shove', fromUnit: 1, range: 30, cd: .1, push: .6, dmg: 0 }); }),
+     P('Comanche Defense', 8500, 'Two mini choppers join in with darts and missiles.', (s, T) => { s.atk.push({ k: 'carrier', cd: .3, n: 2, R: 26, w: 2.2, pr: 45, dart: { k: 'proj', dmg: 2, pierce: 3, spd: 420, life: .3, r: 3, type: 'sharp', look: 'dart' }, missile: { dmg: 8, b: { moab: 8 }, type: 'normal', end: { r: 12, dmg: 2, pierce: 10, type: 'explosion' } } }); }),
+     P('Comanche Commander', 35000, 'Three heavy mini choppers. Shove is stronger.', (s, T) => { const c = s.atk.find(x => x.k === 'carrier'); c.n = 3; c.dart.dmg = 6; c.dart.type = 'normal'; c.missile.dmg = 30; const v = s.atk.find(x => x.k === 'shove'); if (v) v.push = 1.4; })]
+  ] };
+
+BT.mortar = { pcol: ['#ff7a2a', '#ffd23f', '#ff3a2a'], name: 'Siege Mortar', cat: 'military', cost: 750, color: '#5a5a4a', role: 'Lobs shells anywhere on the map. A bit inaccurate.',
+  base: { range: 9999, atk: [{ k: 'mortar', range: 9999, cd: 2, acc: 15, look: 'shell', boom: { r: 23, dmg: 1, pierce: 40, type: 'explosion' } }] },
+  paths: [
+    [P('Bigger Blast', 500, 'Bigger explosions, +10 pierce.', (s, T) => { const b = A0(s).boom; b.r *= 1.3; b.pierce += 10; }),
+     P('Bloon Buster', 650, '+1 damage to everything.', (s, T) => { A0(s).boom.dmg += 1; A0(s).boom.pierce += 10; }),
+     P('Shell Shock', 1100, 'A shockwave stuns machines for a moment.', (s, T) => { const b = A0(s).boom; b.stun = .6; b.pierce += 20; }),
+     P('The Big One', 8000, 'Massive shells: 5 damage, wide blast, longer stun.', (s, T) => { const b = A0(s).boom; b.dmg = 5; b.r *= 1.4; b.pierce = 120; b.stun = 1; A0(s).look = 'shell4'; }),
+     P('The Biggest One', 28000, 'Gigantic shells: 20 damage, stuns Haulers.', (s, T) => { const b = A0(s).boom; b.dmg = 20; b.r *= 1.3; b.pierce = 300; b.stun = 1.5; b.stunMoab = 1; b.type = 'normal'; A0(s).look = 'shell5'; })],
+    [P('Faster Reload', 300, 'Fires 33% faster.', (s, T) => { A0(s).cd *= .75; }),
+     P('Rapid Reload', 500, 'Fires 50% faster.', (s, T) => { A0(s).cd *= .66; }),
+     P('Heavy Shells', 900, '+1 damage, +1 to Ceramite and Fortified.', (s, T) => { const b = A0(s).boom; b.dmg += 1; b.b = Object.assign(b.b || {}, { ceram: 1, fort: 1 }); }),
+     P('Artillery Battery', 5500, 'Three barrels: fires 3x as fast.', (s, T) => { A0(s).cd /= 3; }),
+     P('Pop and Awe', 30000, 'Ability: an 8-second bombardment hits every machine and stuns them. Main shells deal more.', (s, T) => { s.abil = { name: 'Pop and Awe', cd: 60, fx: 'popawe', dur: 8, dmg: 20, col: '#ffd23f' }; A0(s).boom.dmg += 2; })],
+    [P('Steady Aim', 200, 'Shells land more accurately.', (s, T) => { A0(s).acc *= .5; }),
+     P('Incendiary', 500, 'Explosions set machines on fire.', (s, T) => { A0(s).boom.burn = { dps: 1, t: 3 }; }),
+     P('Signal Flare', 900, 'Explosions strip cloak.', (s, T) => { A0(s).boom.decamo = 1; s.camo = 1; }),
+     P('Shattering Shells', 11000, 'Strips Fortified, regrow and cloak. +5 to Ceramite.', (s, T) => { const b = A0(s).boom; b.strip = 1; b.b = Object.assign(b.b || {}, { ceram: 5 }); b.dmg += 1; }),
+     P('Blooncineration', 40000, 'Leaves burning ground that melts machines.', (s, T) => { A0(s).zone = { r: 22, dps: 20, t: 2.5 }; A0(s).boom.burn = { dps: 10, t: 3 }; A0(s).boom.type = 'fire'; A0(s).look = 'shell5'; })]
+  ] };
+
+BT.dartling = { pcol: ['#ff3a8a', '#ff7a2a', '#ffd23f'], name: 'Gatling Mech', cat: 'military', cost: 850, color: '#4a5a6a', role: 'A rotary dart gun that sprays a stream across the map.',
+  base: { range: 9999, atk: [{ k: 'proj', range: 9999, cd: .2, dmg: 1, pierce: 1, spd: 520, life: 1.6, r: 3, type: 'sharp', look: 'dart', jitter: 23 }] },
+  paths: [
+    [P('Focused Firing', 250, 'Much tighter spread.', (s, T) => { A0(s).jitter = 12; }),
+     P('Laser Shock', 1200, 'Darts shock machines for extra damage over time.', (s, T) => { const a = A0(s); a.shock = { dmg: 1, i: 1, t: 2 }; a.look = 'laser'; a.type = 'energy'; }),
+     P('Laser Cannon', 3000, 'Fires lasers: 2 damage, 13 pierce.', (s, T) => { const a = A0(s); a.dmg = 2; a.pierce = 13; a.type = 'plasma'; a.look = 'laser'; }),
+     P('Plasma Accelerator', 11000, 'Fires a piercing plasma beam.', (s, T) => { const a = A0(s); Object.assign(a, { k: 'beam', cd: .2, dmg: 6, pierce: 100, w: 6, look: 'plasmab' }); }),
+     P('Ray of Doom', 85000, 'A continuous death ray that hits everything in its path.', (s, T) => { const a = A0(s); Object.assign(a, { cd: .1, dmg: 25, pierce: 1000, w: 12, type: 'normal', look: 'ray', b: { moab: 10 } }); })],
+    [P('Advanced Targeting', 450, 'Darts pierce 1 more and fly faster.', (s, T) => { A0(s).pierce += 1; A0(s).spd *= 1.2; }),
+     P('Faster Barrel Spin', 1100, 'Fires 60% faster.', (s, T) => { A0(s).cd /= 1.6; }),
+     P('Hydra Rocket Pods', 3600, 'Fires rockets that explode on impact.', (s, T) => { const a = A0(s); Object.assign(a, { dmg: 0, pierce: 1, look: 'rocket', type: 'explosion', boom: { r: 14, dmg: 1, pierce: 14, type: 'explosion' } }); a.cd *= 1.4; }),
+     P('Rocket Storm', 12000, 'Ability: launches a storm of extra rockets for 10s.', (s, T) => { s.abil = { name: 'Rocket Storm', cd: 40, fx: 'enable', dur: 10, col: '#ff7a2a' }; s.atk.push({ k: 'homing', abilOnly: 1, range: 9999, cd: .1, n: 2, dmg: 1, spd: 380, type: 'explosion', look: 'missile', end: { r: 14, dmg: 2, pierce: 14, type: 'explosion' } }); }),
+     P('M.A.D.', 58000, 'Mega anti-Hauler rockets: huge damage to Haulers.', (s, T) => { const a = A0(s); a.boom.b = { moab: 120 }; a.boom.dmg = 4; a.moabFirst = 1; a.look = 'mad'; a.r = 6; })],
+    [P('Faster Swivel', 150, 'Turns and fires slightly faster.', (s, T) => { A0(s).cd *= .95; }),
+     P('Powerful Darts', 1200, '+1 damage, more pierce, pops Tungsten.', (s, T) => { const a = A0(s); if (a.dmg) a.dmg += 1; a.pierce += 2; if (a.type === 'sharp') a.type = 'normal'; a.spd *= 1.2; }),
+     P('Buckshot', 1500, 'Fires blasts of 6 heavy pellets that knock machines back.', (s, T) => { const a = A0(s); Object.assign(a, { k: 'shotgun', n: 6, spread: 6, dmg: 4, pierce: 2, cd: .6, knock: 2, spd: 520, life: .7, look: 'pellet', jitter: 0 }); }),
+     P('Area Denial System', 7200, 'Massive buckshot that shoves Haulers.', (s, T) => { const a = A0(s); a.dmg = 15; a.b = { moab: 15 }; a.knockMoab = 1.5; a.pierce = 4; a.n = 8; }),
+     P('Exclusion Zone', 52000, 'Devastating buckshot that blocks Haulers in their tracks.', (s, T) => { const a = A0(s); a.dmg = 45; a.b = { moab: 45 }; a.knockMoab = 4; a.cd = .3; a.n = 10; a.type = 'normal'; })]
+  ] };
+
 /* register the new towers as families; retire the old towers of each class that has been replaced */
-const ORDER = ['dart', 'boomer', 'bomb', 'tack', 'ice', 'glue', 'gunner'];
+const ORDER = ['dart', 'boomer', 'bomb', 'tack', 'ice', 'glue', 'gunner', 'sniper', 'sub', 'bucc', 'ace', 'heli', 'mortar', 'dartling'];
 D.BT_ORDER = ORDER;
-const OLD = { primary: ['ballistic', 'scatter', 'needle', 'disc', 'flame', 'mines'] };
+const OLD = { primary: ['ballistic', 'scatter', 'needle', 'disc', 'flame', 'mines'], military: ['missile', 'gauss', 'harpoon', 'orbital', 'meteor', 'drone'] };
 for (const c in OLD) OLD[c].forEach(k => { if (D.FAM[k]) D.FAM[k].retired = true; });
 const RET = k => D.FAM[k] && D.FAM[k].retired;
 /* the retired towers' roles pass to their BTD6-style replacements in hero buffs, challenges and puzzles */
-const MAPR = { ballistic: 'dart', scatter: 'tack', needle: 'dart', disc: 'boomer', flame: 'tack', mines: 'bomb' }, NAMER = { Ballistic: 'Spike Sentry', Flame: 'Nail Burst', Mines: 'Blast Cannon', Scatter: 'Nail Burst' };
+const MAPR = { ballistic: 'dart', scatter: 'tack', needle: 'dart', disc: 'boomer', flame: 'tack', mines: 'bomb', missile: 'mortar', gauss: 'sniper', harpoon: 'bucc', orbital: 'ace', meteor: 'mortar', drone: 'heli' }, NAMER = { Ballistic: 'Spike Sentry', Flame: 'Nail Burst', Mines: 'Blast Cannon', Scatter: 'Nail Burst', Missile: 'Siege Mortar', Gauss: 'Longshot', Drone: 'Gunship Heli', Orbital: 'Strike Jet', Harpoon: 'Sky Frigate', Meteor: 'Siege Mortar' };
 const swapList = (L, add) => { if (!Array.isArray(L)) return L; const o = add ? L.slice() : L.map(k => MAPR[k] || k); for (const k of L) if (MAPR[k] && !o.includes(MAPR[k])) o.push(MAPR[k]); return o.filter((k, i) => o.indexOf(k) === i && !(D.FAM[k] && D.FAM[k].retired)); };
-const swapTxt = s => typeof s === 'string' ? s.replace(/\b(Ballistic|Flame|Mines|Scatter)\b/g, m => NAMER[m]) : s;
+const swapTxt = s => typeof s === 'string' ? s.replace(/\b(Ballistic|Flame|Mines|Scatter|Missile|Gauss|Drone|Orbital|Harpoon|Meteor)\b/g, m => NAMER[m]) : s;
 for (const k in D.HEROES || {}) for (const b of (D.HEROES[k].buff || [])) if (b[1] && b[1].fams) b[1].fams = swapList(b[1].fams, true);
 for (const L of [D.CHALLENGES, D.PUZZLES]) for (const c of (L || [])) { if (c.rules && c.rules.only) c.rules.only = swapList(c.rules.only); c.desc = swapTxt(c.desc); }
 
@@ -3648,7 +3790,7 @@ function castCosmic(t) {
   hooks.sfx('orbital'); return true;
 }
 function towerAbilityReady(t) { return !!(t && (t.cosmic || activeDef(t)) && t.ultT <= 0 && !(t.disabledT > 0)); }
-function ultraCost(t) { return t.branch == null ? null : round5(costOf(t.fam, t.branch, 10) * 1.1 * (1 - (G.cm.ultraCost || 0))); }
+function ultraCost(t) { return t.branch == null || FAM[t.fam].bt ? null : round5(costOf(t.fam, t.branch, 10) * 1.1 * (1 - (G.cm.ultraCost || 0))); }
 function canAscend(t) { return t && !G.rules.noUltra && !t.cosmic && !t.sub && t.level >= 10 && !t.ultra && t.xp >= ultraNeed(); }
 function ascend(id) {
   const t = towerById(id); if (!t) return 'No tower';
@@ -4552,20 +4694,22 @@ function btStats(t) {
   return s;
 }
 function btSync(t) { const T = t.tiers || (t.tiers = [0, 0, 0]); t.level = btTierLevel(T); const m = [0, 1, 2].find(p => T[p] >= 3); t.branch = m == null ? null : m; }
-function btSees(t, e) { if (!isHidden(e)) return true; return !!(t.s.camo || t.btAimT > 0) && e.cloaked && !(e.burrowT > 0); }
+function btSees(t, e) { if (!isHidden(e)) return true; return !!(t.s.camo || t.btAimT > 0 || (t.btB && t.btB.camo)) && e.cloaked && !(e.burrowT > 0); }
+function btOrigin(t, a) { return a && a.fromUnit && t.btU ? t.btU : t; }
+function btIntel(e) { for (const o of G.towers) if (!o.sub && o.s && Math.hypot(e.x - o.x, e.y - o.y) <= (o.s.range || 0)) return true; return false; }
 function btElig(t, a, e, x, y, R) {
   if (e.dead) return false; if (a.noMoab && e.D.big && !a.dotMoab) return false; if (a.moabOnly && !e.D.big) return false;
   if (!btSees(t, e) && !(a.camoHit && e.cloaked && !(e.burrowT > 0))) return false;
-  return Math.hypot(e.x - x, e.y - y) <= R;
+  return Math.hypot(e.x - x, e.y - y) <= R || (a.intel && btIntel(e));
 }
 function btRange(t, a) { return (a.rangePx || t.s.range0) * (t.s.range / (t.s.range0 || 1)) * (t.btAimT > 0 ? 1.25 : 1); }
 function btTargets(t, a, n, R) {
-  R = R || btRange(t, a); const c = [];
-  for (const e of G.enemies) if (btElig(t, a, e, t.x, t.y, R)) c.push(e);
+  R = R || btRange(t, a); const c = [], o = btOrigin(t, a);
+  for (const e of G.enemies) if (btElig(t, a, e, o.x, o.y, R)) c.push(e);
   if (!c.length) return c; const p = t.prio || 'first';
   const mk = a.markFirst || (t.fam === 'gunner' && t.s.camo);
-  const key = p === 'last' ? e => -remaining(e) : p === 'strongest' ? e => -(e.hp + e.shield) - (e.D.big ? 1e6 : 0) : p === 'close' ? e => Math.hypot(e.x - t.x, e.y - t.y) : e => remaining(e);
-  c.sort((x, y) => (mk ? ((y.btMark > 0) - (x.btMark > 0)) * 1e9 + ((y.cloaked ? 1 : 0) - (x.cloaked ? 1 : 0)) * (t.fam === 'gunner' ? 1e8 : 0) : 0) + key(x) - key(y));
+  const key = p === 'last' ? e => -remaining(e) : p === 'strongest' ? e => -(e.hp + e.shield) - (e.D.big ? 1e6 : 0) : p === 'close' ? e => Math.hypot(e.x - o.x, e.y - o.y) : e => remaining(e);
+  if (a.moabFirst) c.sort((x, y) => (y.D.big ? 1 : 0) - (x.D.big ? 1 : 0) || (y.hp - x.hp)); else c.sort((x, y) => (mk ? ((y.btMark > 0) - (x.btMark > 0)) * 1e9 + ((y.cloaked ? 1 : 0) - (x.cloaked ? 1 : 0)) * (t.fam === 'gunner' ? 1e8 : 0) : 0) + key(x) - key(y));
   return c.slice(0, n || 1);
 }
 /* fire-rate modifiers that change with the situation (Outlaw paths) */
@@ -4575,17 +4719,21 @@ function btDynRate(t) { const d = t.s.dyn; if (!d) return 1; let m = 1; const R 
   if (d.stand && inR.length) m += Math.max(0, d.stand - d.standDrop * (inR.length - 1));
   if (d.wander) { const n = G.towers.filter(o => o !== t && !o.sub && !(o.fam === 'gunner' && o.s.dyn && o.s.dyn.wander) && Math.hypot(o.x - t.x, o.y - t.y) <= R).length; m += Math.max(0, d.wander - .09 * n); }
   if (d.nomad) m += Math.min(.5, .02 * inR.length);
+  if (d.elite) { let f = 0; for (const e of G.enemies) if (!e.dead && e.route) f = Math.max(f, e.d / (e.route.len || 1)); m *= 1 + d.elite * f * f; }
   return m; }
 function btHasAbility(t) { return !!(t.s && t.s.bt && t.s.abil); }
 function btUpdate(t, dt) {
   const s = t.s; t.btcd = t.btcd || []; t.btn = t.btn || [];
+  if (s.unit) btUnitStep(t, dt); if (s.preempt) btPreempt(t);
+  if (t.btEnT > 0) t.btEnT -= dt; if (t.btPA > 0) { t.btPA -= dt; t.btPAc = (t.btPAc || 0) - dt; if (t.btPAc <= 0) { t.btPAc = .5; for (const e of G.enemies) if (!e.dead) { btHit(t, { dmg: t.btPAd.dmg, type: 'normal' }, e, 1); if (!e.D.boss) applyStun(e, e.D.big ? .15 : .5); } hooks.fx('btBoomAll', { t }); } }
   if (t.btFanT > 0) t.btFanT -= dt; if (t.btTurboT > 0) t.btTurboT -= dt; if (t.btAimT > 0) t.btAimT -= dt; if (t.btBoostT > 0) t.btBoostT -= dt;
   if (s.aura) for (const e of G.enemies) { if (e.dead || (e.cloaked && !btSees(t, e))) continue; if (e.D.big && !s.aura.moab) continue; if (Math.hypot(e.x - t.x, e.y - t.y) <= s.aura.r * RSU) applySlow(e, e.D.big ? s.aura.moab : s.aura.slow, .3); }
   if (t.btStorm > 0) { t.btStorm -= dt; t.btStormT = (t.btStormT || 0) - dt; if (t.btStormT <= 0) { t.btStormT = 1; btGlueAll(t, false); } }
   if (t.btMael > 0) { t.btMael -= dt; t.btMaelA = (t.btMaelA || 0) + dt * 9; t.btMaelC = (t.btMaelC || 0) - dt; if (t.btMaelC <= 0) { t.btMaelC = .05; const m = t.btMaelD; for (let i = 0; i < m.n; i++) { const ang = t.btMaelA + i * 6.283 / m.n; btShot(t, { k: 'proj', dmg: m.dmg, pierce: m.pierce, spd: 260, life: .7, r: 5, type: 'shatter', b: m.ceram ? { ceram: m.ceram } : null, look: 'blade5' }, t.x, t.y, ang); } } }
-  const rate = rateOf(t) * btDynRate(t) * (t.btTurboT > 0 ? (t.btTurboR || 5) : 1) * (t.btBoostT > 0 ? 3 : 1);
+  const rate = rateOf(t) * btDynRate(t) * (t.btTurboT > 0 ? (t.btTurboR || 5) : 1) * (t.btBoostT > 0 ? (t.btBoostM || 3) : 1) * ((t.btB && t.btB.rate) || 1);
+  if (t.ultT > 0 && t.btB && t.btB.cdr > 1) t.ultT -= dt * (t.btB.cdr - 1);
   for (let i = 0; i < s.atk.length; i++) {
-    const a = s.atk[i]; if (a.k === 'orbit') { btOrbit(t, a, dt); continue; }
+    const a = s.atk[i]; if (a.k === 'orbit') { btOrbit(t, a, dt); continue; } if (a.abilOnly && !(t.btEnT > 0)) continue;
     t.btcd[i] = (t.btcd[i] || 0) - dt * rate;
     if (t.btBurst && t.btBurst[i]) { const B = t.btBurst[i]; B.t -= dt * rate; while (B.t <= 0 && B.n > 0) { B.n--; B.t += B.gap; btFireOnce(t, a, i); } if (B.n <= 0) t.btBurst[i] = null; continue; }
     if (t.btcd[i] > 0) continue;
@@ -4604,26 +4752,38 @@ function btFireOnce(t, a, i) {
   const k = a.k;
   if (k === 'freeze' || k === 'ring') { const R = btRange(t, a), tg = btTargets(t, Object.assign({}, a, { camoHit: a.camoHit }), 999, R); if (!tg.length) return false; let n = a.pierce;
     for (const e of tg) { if (n <= 0) break; if (k === 'freeze' && e.frozenT > 0 && !a.refreeze) continue; btHit(t, a, e, 1); n--; }
-    hooks.fx(k === 'ring' ? 'btRing' : 'btFreeze', { t, x: t.x, y: t.y, r: R, look: a.look }); hooks.sfx('fire', t); return true; }
+    { const o = btOrigin(t, a); hooks.fx(k === 'ring' ? 'btRing' : 'btFreeze', { t, x: o.x, y: o.y, r: R, look: a.look }); } hooks.sfx('fire', t); return true; }
   if (k === 'meteor') { const tg = btTargets(t, a, 1, 9999); if (!tg.length) return false; G.bshots.push({ id: nid(), src: t.id, a, x: t.x, y: t.y, vx: 0, vy: -40, ang: -1.57, life: 6, pierce: 1, r: 8, look: a.look, beh: 'home', tgt: tg[0].id, hit: new Map(), spd: 330, fam: t.fam, z: 60 }); hooks.sfx('fire', t); return true; }
-  const tg = btTargets(t, a, 1); if (!tg.length) return false; const e = tg[0];
-  t.ang = Math.atan2(e.y - t.y, e.x - t.x); t.recoil = 1; t.fires = (t.fires || 0) + 1; t.btn[i] = (t.btn[i] || 0) + 1;
-  const m0 = btMuzzle(t);
+  if (k === 'drop') { const o = t.btU || t, near = G.enemies.some(e => !e.dead && btSees(t, e) && Math.hypot(e.x - o.x, e.y - o.y) < (a.r || 20) * RSU); if (!near) return false; G.bshots.push({ id: nid(), src: t.id, a, x: o.x, y: o.y, sx: o.x, sy: o.y, ang: 0, vx: 0, vy: 0, spd: 0, life: .45, T: .45, age: 0, pierce: 1, r: 4, look: a.look || 'bomb', beh: 'fall', hit: new Map(), fam: t.fam, z: 60 }); return true; }
+  if (k === 'carrier') { let any = false; for (let j = 0; j < a.n; j++) { const p = btCarrierPos(t, a, j), R = (a.pr || 40) * RSU; let best = null, bd = R; for (const e of G.enemies) { if (e.dead || !btSees(t, e)) continue; const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < bd) { bd = d; best = e; } } if (!best) continue; any = true; const ang = Math.atan2(best.y - p.y, best.x - p.x); btShot(t, a.dart, p.x, p.y, ang).z = 50; if (a.missile && best.D.big && Math.random() < .3) G.bshots.push({ id: nid(), src: t.id, a: a.missile, x: p.x, y: p.y, vx: 0, vy: 0, ang, life: 4, pierce: 1, r: 6, look: 'missile', beh: 'home', tgt: best.id, hit: new Map(), spd: 500, fam: t.fam, z: 50 }); } return any; }
+  if (k === 'shove') { const o = btOrigin(t, a), R = btRange(t, a); let any = false; for (const e of G.enemies) { if (e.dead || !e.D.big || e.D.boss || Math.hypot(e.x - o.x, e.y - o.y) > R) continue; any = true; btKnock(e, a.push * (e.type === 'hauler' ? 1 : .5)); if (a.dmg) btHit(t, a, e, 1); } return any; }
+  const tg = btTargets(t, a, 1, a.range >= 999 ? 1e5 : undefined); if (!tg.length) return false; const e = tg[0], o = btOrigin(t, a);
+  const ang0 = Math.atan2(e.y - o.y, e.x - o.x); if (o === t) t.ang = ang0; else o.aim = ang0; t.recoil = 1; t.fires = (t.fires || 0) + 1; t.btn[i] = (t.btn[i] || 0) + 1;
+  const m0 = o === t ? btMuzzle(t) : { x: o.x, y: o.y }, zz = o === t ? (t._mz ? t._mz.h : 24) : (o.z || 50);
+  if (k === 'mortar') { const acc = (a.acc || 0) * RSU, ra = Math.random() * 6.283, rr = Math.random() * acc, lead = (effSpeed(e) || 0) * .55, q = routePoint(e.route, Math.min(e.route.len, e.d + lead), e), tx = q.x + Math.cos(ra) * rr, ty = q.y + Math.sin(ra) * rr;
+    G.bshots.push({ id: nid(), src: t.id, a, x: m0.x, y: m0.y, sx: m0.x, sy: m0.y, tx, ty, ang: ang0, vx: 0, vy: 0, spd: 0, life: .55, T: .55, age: 0, pierce: 1, r: 4, look: a.look || 'shell', beh: 'lob', hit: new Map(), fam: t.fam, z: zz }); hooks.fx('muzzle', { t, x: m0.x, y: m0.y, ang: ang0, big: true }); hooks.sfx('fire', t); return true; }
+  if (k === 'beam') { const L = a.range >= 999 ? 2200 : btRange(t, a) * 1.1, dx = Math.cos(ang0), dy = Math.sin(ang0), w = (a.w || 4) * RSU * .5; let n = a.pierce;
+    const hits = G.enemies.filter(q => { if (q.dead || !btSees(t, q)) return false; const px = q.x - m0.x, py = q.y - m0.y, al = px * dx + py * dy, off = Math.abs(px * dy - py * dx); return al > -10 && al < L && off < w + q.r; }).sort((p, q) => ((p.x - m0.x) * dx + (p.y - m0.y) * dy) - ((q.x - m0.x) * dx + (q.y - m0.y) * dy));
+    for (const q of hits) { if (n-- <= 0) break; btHit(t, a, q, 1); }
+    hooks.fx('btBeam', { t, x1: m0.x, y1: m0.y, z1: zz, x2: m0.x + dx * L, y2: m0.y + dy * L, look: a.look, w: a.w || 4, life: Math.max(.06, a.cd * 1.15) }); if ((t.btBeamS = (t.btBeamS || 0) + 1) % 4 === 1) hooks.sfx('fire', t); return true; }
+  if (k === 'homing') { const n = a.n || 1; for (let j = 0; j < n; j++) { const tg2 = btTargets(t, a, n, a.range >= 999 ? 1e5 : undefined)[j] || e, a2 = ang0 + (j - (n - 1) / 2) * .5; G.bshots.push({ id: nid(), src: t.id, a, x: m0.x, y: m0.y, sx: m0.x, sy: m0.y, vx: 0, vy: 0, ang: a2, life: a.life || 3, age: 0, pierce: 1, r: (a.r || 4) * RSU * .55, look: a.look || 'missile', beh: 'home', tgt: tg2.id, hit: new Map(), spd: (a.spd || 300) * RSU, fam: t.fam, z: zz }); } hooks.fx('muzzle', { t, x: m0.x, y: m0.y, ang: ang0 }); hooks.sfx('fire', t); return true; }
   if (k === 'hit') { // hitscan: instant shot on the target, optionally splashing a small area
     const crit = btCrit(t, a, i, e); const list = a.area ? G.enemies.filter(o => !o.dead && btSees(t, o) && Math.hypot(o.x - e.x, o.y - e.y) <= a.area.r * RSU).slice(0, a.area.n) : [e];
     let n = a.pierce; for (const o of list) { if (n-- <= 0) break; btHit(t, a, o, crit); }
     if (a.area && t.s.atk.some(x => x.k === 'mark')) { e.btMark = 8; e.btMarkSrc = t.id; }
-    hooks.fx('btHitscan', { t, x1: m0.x, y1: m0.y, z1: t._mz ? t._mz.h : 24, x2: e.x, y2: e.y, look: a.look, crit: crit > 1 }); hooks.fx('muzzle', { t, x: m0.x, y: m0.y, ang: t.ang }); hooks.sfx('fire', t); return true; }
+    hooks.fx('btHitscan', { t, x1: m0.x, y1: m0.y, z1: zz, x2: e.x, y2: e.y, look: a.look, crit: crit > 1 });
+    if (a.bounce) { let last = e; const hitS = new Set([e.id]); for (let j = 0; j < a.bounce.n; j++) { let nx = null, bd = a.bounce.r * RSU; for (const q of G.enemies) { if (q.dead || hitS.has(q.id) || !btSees(t, q)) continue; const d = Math.hypot(q.x - last.x, q.y - last.y); if (d < bd) { bd = d; nx = q; } } if (!nx) break; hitS.add(nx.id); btHit(t, a, nx, crit); hooks.fx('btHitscan', { t, x1: last.x, y1: last.y, z1: 14, x2: nx.x, y2: nx.y, look: a.look }); last = nx; } }
+    if (a.shrap) btShrap(t, a.shrap, e.x, e.y, ang0); hooks.fx('muzzle', { t, x: m0.x, y: m0.y, ang: t.ang }); hooks.sfx('fire', t); return true; }
   if (k === 'line') { const R = 2000, dx = Math.cos(t.ang), dy = Math.sin(t.ang), w = (a.w || 8) * RSU * .5, crit = btCrit(t, a, i, e); let n = a.pierce;
     const hits = G.enemies.filter(o => { if (o.dead || !btSees(t, o)) return false; const px = o.x - t.x, py = o.y - t.y, along = px * dx + py * dy, off = Math.abs(px * dy - py * dx); return along > 0 && along < R && off < w + o.r; }).sort((p, q) => ((p.x - t.x) * dx + (p.y - t.y) * dy) - ((q.x - t.x) * dx + (q.y - t.y) * dy));
     for (const o of hits) { if (n-- <= 0) break; btHit(t, a, o, crit); }
-    hooks.fx('btLine', { t, x1: m0.x, y1: m0.y, z1: t._mz ? t._mz.h : 24, x2: t.x + dx * R, y2: t.y + dy * R, look: a.look }); hooks.sfx('fire', t); return true; }
+    hooks.fx('btLine', { t, x1: m0.x, y1: m0.y, z1: zz, x2: t.x + dx * R, y2: t.y + dy * R, look: a.look }); hooks.sfx('fire', t); return true; }
   const n = t.btFanT > 0 && t.fam === 'dart' ? Math.max(a.n || 1, 1) : (a.n || 1);
-  if (k === 'radial') { const N = a.n || 8; for (let j = 0; j < N; j++) btShot(t, a, t.x, t.y, t.ang + j * 6.2832 / N); hooks.sfx('fire', t); return true; }
-  if (k === 'shotgun') { if (Math.hypot(e.x - t.x, e.y - t.y) > btRange(t, a)) return false; }
+  if (k === 'radial') { const N = a.n || 8, base = o === t ? t.ang : (o.ang || 0); for (let j = 0; j < N; j++) { const sh = btShot(t, a, o.x, o.y, base + j * 6.2832 / N); if (o !== t) sh.z = o.z || 50; } hooks.sfx('fire', t); return true; }
+  if (k === 'shotgun') { if (Math.hypot(e.x - o.x, e.y - o.y) > btRange(t, a)) return false; }
   const spread = (a.spread || 0) * Math.PI / 180;
-  for (let j = 0; j < n; j++) btShot(t, a, m0.x, m0.y, t.ang + (n > 1 ? (j - (n - 1) / 2) * spread : 0), e);
-  hooks.fx('muzzle', { t, x: m0.x, y: m0.y, ang: t.ang }); hooks.sfx('fire', t);
+  for (let j = 0; j < n; j++) { const sh = btShot(t, a, m0.x, m0.y, ang0 + (n > 1 ? (j - (n - 1) / 2) * spread : 0) + (a.jitter ? (Math.random() - .5) * a.jitter * Math.PI / 180 : 0), e); if (o !== t) sh.z = zz; }
+  if (o === t) hooks.fx('muzzle', { t, x: m0.x, y: m0.y, ang: t.ang }); hooks.sfx('fire', t);
   return true;
 }
 function btCrit(t, a, i, e) {
@@ -4634,7 +4794,7 @@ function btCrit(t, a, i, e) {
 function btShot(t, a, x, y, ang, e) {
   const fan = t.btFanT > 0 && t.fam === 'dart', pl = fan && t.btFanPl;
   const sp = (a.spd || 300) * RSU * (pl ? 2 : 1), sh = { id: nid(), src: t.id, a, x, y, sx: x, sy: y, ang, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, spd: sp, life: a.life || 1, age: 0,
-    pierce: (a.pierce || 1) + (pl ? 3 : 0), r: (a.r || 3) * RSU * .55, look: fan ? (pl ? 'plasma' : 'super') : a.look, hit: new Map(), fam: t.fam, z: t._mz ? t._mz.h : 22, dmgAdd: pl ? 1 : 0, typeOv: pl ? 'normal' : null, n2: t.btN2 = ((t.btN2 || 0) + 1) };
+    pierce: (a.pierce || 1) + (pl ? 3 : 0) + ((t.btB && t.btB.pierce) || 0), r: (a.r || 3) * RSU * .55, look: fan ? (pl ? 'plasma' : 'super') : a.look, hit: new Map(), fam: t.fam, z: t._mz ? t._mz.h : 22, dmgAdd: pl ? 1 : 0, typeOv: pl ? 'normal' : null, n2: t.btN2 = ((t.btN2 || 0) + 1) };
   if (a.k === 'boomer') { sh.beh = 'boomer'; sh.D = (a.dist || 53) * RSU; sh.T = Math.PI * sh.D * .9 / sp + .2; sh.side = t.prio === 'switch' ? 1 : -1; }
   else if (a.k === 'kylie') { sh.beh = 'kylie'; sh.D = (a.dist || 60) * RSU; sh.T = 2 * sh.D / sp; }
   else if (a.bounce) { sh.beh = 'bounce'; }
@@ -4658,6 +4818,9 @@ function btHit(t, a, e, mult, sh) {
   if (e.frozenT > 0) d += B.frozen || 0;
   if (e.btBrit > 0) d += e.btBritAdd || 0;
   if (e.glueDmg > 0 && d > 0) d += 2;
+  if (e.btCrip > 0 && d > 0) d += e.btCripAdd || 0;
+  if (d > 0 && t.btB && t.btB.dmg) d += t.btB.dmg;
+  if (e.cloaked && B.camo) d += B.camo;
   if (mult < 0) d = -mult; else d *= mult || 1;
   if (e.btMark > 0 && t.fam === 'gunner') d *= 2;
   if (d > 0) { if (a.decamo && e.cloaked) { e.cloaked = false; e.camo = false; } if (a.decamo) e.regrow = false; deal(e, d * BTLU, T_ === 'normal' ? 'normal' : T_, { src: t, pen: 1 }); }
@@ -4668,10 +4831,16 @@ function btHit(t, a, e, mult, sh) {
   if (a.burn) applyBurn(e, { dps: a.burn.dps * BTLU, t: a.burn.t }, t);
   if (a.brittle) { e.btBrit = a.brittle.t; e.btBritAdd = a.brittle.add; }
   if (a.stun && !big) applyStun(e, a.stun);
+  if (a.stunBig && big && !e.D.boss) applyStun(e, a.stunBig * (e.type === 'hauler' ? 1 : .5));
+  if (a.crip && big) { e.btCrip = a.crip.t; e.btCripAdd = a.crip.add; }
+  if (a.shock) { e.btShock = { d: a.shock.dmg, i: a.shock.i || 1, c: a.shock.i || 1, t: a.shock.t, src: t.id }; }
+  if (a.strip) { e.cloaked = false; e.camo = false; e.regrow = false; if (e.fort && !e.D.boss) { e.fort = false; e.hp = Math.min(e.hp, e.maxHp * .5); } }
+  if (a.split3 && sh && !sh.child) { for (let j = -1; j <= 1; j++) { const s2 = btShot(t, Object.assign({}, a, { split3: 0, pierce: 2 }), e.x, e.y, sh.ang + j * .5); s2.child = 1; s2.hit.set(e.id, 0); s2.life = .2; } }
   if (a.knock && (!big || a.knockMoab)) btKnock(e, (big ? (a.knockMoab || 0) : a.knock) * 4);
   return true;
 }
 function btOnPop(t, a, e) {
+  if (a.boomPop) btBoom(t, a.boomPop, e.x, e.y, 2);
   if (a.shards && (e.frozenT > 0 || e.btFrzPop)) btShards(t, a.shards, e.x, e.y);
   if (e.btMark > 0) G.credits += Math.round(e.reward || 1);
 }
@@ -4698,7 +4867,7 @@ function btShards(t, S, x, y) { for (let j = 0; j < S.n; j++) { const ang = j * 
 function btBoom(t, B, x, y, depth) {
   const R = B.r * RSU; let n = B.pierce;
   const list = G.enemies.filter(e => !e.dead && Math.hypot(e.x - x, e.y - y) <= R + e.r * .5 && (btSees(t, e) || !e.cloaked)).sort((p, q) => Math.hypot(p.x - x, p.y - y) - Math.hypot(q.x - x, q.y - y));
-  const a = { dmg: B.dmg, type: B.type, b: B.b, frz: B.frz, stun: B.stun, knock: B.knock, knockMoab: B.knockMoab, burn: B.burn, perma: B.perma, decamo: B.decamo, brittle: B.brittle, shards: B.shards, refreeze: 1, boom: B, noMoab: B.noMoab };
+  const a = { dmg: B.dmg, type: B.type, b: B.b, frz: B.frz, stun: B.stun, knock: B.knock, knockMoab: B.knockMoab, burn: B.burn, perma: B.perma, decamo: B.decamo, strip: B.strip, brittle: B.brittle, shards: B.shards, refreeze: 1, boom: B, noMoab: B.noMoab };
   for (const e of list) { if (n-- <= 0) break; if (B.knock && e.hp >= e.maxHp && !e.D.big) a.knock = 0; else a.knock = B.knock; btHit(t, a, e, 1); if (B.stunMoab && e.D.big && !e.dead) applyStun(e, B.stunMoab); }
   hooks.fx('btBoom', { t, x, y, r: R, look: B.frz ? 'ice' : B.type === 'fire' ? 'fire' : 'boom', big: B.r >= 25 }); hooks.sfx(B.frz ? 'frost' : 'explosion');
   if (depth > 1) return;
@@ -4712,17 +4881,21 @@ function btOrbit(t, a, dt) { t.btOrb = (t.btOrb || 0) + dt * 2.2; t.btOrbHit = t
   if (t.btOrbHit.size > 600) t.btOrbHit.clear(); }
 /* free projectiles */
 function btShotsStep(dt) {
+  btBuffs();
   const minX = -20, maxX = W + 20, minY = -20, maxY = H + 20;
   for (const sh of G.bshots) {
     if (sh.done) continue; sh.age += dt; const t = towerById(sh.src); const a = sh.a;
     if (!t) { sh.done = true; continue; }
+    if (sh.beh === 'lob' || sh.beh === 'fall') { const f = Math.min(1, sh.age / sh.T); if (sh.beh === 'lob') { sh.x = sh.sx + (sh.tx - sh.sx) * f; sh.y = sh.sy + (sh.ty - sh.sy) * f; sh.z = (1 - f) * (sh.z0 == null ? (sh.z0 = sh.z) : sh.z0) + Math.sin(f * Math.PI) * 120; } else sh.z = 60 * (1 - f * f);
+      if (f >= 1) { sh.done = true; if (a.boom) btBoom(t, a.boom, sh.x, sh.y, 1); if (a.zone) G.zones.push({ id: nid(), x: sh.x, y: sh.y, r: a.zone.r * RSU, dps: a.zone.dps * BTLU, t: a.zone.t, T: a.zone.t, melt: 0, src: t.id, fam: 'flame' }); } continue; }
     if (sh.beh === 'boomer') { const f = Math.min(1, sh.age / sh.T), th = f * 6.2832, D = sh.D, ca = Math.cos(sh.ang), sa = Math.sin(sh.ang), lx = D / 2 * (1 - Math.cos(th)), ly = sh.side * D * .42 * Math.sin(th);
       sh.x = t.x + lx * ca - ly * sa; sh.y = t.y + lx * sa + ly * ca; if (f >= 1) sh.done = true; }
     else if (sh.beh === 'kylie') { const f = Math.min(1, sh.age / sh.T), g = f < .5 ? f * 2 : 2 - f * 2; sh.x = sh.sx + Math.cos(sh.ang) * sh.D * g; sh.y = sh.sy + Math.sin(sh.ang) * sh.D * g; if (f >= 1) { sh.done = true; if (a.end) btBoom(t, a.end, sh.x + Math.cos(sh.ang) * sh.D, sh.y + Math.sin(sh.ang) * sh.D, 1); } }
     else if (sh.beh === 'home') { const e = enemyById(sh.tgt) || btTargets(t, Object.assign({}, a, { camoHit: 1 }), 1, 9999)[0]; if (e) { sh.tgt = e.id; const want = Math.atan2(e.y - sh.y, e.x - sh.x); let da = want - sh.ang; while (da > Math.PI) da -= 6.283; while (da < -Math.PI) da += 6.283; sh.ang += Math.max(-5 * dt, Math.min(5 * dt, da)); }
       sh.x += Math.cos(sh.ang) * sh.spd * dt; sh.y += Math.sin(sh.ang) * sh.spd * dt; sh.z = Math.max(20, sh.z - dt * 30);
       if (e && Math.hypot(e.x - sh.x, e.y - sh.y) < e.r + 10) { btHit(t, a, e, 1); if (a.end) btBoom(t, a.end, e.x, e.y, 1); sh.done = true; continue; } }
-    else { sh.x += sh.vx * dt; sh.y += sh.vy * dt;
+    else { if (a.seek) { let best = null, bd = 260; for (const e of G.enemies) { if (e.dead || sh.hit.has(e.id) || !btSees(t, e)) continue; const d = Math.hypot(e.x - sh.x, e.y - sh.y); if (d < bd) { bd = d; best = e; } } if (best) { const want = Math.atan2(best.y - sh.y, best.x - sh.x); let da = want - sh.ang; while (da > Math.PI) da -= 6.283; while (da < -Math.PI) da += 6.283; sh.ang += Math.max(-8 * dt, Math.min(8 * dt, da)); sh.vx = Math.cos(sh.ang) * sh.spd; sh.vy = Math.sin(sh.ang) * sh.spd; } }
+      sh.x += sh.vx * dt; sh.y += sh.vy * dt;
       if (a.wall && (sh.x < minX + 30 || sh.x > maxX - 30 || sh.y < minY + 30 || sh.y > maxY - 30)) { if (sh.x < minX + 30 || sh.x > maxX - 30) sh.vx = -sh.vx; if (sh.y < minY + 30 || sh.y > maxY - 30) sh.vy = -sh.vy; sh.x = Math.max(minX + 31, Math.min(maxX - 31, sh.x)); sh.y = Math.max(minY + 31, Math.min(maxY - 31, sh.y)); sh.ang = Math.atan2(sh.vy, sh.vx); if (a.split && !sh.child) { btSplit(t, a, sh); sh.done = true; continue; } } }
     if (sh.age >= sh.life && sh.beh !== 'boomer' && sh.beh !== 'kylie' && sh.beh !== 'home') { sh.done = true; btExpire(t, a, sh); continue; }
     if (sh.beh === 'home') continue;
@@ -4734,7 +4907,7 @@ function btShotsStep(dt) {
       if (a.maxHits && (sh.hitN = sh.hitN || {}, (sh.hitN[e.id] = (sh.hitN[e.id] || 0) + 1) > a.maxHits)) continue;
       sh.hit.set(e.id, sh.age);
       if (a.boom) { sh.done = true; btBoom(t, a.boom, sh.x, sh.y, 1); if (a.splat) btSplat(t, a, sh.x, sh.y); break; }
-      const crit = sh.crit || 1; btHit(t, a, e, crit, sh); if (a.press && e.D.big) btKnock(e, a.press * .4);
+      const crit = sh.crit || 1; btHit(t, a, e, crit, sh); if (a.press && e.D.big) btKnock(e, a.press * .4); if (a.shrap) btShrap(t, a.shrap, e.x, e.y, sh.ang);
       if (a.splat) { btSplat(t, a, e.x, e.y); sh.pierce = 0; }
       if (!a.rehit || !a.maxHits) sh.pierce--; else if (sh.hitN[e.id] === 1) sh.pierce--;
       if (sh.beh === 'bounce' && sh.pierce > 0) { let best = null, bd = a.bounce.range * RSU; for (const o of G.enemies) { if (o.dead || sh.hit.has(o.id) || !btSees(t, o)) continue; const d = Math.hypot(o.x - sh.x, o.y - sh.y); if (d < bd) { bd = d; best = o; } } if (best) { sh.ang = Math.atan2(best.y - sh.y, best.x - sh.x); sh.vx = Math.cos(sh.ang) * sh.spd; sh.vy = Math.sin(sh.ang) * sh.spd; sh.age = Math.min(sh.age, sh.life * .5); } }
@@ -4749,6 +4922,8 @@ function btSplit(t, a, sh, gen) { const S = a.split; for (let j = 0; j < S.n; j+
 function btSplat(t, a, x, y) { const S = a.splat; let n = S.pierce; for (const e of G.enemies) { if (n <= 0) break; if (e.dead || Math.hypot(e.x - x, e.y - y) > S.r * RSU) continue; if (a.noMoab && e.D.big && !a.dotMoab) continue; btGlue(t, a, e); n--; } hooks.fx('btSplat', { x, y, r: S.r * RSU }); }
 /* per-machine status: goo, brittle, marks, icicles, permafrost */
 function btEnemyTick(e, dt) {
+  if (e.btCrip > 0) e.btCrip -= dt;
+  if (e.btShock) { const S = e.btShock; S.t -= dt; S.c -= dt; if (S.c <= 0) { S.c += S.i; deal(e, S.d * BTLU, 'energy', { src: towerById(S.src) || null, proc: true }); } if (S.t <= 0) e.btShock = null; }
   if (e.btBrit > 0) e.btBrit -= dt; if (e.btMark > 0) e.btMark -= dt; if (e.glueDmg > 0) e.glueDmg -= dt;
   const g = e.glue; if (g) { g.t -= dt; if (g.t <= 0) { e.glue = null; } else if (g.dot || g.moabDot) { g.dotT -= dt; if (g.dotT <= 0) { g.dotT += g.dotI; const t = towerById(g.src); const d = (g.dot || 0) + (e.type === 'ceramite' ? g.ceram || 0 : 0) + (e.D.big ? (g.moab || 0) : 0) + (e.D.big && g.moabDot ? g.moabDot * g.dotI : 0); if (d > 0) deal(e, d * BTLU, 'normal', { src: t || null, proc: true }); } } }
   if (e.btIcicle) { e.btIcicle.t -= dt; if (e.btIcicle.t <= 0 || !(e.frozenT > 0)) e.btIcicle = null; else { const I = e.btIcicle, t = towerById(I.src); if (t) for (const o of G.enemies) if (o !== e && !o.dead && Math.hypot(o.x - e.x, o.y - e.y) < e.r + o.r) { if ((o.icT || 0) > G.time) continue; o.icT = G.time + .2; btHit(t, { dmg: I.dmg, type: 'shatter', frozenOk: 1 }, o, 1); } } }
@@ -4767,6 +4942,14 @@ function btCast(t) {
   else if (A.fx === 'maelstrom') { t.btMael = A.dur; t.btMaelD = A; }
   else if (A.fx === 'snowstorm') { for (const e of G.enemies) { if (e.dead || e.D.boss) continue; if (e.D.big && !A.moab) { applySlow(e, .5, A.t); continue; } e.frozenT = Math.max(e.frozenT || 0, e.D.big ? A.t * .4 : A.t); e.frzL = 8; } if (A.boost) t.btBoostT = A.t; hooks.fx('btSnow', { t }); }
   else if (A.fx === 'gluestrike') btGlueAll(t, true);
+  else if (A.fx === 'cash') { const v = Math.round(A.cash * (G.rules.incomeMul || 1)); G.credits += v; G.stats.earned += v; t.earned = (t.earned || 0) + v; hooks.fx('btCash', { t, x: t.x, y: t.y, v }); }
+  else if (A.fx === 'chinook') { const v = Math.round(A.cash * (G.rules.incomeMul || 1)); G.credits += v; G.stats.earned += v; G.integrity = Math.min(Math.max(G.maxIntegrity || 0, G.integrity + A.lives), G.integrity + A.lives); hooks.fx('btCash', { t, x: t.x, y: t.y, v, lives: A.lives }); }
+  else if (A.fx === 'strike') { const tg = G.enemies.filter(e => !e.dead).sort((p, q) => (q.D.big ? 1 : 0) - (p.D.big ? 1 : 0) || q.hp - p.hp)[0]; if (!tg) return 'No targets'; G.bshots.push({ id: nid(), src: t.id, a: { dmg: A.dmg, type: 'normal', end: { r: 30, dmg: A.splash || 10, pierce: 60, type: 'explosion' } }, x: t.x, y: t.y, vx: 0, vy: 0, ang: -1.57, life: 6, pierce: 1, r: 10, look: 'icbm', beh: 'home', tgt: tg.id, hit: new Map(), spd: 900, fam: t.fam, z: 40 }); }
+  else if (A.fx === 'bombAll') { if (!G.enemies.some(e => !e.dead)) return 'No targets'; for (const e of G.enemies.slice()) { if (e.dead) continue; btHit(t, { dmg: e.D.boss ? A.dmg * .4 : A.dmg, type: 'normal' }, e, 1); if (A.stun && !e.dead && !e.D.boss) applyStun(e, A.stun); } hooks.fx('btNuke', { t, big: !!A.stun }); }
+  else if (A.fx === 'hook') { const tg = G.enemies.filter(e => !e.dead && e.D.big && !e.D.boss && e.hp <= A.maxHp * BTLU).sort((p, q) => q.hp - p.hp).slice(0, A.n); if (!tg.length) return 'No Haulers to hook'; for (const e of tg) { hooks.fx('btHook', { t, x: e.x, y: e.y }); deal(e, e.hp + e.shield + 1, 'normal', { src: t, pen: 1 }); } }
+  else if (A.fx === 'popawe') { t.btPA = A.dur; t.btPAc = 0; t.btPAd = A; }
+  else if (A.fx === 'enable') { t.btEnT = A.dur; }
+  else if (A.fx === 'boost') { t.btBoostT = A.dur; t.btBoostM = A.mul || 3; }
   else if (A.fx === 'gluestorm') { t.btStorm = A.dur; t.btStormT = 0; }
   else return 'No ability';
   t.ultT = A.cd; t.ultMax = A.cd; t.casts = (t.casts || 0) + 1; hooks.fx('ultCast', { x: t.x, y: t.y, col: A.col || '#ffd23f', name: A.name, t, tpl: A.fx, lesser: true }); hooks.sfx('special');
@@ -4776,6 +4959,26 @@ function btBuyTier(t, p) { const D = BTD[t.fam], T = t.tiers, nx = T[p] + 1, U =
 function btTierCost(t, p) { const D = BTD[t.fam], nx = (t.tiers || [0, 0, 0])[p] + 1; if (nx > 5) return 0; return round5(D.paths[p][nx - 1].cost * priceMul()); }
 function btTierInfo(t, p, n) { const U = BTD[t.fam].paths[p][n - 1]; return U ? { name: U.name, desc: U.desc } : { name: '', desc: '' }; }
 function btBlitz() { for (const t of G.towers) if (t.s && t.s.blitz && !((t.btBlitzT || 0) > G.time)) { t.btBlitzT = G.time + 30; for (const e of G.enemies) if (!e.dead && !e.D.boss) deal(e, 1000 * BTLU, 'normal', { src: t }); hooks.fx('btBlitz', { t }); hooks.toast('💣 Bomb Blitz!', 'good'); return true; } return false; }
+
+/* flying units: planes circle the map, helis chase the machines */
+function btUnitStep(t, dt) { const U = t.s.unit, u = t.btU || (t.btU = { x: t.x, y: t.y, ang: 0, z: U.k === 'plane' ? 70 : 46, th: 0 });
+  if (U.k === 'plane') { const R = U.R * RSU, cx = Math.max(R + 30, Math.min(W - R - 30, U.center ? W / 2 : t.x)), cy = Math.max(R * .7 + 30, Math.min(H - R * .7 - 30, U.center ? H / 2 : t.y)); u.th += dt * U.spd * RSU / R;
+    const nx = cx + Math.cos(u.th) * R, ny = cy + Math.sin(u.th) * R * (U.fig ? Math.sin(u.th) : .72); u.ang = Math.atan2(ny - u.y, nx - u.x); u.x = nx; u.y = ny; return; }
+  // heli: hover over the lead machine it can see, else drift home
+  let tg = null, best = -1; for (const e of G.enemies) { if (e.dead || !btSees(t, e)) continue; const p = e.d / (e.route.len || 1); if (p > best) { best = p; tg = e; } }
+  const hx = tg ? tg.x - Math.cos(tg.ang || 0) * 40 : t.x, hy = tg ? tg.y - Math.sin(tg.ang || 0) * 40 - 20 : t.y - 10, dx = hx - u.x, dy = hy - u.y, d = Math.hypot(dx, dy), sp = U.spd * RSU * (U.pursuit && tg ? 1.6 : 1);
+  if (d > 2) { const st = Math.min(d, sp * dt); u.x += dx / d * st; u.y += dy / d * st; u.ang = Math.atan2(dy, dx); }
+  u.x = Math.max(20, Math.min(W - 20, u.x)); u.y = Math.max(20, Math.min(H - 20, u.y)); }
+function btCarrierPos(t, a, j) { const R = (a.R || 30) * RSU, th = G.time * (a.w || 1.4) + j * 6.283 / a.n; return { x: t.x + Math.cos(th) * R, y: t.y + Math.sin(th) * R * .7, ang: th + 1.57 }; }
+function btShrap(t, S, x, y, ang) { for (let j = 0; j < S.n; j++) { const a2 = ang + (j - (S.n - 1) / 2) * (S.spread || 20) * Math.PI / 180, sp = 320 * RSU; G.bshots.push({ id: nid(), src: t.id, a: { dmg: S.dmg, pierce: S.pierce, type: S.type || 'sharp', burn: S.burn, b: S.b }, x, y, ang: a2, vx: Math.cos(a2) * sp, vy: Math.sin(a2) * sp, spd: sp, life: S.life || .12, age: 0, pierce: S.pierce, r: 5, look: 'frag', hit: new Map(), fam: t.fam, z: 14, beh: 'straight', child: 1 }); } }
+function btPreempt(t) { for (const e of G.enemies) { if (e.dead || !e.D.big || e.btPre) continue; e.btPre = 1; G.bshots.push({ id: nid(), src: t.id, a: { dmg: t.s.preempt, type: 'normal', end: { r: 26, dmg: 8, pierce: 40, type: 'explosion' } }, x: t.x, y: t.y, vx: 0, vy: 0, ang: -1.57, life: 6, pierce: 1, r: 9, look: 'icbm', beh: 'home', tgt: e.id, hit: new Map(), spd: 800, fam: t.fam, z: 40 }); } }
+/* tower-to-tower buffs (Sub Commander, Elite Sniper, Carrier Flagship, Submerge, Energizer, Trade Empire) */
+let btBuffT = -1;
+function btBuffs() { if (btBuffT === G.time) return; btBuffT = G.time; const L = G.towers.filter(t => t.s && t.s.bt);
+  for (const t of L) t.btB = { rate: 1, dmg: 0, pierce: 0, camo: 0, cdr: 1 };
+  for (const g of L) { const B = g.s.buff; if (!B) continue; for (const B1 of [].concat(B)) for (const t of L) { if (B1.fam && t.fam !== B1.fam) continue; if (!B1.self && t === g) continue; if (!B1.global && Math.hypot(t.x - g.x, t.y - g.y) > (B1.r || 40) * RSU) continue;
+    const b = t.btB; b.rate = Math.max(b.rate, B1.rate || 1); b.dmg = Math.max(b.dmg, B1.dmg || 0); b.pierce = Math.max(b.pierce, B1.pierce || 0); if (B1.camo) b.camo = 1; b.cdr = Math.max(b.cdr, B1.cdr || 1); } }
+  for (const t of L) if (t.s.tradeEmp) { const n = Math.min(20, L.filter(o => o.fam === 'bucc' && o.tiers && o.tiers[2] >= 3).length); t.s.income = t.s.income0 + 20 * n; } }
 
 function updateTower(t, dt) {
   G.curT = t;
@@ -5415,7 +5618,7 @@ function countWaves() {
       hooks.toast('Wave ' + sp.wave + ' cleared +' + bonus + (inc ? ' · salvage +' + inc : '') + (interest ? ' · interest +' + interest : ''), 'good');
       if (inc || interest) hooks.fx('income', { amt: inc + interest });
       if (G.wave === sp.wave && sp.wave < totalWaves()) hooks.fx('waveTip', { text: getWave(sp.wave + 1).tip });
-      if (!G.rules.noCards && (sp.wave % (G.cm.cardEvery || 3) === 0 || getWave(sp.wave).boss) && G.state === 'play' && !((G.mode === 'campaign' || G.mode === 'expedition') && sp.wave >= totalWaves())) { G.cardOffer = drawCards(3); hooks.fx('cards', { n: G.cards.length }); }
+      if (G.rules.cards && !G.rules.noCards && (sp.wave % (G.cm.cardEvery || 3) === 0 || getWave(sp.wave).boss) && G.state === 'play' && !((G.mode === 'campaign' || G.mode === 'expedition') && sp.wave >= totalWaves())) { G.cardOffer = drawCards(3); hooks.fx('cards', { n: G.cards.length }); }
     }
   }
 }
@@ -7167,6 +7370,13 @@ GI.spark = (c, o) => { spark(c, 0, 0, .8, '#fff6b0'); spark(c, .55, .5, .25, o.c
 
 /* which picture each upgrade gets: 5 per path. "2" = more of it, "*" = powered-up, "@#hex" = colour */
 const ICONS = {
+  sniper: [['bullet', 'bullet2', 'target@#ff5a3a', 'target2@#ff5a3a', 'skull@#ff5a3a*'], ['eye@#5aff4a', 'burst@#ffd23f', 'bounce', 'flag@#ffd23f', 'crown*'], ['clock', 'clock2', 'gatling', 'gatling2', 'shield*']],
+  sub: [['radar@#5ac8ff', 'eye@#5ac8ff', 'wave@#5ac8ff', 'virus@#7ae84a', 'sun@#5ac8ff*'], ['dart', 'flame@#ff7a2a', 'missile', 'missile2@#ff3a2a', 'comet*'], ['dart2', 'burst@#5ac8ff', 'dart2', 'lance', 'crown@#5ac8ff*']],
+  bucc: [['clock', 'dart2', 'cannon', 'plane', 'plane2*'], ['drop@#8a3a8a', 'ember', 'bomb', 'hook', 'skull@#ffd23f*'], ['scope', 'eye', 'coin', 'coin2', 'crown*']],
+  ace: [['clock', 'dart2', 'missile', 'tornado', 'star*'], ['bomb@#e8b03a', 'eye', 'bomb', 'quake', 'sun@#ff7a2a*'], ['needle', 'ring@#5ab8ff', 'target', 'gatling', 'shield*']],
+  heli: [['dart2', 'chevron', 'saw', 'gatling', 'comet@#ff3a2a*'], ['wing', 'eye', 'tornado@#e8f0ff', 'coin', 'flag*'], ['bolt@#ffd23f', 'clock', 'fist', 'drone', 'drone2*']],
+  mortar: [['burst', 'burst2', 'quake', 'bomb2', 'meteor*'], ['clock', 'clock2', 'ingot', 'cannon', 'sun*'], ['target', 'flame', 'star@#ff3a2a', 'hammer', 'phoenix*']],
+  dartling: [['target@#ff3a8a', 'bolt@#ff3a8a', 'beam@#ff3a8a', 'beam@#ff6ad8', 'sun@#ff3a3a*'], ['eye@#ff7a2a', 'gear', 'missile', 'swarm', 'comet*'], ['clock', 'dart2', 'burst@#ffd23f', 'shield', 'shield2*']],
   dart: [['dart', 'dart2', 'mine@#8a929e', 'mine@#3a3f4a', 'mine2@#c83a2a*'], ['clock', 'clock2', 'fork', 'swarm@#5ab8ff', 'swarm@#ff6ad8*'], ['scope', 'eye', 'lance@#7ae84a', 'target', 'target2*']],
   boomer: [['boomerang', 'boomerang2', 'saw', 'saw2', 'saw2*'], ['chevron', 'chevron2', 'fist', 'bolt@#ffb03a', 'infinity*'], ['bounce', 'flame@#ff5a2a', 'lance@#d8a86a', 'hammer', 'crown*']],
   bomb: [['bomb', 'bomb2', 'burst', 'quake', 'rock*'], ['clock', 'missile', 'missile@#ff3a2a', 'target@#ff3a2a', 'skull*'], ['scope', 'shell', 'burst@#b86aff', 'chain', 'comet*']],
@@ -9284,6 +9494,188 @@ F4.gunner = { rot: () => true, build(T, th) { return build4('gunner', T, th, { h
   ] }); } };
 for (const k of ['dart', 'boomer', 'bomb', 'tack', 'ice', 'glue', 'gunner']) { F3[k] = F3.ballistic; if (A.F && A.F.ballistic) A.F[k] = A.F.ballistic; A.THEME[k] = Object.assign({}, A.THEME.ballistic, { hull: (IS.FAM[k] || {}).color || '#5a6a8a' }); }
 
+/* ---------------- BTD6-STYLE MILITARY TOWERS ---------------- */
+const crate4 = (p, w, c) => [box(w, w * .8, w, p, c || '#8a6a3a', { sp: .4 }, .4), box(w + .3, .5, w * .3, [p[0], p[1] + w * .2, p[2]], '#3a2a1a', {}, .1)];
+Object.assign(CAT4, { sniper: 'military', sub: 'military', bucc: 'military', ace: 'military', heli: 'military', mortar: 'military', dartling: 'military' });
+
+/* ---- LONGSHOT (Sniper) ---- */
+F4.sniper = { rot: () => true, build(T, th) { return build4('sniper', T, th, { hull: '#5a7a3a',
+  base(x) { const { y } = x, o = bhead4(y, '#5a7a3a', 11);
+    o.push(...bvisor4(5.2, y + 5.4, 8, '#ff4a3a'), box(10, 3, 3, [4, y + 4, 0], '#3a3f2a', { sp: .5 }, .6), tube4(.9, 22, [9, y + 4.8, 0], '#2a2e38', { sp: .9, sh: 70 }), ringX(1.3, .4, [31, y + 4.8, 0], '#1a1c22'), ...scope4([6, y + 8, 0], 8, 1.2, '#ff4a3a'));
+    return { parts: o, slots: { top: [-2, y + 11.4, 0], side: [-1, y + 3, 7], back: [-8, y + 5, 0], guns: [[32, y + 4.8, 0]] } }; },
+  main: [
+    (n, x) => { const { y, C, gold } = x, o = bhead4(y, gold ? '#7a5a2a' : '#4a6a2a', 12), r = 1.2 + n * .25, L_ = 24 + n * 3; // HEAVY CALIBRE: a thick anti-material rifle
+      o.push(...bvisor4(5.2, y + 5.4, 9, C[0]), box(12, 4, 4, [4, y + 4, 0], gold ? GOLD : '#3a3f2a', { sp: .6 }, .7), tube4(r, L_, [10, y + 4.8, 0], '#2a2e38', { sp: .9, sh: 70 }), box(3.6, 2.4, r * 3, [10 + L_, y + 4.8, 0], gold ? GOLD : '#3a3f4a', { sp: .8 }, .4), ...scope4([6, y + 9, 0], 10 + n, 1.6, C[0]));
+      for (const z of [-2.6, 2.6]) o.push(box(1, 6, .8, [14 + L_ * .3, y + 2, z], '#3a3f4a', { r: [z > 0 ? .4 : -.4, 0, 0] }, .2));
+      if (n >= 5) o.push(ring(4, .6, [6, y + 12, 0], GOLD, { r: [0, 0, PI / 2], sp: 1 }), ball(1.4, [6, y + 12, 0], C[0], glowC(C[0], 1)));
+      return { parts: o, slots: { top: [-3, y + 12, 0], side: [-1, y + 3, 8], back: [-9, y + 5, 0], guns: [[14 + L_, y + 4.8, 0]] } }; },
+    (n, x) => { const { y, C, gold } = x, o = bhead4(y, gold ? '#7a6a2a' : '#5a6a3a', 12); // RICOCHET / SUPPLY: comms pack and supply crates
+      o.push(...bvisor4(5.2, y + 5.4, 9, '#ffd23f'), box(10, 3, 3, [4, y + 4, 0], '#3a3f2a', {}, .6), tube4(1.1, 24, [9, y + 4.8, 0], gold ? GOLD : '#2a2e38', { sp: .9 }), ...scope4([6, y + 8.4, 0], 9, 1.4, '#7ff4ff'));
+      o.push(cyl(.5, 10 + n, [-8, y + 6, 5], '#3a3f4a'), ball(1, [-8, y + 16 + n, 5], C[1], glowC(C[1], 1)));
+      if (n >= 4) o.push(...crate4([-10, y + 2.4, -6], 5, '#6a7a3a'), P({ g: 'dome', a: [20], s: [4, 3, 4] }, [-10, y + 9, -6], WHITE, { sp: .3 }));
+      if (n >= 5) o.push(...crate4([-4, y + 2.4, -9], 4, GOLD), box(12, 1, 12, [-1, y + 1, 0], GOLD, { sp: 1 }, .4));
+      return { parts: o, slots: { top: [-3, y + 12, 0], side: [-1, y + 3, 8], back: [-9, y + 5, 0], guns: [[33, y + 4.8, 0]] } }; },
+    (n, x) => { const { y, C, gold } = x, o = bhead4(y, gold ? '#3a5a7a' : '#4a6a3a', 12); // SEMI/FULL AUTO: assault rifle with drum mag
+      o.push(...bvisor4(5.2, y + 5.4, 9, C[2]), box(14, 5, 4, [5, y + 4.4, 0], gold ? '#2a3a5a' : '#3a3f2a', { sp: .6 }, .8), tube4(1.1, 14 + n, [12, y + 5, 0], '#2a2e38', { sp: .9 }), cyl(3, 3, [5, y + .4, 0], '#5a606c', { r: [PI / 2, 0, 0], sp: .7 }));
+      if (n >= 4) o.push(tube4(1.1, 12 + n, [12, y + 7.4, 0], '#2a2e38', { sp: .9 }));
+      if (n >= 5) { o.push(...bnozzles4(6, 1.6, y + 6, GOLD, 1, null).map(q => Object.assign({}, q, { p: [q.p[0] + 30, q.p[1], q.p[2]] }))); o.push(P({ g: 'torus', a: [5, .5, 20, 6] }, [-2, y + 12, 0], C[2], glowC(C[2], .8))); }
+      return { parts: o, slots: { top: [-3, y + 12, 0], side: [-1, y + 3, 8], back: [-9, y + 5, 0], guns: [[26 + n, y + 5, 0]] } }; }
+  ],
+  sec: [
+    (n, S) => [box(3, 2, 2, [S.guns[0][0] - 4, S.guns[0][1] + 1.2, 0], '#ff5a3a', { sp: .6 }, .3)].concat(n >= 2 ? [box(3, 2, 2, [S.guns[0][0] - 9, S.guns[0][1] + 1.2, 0], '#ff5a3a', { sp: .6 }, .3)] : []),
+    (n, S) => [cyl(.4, 6 + n * 2, S.back, '#3a3f4a'), ball(.8, [S.back[0], S.back[1] + 6 + n * 2, S.back[2]], '#ffd23f', glowC('#ffd23f', 1))],
+    (n, S) => [box(3, 4 + n, 2, [S.side[0] + 4, S.side[1], S.side[2] - 2], '#3a3f4a', {}, .4)]
+  ] }); } };
+
+/* ---- HOVER SUB (Sub) ---- */
+const subHull = (y, c, len, sub) => [egg(len, 4.4, 5, [0, y + 4 - (sub || 0), 0], c, { sp: .8, sh: 60 }), box(6, 5, 3, [-1, y + 8 - (sub || 0), 0], sh(c, -.1), { sp: .6 }, 1), fin([[0, 0], [-3, 4], [-5, 4], [-4, 0]], .6, [-len + 2, y + 4 - (sub || 0), -.3], sh(c, -.2), {}), P({ g: 'torus', a: [len * .75, .8, 30, 6] }, [0, y + 1, 0], '#5ac8ff', Object.assign({ s: [1, 1, .6], noOutline: true }, glowC('#5ac8ff', .7)))];
+F4.sub = { rot: () => true, build(T, th) { return build4('sub', T, th, { hull: '#3a6a8a',
+  base(x) { const { y } = x, o = subHull(y, '#ffd23f', 12); o.push(cyl(.5, 5, [0, y + 10.5, 0], '#3a3f4a'), tube4(.5, 3, [0, y + 15, 0], '#3a3f4a'), tube4(1, 6, [6, y + 6, 0], '#3a3f4a'));
+    return { parts: o, slots: { top: [3, y + 9, 0], side: [0, y + 6, 4.4], back: [-8, y + 7, 0], guns: [[12, y + 6, 0]] } }; },
+  main: [
+    (n, x) => { const { y, C, gold } = x, o = subHull(y, gold ? '#5ac8ff' : '#3a5a3a', 12, 2), g = n >= 5 ? '#5ac8ff' : '#7ae84a'; // REACTOR: submerged, glowing core rods
+      o.push(...dish4([3, y + 6, 0], 3, WHITE, .2)); for (let i = 0; i < (n >= 4 ? 4 : 2); i++) o.push(cyl(1, 4 + n, [-4 + i * 2.6, y + 5, (i % 2 ? 1.6 : -1.6)], '#e8fff0', glass(g)), ball(.8, [-4 + i * 2.6, y + 9 + n, (i % 2 ? 1.6 : -1.6)], g, glowC(g, 1)));
+      if (n >= 4) o.push(P({ g: 'torus', a: [9, .5, 30, 6] }, [0, y + 3, 0], g, Object.assign({ noOutline: true }, glowC(g, .8))));
+      if (n >= 5) o.push(ring(5, .6, [-1, y + 14, 0], GOLD, { sp: 1 }), ball(2, [-1, y + 14, 0], g, glowC(g, 1)));
+      return { parts: o, slots: { top: [3, y + 9, 0], side: [0, y + 5, 4.4], back: [-8, y + 6, 0], guns: [[12, y + 4, 0]] } }; },
+    (n, x) => { const { y, C, gold } = x, o = subHull(y, gold ? '#8a2a2a' : '#4a4a5a', 13); // MISSILE SUB: silo hatches and a big ICBM
+      for (let i = 0; i < 3; i++) o.push(cyl(1.4, 1.2, [-6 + i * 3.4, y + 8, 0], '#2a2e38'), P({ g: 'dome', a: [12], s: [1.4, .6, 1.4] }, [-6 + i * 3.4, y + 9.2, 0], '#ff5a2a'));
+      if (n >= 4) o.push(...missile4([-4, y + 9, 0], 1.2, 12, 1.6, '#ff3a2a')); if (n >= 5) o.push(...missile4([2, y + 9, 3], 1.2, 10, 1.3, GOLD), ...missile4([2, y + 9, -3], 1.2, 10, 1.3, GOLD));
+      o.push(tube4(1, 6, [6, y + 6, 0], '#3a3f4a'));
+      return { parts: o, slots: { top: [3, y + 9, 0], side: [0, y + 6, 4.6], back: [-9, y + 7, 0], guns: [[13, y + 6, 0]] } }; },
+    (n, x) => { const { y, C, gold } = x, o = subHull(y, gold ? '#c89a2a' : '#5a7a8a', 12), ng = n >= 4 ? 3 : 2; // GUN SUB: twin / triple dart guns, commander mast
+      for (let i = 0; i < ng; i++) o.push(tube4(.9, 8, [5, y + 6.6 + i * 1.6, (i - (ng - 1) / 2) * 2], '#3a3f4a', { sp: .8 }));
+      o.push(box(4, 3, 4, [4, y + 7, 0], '#2a2e38', {}, .6)); if (n >= 5) o.push(P(lathe([[.4, 0], [.4, 9]], 8), [-2, y + 10, 0], GOLD, { sp: 1 }), box(.4, 3, 4, [-2, y + 17, 2], C[2], glowC(C[2], .6), .1));
+      return { parts: o, slots: { top: [3, y + 9, 0], side: [0, y + 6, 4.4], back: [-8, y + 7, 0], guns: [[13, y + 7, 0]] } }; }
+  ],
+  sec: [
+    (n, S) => [cyl(.4, 4 + n * 2, [S.top[0], S.top[1], S.top[2]], '#3a3f4a'), ball(.7, [S.top[0], S.top[1] + 4 + n * 2, S.top[2]], '#7ae84a', glowC('#7ae84a', 1))],
+    (n, S) => [box(3, 1, 2, [S.back[0], S.back[1], 0], n >= 2 ? '#ff7a2a' : '#c8d0dc', {}, .2)],
+    (n, S) => [tube4(.7, 5, [S.side[0], S.side[1], S.side[2]], '#3a3f4a')].concat(n >= 2 ? [tube4(.7, 5, [S.side[0], S.side[1], -S.side[2]], '#3a3f4a')] : [])
+  ] }); } };
+
+/* ---- SKY FRIGATE (Buccaneer) ---- */
+const hullB = (y, c, L_, deck) => [box(L_, 4, 9, [0, y + 3, 0], c, { sp: .5 }, 2), fin([[0, 0], [6, 2], [0, 4]], 9, [L_ / 2 - .5, y + 1, -4.5], c, { sp: .5 }), box(L_ - 2, .8, 8, [0, y + 5.4, 0], deck || '#c8a46a', { sp: .3 }, .2), P({ g: 'torus', a: [L_ * .45, .7, 24, 6] }, [0, y + .6, 0], '#5ac8ff', Object.assign({ s: [1, 1, .45], noOutline: true }, glowC('#5ac8ff', .8)))];
+F4.bucc = { rot: () => true, build(T, th) { return build4('bucc', T, th, { hull: '#8a6a3a',
+  base(x) { const { y } = x, o = hullB(y, '#8a5a3a', 18); o.push(cyl(.5, 14, [-1, y + 5.8, 0], '#5a3a22'), fin([[0, 0], [0, 9], [5, 7], [5, 1]], .4, [-.6, y + 8, -.2], '#e8e0d0', { r: [0, PI / 2, 0], sp: .2 }), tube4(.8, 6, [5, y + 6.6, 0], '#3a3f4a'));
+    return { parts: o, slots: { top: [-1, y + 20, 0], side: [-4, y + 6, 4], back: [-8, y + 6, 0], guns: [[12, y + 6.6, 0]] } }; },
+  main: [
+    (n, x) => { const { y, C, gold } = x, o = hullB(y, gold ? '#3a4a6a' : '#4a5a6a', 20 + n * 2, n >= 4 ? '#5a606c' : '#9a8a6a'); // DESTROYER / CARRIER
+      if (n >= 4) { o.push(box(18 + n * 2, .6, 9, [0, y + 6, 0], '#3a3f4a', {}, .2)); for (let i = 0; i < 3; i++) o.push(box(1.6, .2, 8, [-6 + i * 5, y + 6.4, 0], '#ffd23f', { noOutline: true }, .1)); o.push(box(4, 6, 3, [-6, y + 9, 3.6], '#5a606c', {}, .6)); }
+      for (const xx of n >= 4 ? [9] : [6, -2]) o.push(box(4, 2.4, 4, [xx, y + 7, 0], '#3a3f4a', {}, .6), tube4(.7, 6, [xx + 2, y + 7.6, -.8], STEEL), tube4(.7, 6, [xx + 2, y + 7.6, .8], STEEL));
+      if (n >= 5) o.push(cyl(.5, 10, [-6, y + 12, 3.6], '#3a3f4a'), box(.4, 3, 5, [-6, y + 20, 6], C[0], glowC(C[0], .8), .1), ring(3, .5, [-6, y + 15, 3.6], GOLD, { sp: 1 }));
+      return { parts: o, slots: { top: [-1, y + 12, 0], side: [-4, y + 6, 4.6], back: [-9, y + 6, 0], guns: [[14 + n, y + 7.6, 0]] } }; },
+    (n, x) => { const { y, C, gold } = x, o = hullB(y, gold ? '#2a2a2a' : '#5a3a2a', 20); // CANNON SHIP / PIRATES
+      o.push(cyl(.5, 16, [-1, y + 5.8, 0], '#5a3a22'), fin([[0, 0], [0, 10], [6, 8], [6, 1]], .4, [-.6, y + 9, -.2], n >= 4 ? '#2a2a2a' : '#e8e0d0', { r: [0, PI / 2, 0], sp: .2 }));
+      for (const z of [-5, 5]) o.push(tube4(1.2, 4, [2, y + 4, z], '#2a2e38', {}, 0), cyl(1.6, 2, [0, y + 3, z * .9], '#3a3f4a', { r: [PI / 2, 0, 0] }));
+      o.push(P(lathe([[1.6, 0], [1.8, 7], [2.4, 7], [2.4, 8]], 16), [6, y + 6, 0], '#2a2e38', { r: [0, 0, -PI / 2 + .15] }));
+      if (n >= 4) o.push(box(.4, 3, 4, [-1, y + 22, 2.2], '#1a1a1a', {}, .1), ball(.7, [-1, y + 22.5, 2.6], WHITE), P({ g: 'torus', a: [2, .4, 12, 6, 4] }, [8, y + 8, 3], '#8a929e', {}));
+      if (n >= 5) o.push(ring(2.4, .5, [-1, y + 18, 0], GOLD, { sp: 1 }), box(20, .6, 9, [0, y + 5.8, 0], GOLD, { sp: 1 }, .2));
+      return { parts: o, slots: { top: [-1, y + 22, 0], side: [-4, y + 6, 5], back: [-9, y + 6, 0], guns: [[14, y + 7, 0]] } }; },
+    (n, x) => { const { y, C, gold } = x, o = hullB(y, gold ? '#c8962a' : '#6a5a3a', 22); // MERCHANT: cargo crates, gold
+      o.push(cyl(.5, 14, [-3, y + 5.8, 0], '#5a3a22'), fin([[0, 0], [0, 9], [5, 7], [5, 1]], .4, [-2.6, y + 8, -.2], '#c8e0ff', { r: [0, PI / 2, 0], sp: .2 }));
+      const nc = n >= 4 ? 4 : 2; for (let i = 0; i < nc; i++) o.push(...crate4([2 + (i % 2) * 4, y + 7.4 + Math.floor(i / 2) * 3, (i % 2 ? 1.5 : -1.5)], 3, i % 3 ? '#8a6a3a' : '#3a6a8a'));
+      if (n >= 5) { for (let i = 0; i < 4; i++) o.push(cyl(1.2, .5, [-7 + i * .3, y + 6 + i * .5, 2], GOLD, { sp: 1 })); o.push(ring(3, .5, [-3, y + 18, 0], GOLD, { sp: 1 })); }
+      return { parts: o, slots: { top: [-3, y + 20, 0], side: [-6, y + 6, 4.6], back: [-10, y + 6, 0], guns: [[12, y + 6.6, 0]] } }; }
+  ],
+  sec: [
+    (n, S) => [tube4(.7, 5, [S.guns[0][0] - 6, S.guns[0][1] + 1, 2], STEEL)].concat(n >= 2 ? [tube4(.7, 5, [S.guns[0][0] - 6, S.guns[0][1] + 1, -2], STEEL)] : []),
+    (n, S) => [ball(1 + n * .3, [S.side[0], S.side[1] + 1, S.side[2]], '#2a2e38', { sp: .9 })],
+    (n, S) => [ball(1, [S.top[0], S.top[1], S.top[2]], '#ffd23f', glowC('#ffd23f', n >= 2 ? 1 : .4))]
+  ] }); } };
+
+const jet3 = (p, k, c) => A._flyTw ? [] : [P(lathe([[1.2 * k, 0], [1.4 * k, 6 * k], [1 * k, 10 * k], [0, 13 * k]], 14), [p[0] - 6 * k, p[1] + 1.4 * k, p[2]], c, { r: [0, 0, -PI / 2], sp: .8 }), fin([[0, 0], [-4 * k, 7 * k], [-6 * k, 7 * k], [-3 * k, 0]], .4 * k, [p[0] + 1 * k, p[1] + 1.4 * k, p[2]], c, { r: [PI / 2, 0, 0], sp: .7 }), fin([[0, 0], [-4 * k, 7 * k], [-6 * k, 7 * k], [-3 * k, 0]], .4 * k, [p[0] + 1 * k, p[1] + 1.4 * k, p[2]], c, { r: [-PI / 2, 0, 0], sp: .7 }), fin([[0, 0], [-2 * k, 3.4 * k], [-3.4 * k, 3.4 * k], [-2.4 * k, 0]], .4 * k, [p[0] - 3 * k, p[1] + 2 * k, p[2] - .2 * k], sh(c, -.2), {}), egg(2 * k, .9 * k, .9 * k, [p[0] + 3 * k, p[1] + 2.2 * k, p[2]], '#7ff4ff', glass('#7ff4ff'))];
+const heli3 = (p, k, c) => A._flyTw ? [] : [egg(4 * k, 2.6 * k, 2.6 * k, [p[0], p[1] + 2.6 * k, p[2]], c, { sp: .8 }), egg(1.8 * k, 1.4 * k, 2 * k, [p[0] + 2.4 * k, p[1] + 3 * k, p[2]], '#7ff4ff', glass('#7ff4ff')), tube4(.6 * k, 7 * k, [p[0] - 10 * k, p[1] + 3 * k, p[2]], sh(c, -.2)), box(.4 * k, 2.4 * k, 1.6 * k, [p[0] - 10 * k, p[1] + 4 * k, p[2]], sh(c, -.25), {}, .1), cyl(.4 * k, 1.4 * k, [p[0], p[1] + 5 * k, p[2]], '#2a2e38'), cyl(8 * k, .2 * k, [p[0], p[1] + 6.4 * k, p[2]], '#c8d0dc', { alpha: .45, noOutline: true }), box(16 * k, .3 * k, .9 * k, [p[0], p[1] + 6.5 * k, p[2]], '#2a2e38', { r: [0, .5, 0] }, .1)];
+/* ---- STRIKE JET (Ace): a launch pad; the jet itself flies separately ---- */
+F4.ace = { rot: () => false, build(T, th) { return build4('ace', T, th, { hull: '#6a7a9a', k: 1.45,
+  base(x) { const { y } = x, o = [box(20, 1.2, 9, [0, y + .6, 0], '#3a3f4a', {}, .3)]; for (let i = 0; i < 4; i++) o.push(box(2.4, .2, .8, [-7 + i * 4.6, y + 1.3, 0], '#ffd23f', { noOutline: true }, .1));
+    o.push(box(4, 8, 4, [-6, y + 4, -6], '#c8d0dc', { sp: .5 }, .6), box(5, 2.4, 5, [-6, y + 9, -6], '#5ac8ff', glass('#5ac8ff'), .6), cone(1.4, 4, [5, y + 1, 6], '#ff7a2a', {}), ...jet3([3, y + 1, 1], .9, '#6a7a9a'));
+    return { parts: o, slots: { top: [-6, y + 11, -6], side: [4, y + 2, 6], back: [8, y + 2, -5], guns: [] } }; },
+  main: [
+    (n, x) => { const { y, C } = x, o = [box(22, 1.2, 10, [0, y + .6, 0], '#3a3f4a', {}, .3), box(4, 9, 4, [-7, y + 4.5, -6], '#c8d0dc', {}, .6), box(5, 2.4, 5, [-7, y + 10, -6], C[0], glass(C[0]), .6), ...jet3([4, y + 1, 1], .9 + n * .05, n >= 5 ? WHITE : C[0])];
+      for (let i = 0; i < (n >= 4 ? 4 : 2); i++) o.push(...missile4([-4 + i * 4, y + 1.6, 5], 0, 6, .8, C[0]));
+      if (n >= 5) o.push(...dish4([6, y + 1, -6], 4, WHITE, .3), ring(3, .5, [-7, y + 13, -6], GOLD, { sp: 1 }));
+      return { parts: o, slots: { top: [-7, y + 12, -6], side: [4, y + 2, 6], back: [8, y + 2, -5], guns: [] } }; },
+    (n, x) => { const { y, C } = x, o = [box(22, 1.2, 10, [0, y + .6, 0], '#3a3f4a', {}, .3), box(10, 6, 8, [-5, y + 3, -5], '#5a6a4a', {}, 1), ...jet3([5, y + 1, 1], .9 + n * .05, n >= 5 ? '#5a5a4a' : '#6a7a5a')];
+      for (let i = 0; i < (n >= 4 ? 5 : 3); i++) o.push(ball(1.4, [2 + i * 2.6, y + 2.4, 6], '#2a2e38', { sp: .9 }));
+      if (n >= 4) o.push(ball(3, [-5, y + 9, -5], n >= 5 ? '#ffe24a' : '#2a2e38', n >= 5 ? glowC('#ffe24a', .7) : { sp: .9 }), cone(1, 3, [-5, y + 11.5, -5], '#ff3a2a', {}));
+      return { parts: o, slots: { top: [-5, y + 12, -5], side: [4, y + 2, 6], back: [8, y + 2, -5], guns: [] } }; },
+    (n, x) => { const { y, C, gold } = x, o = [box(24, 1.2, 11, [0, y + .6, 0], gold ? '#4a4030' : '#3a3f4a', {}, .3), ...dish4([-6, y + 1, -6], 3 + n * .5, WHITE, .5), ...jet3([4, y + 1, 1], 1 + (n >= 4 ? .3 : 0), gold ? '#c8a43a' : '#5a6a8a')];
+      if (n >= 4) o.push(box(6, 4, 6, [6, y + 2, -4], '#5a606c', {}, .6), ...bnozzles4(4, 2, y + 5, '#3a3f4a', 2, null).map(q => Object.assign({}, q, { p: [q.p[0] + 6, q.p[1], q.p[2] - 4] })));
+      if (n >= 5) o.push(ring(5, .6, [0, y + 2, 0], GOLD, { sp: 1 }));
+      return { parts: o, slots: { top: [-6, y + 9, -6], side: [4, y + 2, 6], back: [8, y + 2, -5], guns: [] } }; }
+  ],
+  sec: [(n, S) => [box(2, 2 + n, 2, S.side, '#c8d0dc', {}, .3)], (n, S) => [ball(.9 + n * .3, [S.back[0], S.back[1], S.back[2]], '#2a2e38')], (n, S) => [cyl(.3, 4 + n * 2, S.top, '#3a3f4a'), ball(.6, [S.top[0], S.top[1] + 4 + n * 2, S.top[2]], '#ff3a2a', glowC('#ff3a2a', 1))]] }); } };
+
+/* ---- GUNSHIP HELI: a helipad ---- */
+F4.heli = { rot: () => false, build(T, th) { return build4('heli', T, th, { hull: '#5a6a4a', k: 1.45,
+  base(x) { const { y, mp, T } = x, o = [cyl(10, 1, [0, y, 0], '#3a3f4a', {}, 32), P({ g: 'torus', a: [9, .5, 32, 6] }, [0, y + 1, 0], '#ffd23f', { noOutline: true })];
+    o.push(box(1, .2, 7, [-2.4, y + 1.1, 0], WHITE, { noOutline: true }, .1), box(1, .2, 7, [2.4, y + 1.1, 0], WHITE, { noOutline: true }, .1), box(4.8, .2, 1, [0, y + 1.1, 0], WHITE, { noOutline: true }, .1), ...heli3([0, y + 1, 0], .9, '#5a6a4a'));
+    return { parts: o, slots: { top: [-8, y + 2, -7], side: [7, y + 1, 7], back: [-8, y + 1, 7], guns: [] } }; },
+  main: [0, 1, 2].map(p => (n, x) => { const r = F4.heli.__b(x), { y, C, gold } = x, o = r.parts; o.push(...heli3([0, y + 1, 0], .9, gold ? '#c8a43a' : C[p]));
+    if (p === 0) { o.push(...tank4(1.6, 4, [-8, y + 1, -7], '#c83a2a')); if (n >= 4) o.push(...missile4([7, y + 2, -7], 0, 7, 1, '#ff3a2a')); }
+    if (p === 1) { o.push(...crate4([-8, y + 3, -7], 4, '#6a7a3a')); if (n >= 4) o.push(...crate4([-8, y + 6.4, -7], 3, '#ffd23f')); }
+    if (p === 2) { o.push(box(1, 6, 1, [-8, y + 4, -7], '#3a3f4a'), cone(1.4, 4, [-8, y + 8, -6], '#ff7a2a', { r: [PI / 2, 0, 0] })); if (n >= 4) o.push(...dish4([7, y + 1, -7], 3, WHITE, .4)); }
+    if (n >= 5) o.push(P({ g: 'torus', a: [10.5, .6, 32, 6] }, [0, y + .6, 0], GOLD, { sp: 1 }));
+    return { parts: o, slots: r.slots }; }),
+  sec: [(n, S) => [cyl(.9, 3 + n, S.side, '#c83a2a')], (n, S) => [cyl(.3, 5 + n * 2, S.back, '#3a3f4a'), box(.2, 1.4, 2.4, [S.back[0], S.back[1] + 4 + n * 2, S.back[2] + 1.2], '#ff7a2a', {}, .1)], (n, S) => [box(2.4, 1.6 + n, 2.4, S.top, '#5a606c', {}, .4)]] }); } };
+F4.heli.__b = x => F4.heli.__base(x);
+F4.heli.__base = x => { const { y } = x, o = [cyl(10, 1, [0, y, 0], '#3a3f4a', {}, 32), P({ g: 'torus', a: [9, .5, 32, 6] }, [0, y + 1, 0], '#ffd23f', { noOutline: true }), box(1, .2, 7, [-2.4, y + 1.1, 0], WHITE, { noOutline: true }, .1), box(1, .2, 7, [2.4, y + 1.1, 0], WHITE, { noOutline: true }, .1), box(4.8, .2, 1, [0, y + 1.1, 0], WHITE, { noOutline: true }, .1)];
+  return { parts: o, slots: { top: [-8, y + 2, -7], side: [7, y + 1, 7], back: [-8, y + 1, 7], guns: [] } }; };
+
+/* ---- SIEGE MORTAR ---- */
+const tubeUp = (r, len, p, c, tilt, x) => P(lathe([[r, 0], [r, len * .85], [r * 1.25, len * .85], [r * 1.25, len], [r * .85, len]], 20), p, c, Object.assign({ r: [0, 0, -(tilt || .5)], sp: .7 }, x || {}));
+F4.mortar = { rot: () => false, build(T, th) { return build4('mortar', T, th, { hull: '#5a5a4a', k: 1.4,
+  base(x) { const { y } = x, o = [cyl(6, 2, [0, y, 0], '#3a3f4a'), tubeUp(2.8, 13, [0, y + 2, 0], '#4a5a3a', .45), box(1, 6, 1, [3, y + 3, 2.4], '#2a2e38', { r: [0, 0, .5] }, .2), box(1, 6, 1, [3, y + 3, -2.4], '#2a2e38', { r: [0, 0, .5] }, .2)];
+    for (let i = 0; i < 3; i++) o.push(...crate4([-7, y + 1.5 + i * 2.2, 6], 2, '#5a6a3a'));
+    return { parts: o, slots: { top: [-6, y + 9, 6], side: [-2, y + 1, -7], back: [-8, y + 1, -2], guns: [] } }; },
+  main: [
+    (n, x) => { const { y, C, gold } = x, r = 3.6 + n * .5, o = [cyl(7.5, 2.4, [0, y, 0], '#3a3f4a'), tubeUp(r, 14 + n * 1.5, [0, y + 2.4, 0], gold ? GOLD : '#3a4a2a', .42)];
+      o.push(P({ g: 'torus', a: [r + .4, .5, 20, 6] }, [Math.sin(.42) * 6, y + 2.4 + Math.cos(.42) * 6, 0], '#ff7a2a', { r: [0, 0, -.42] }));
+      if (n >= 4) o.push(ball(2.4, [-7, y + 4, 5], '#2a2e38', { sp: .9 }), ball(2.4, [-7, y + 4, -5], '#2a2e38', { sp: .9 }));
+      if (n >= 5) o.push(ring(8, .7, [0, y + 1, 0], GOLD, { sp: 1 }));
+      return { parts: o, slots: { top: [-6, y + 10, 6], side: [-2, y + 1, -8], back: [-9, y + 1, -2], guns: [] } }; },
+    (n, x) => { const { y, C, gold } = x, nt = n >= 4 ? 3 : 2, o = [box(14, 2.4, 10, [0, y + 1.2, 0], '#3a3f4a', {}, .6)]; // ARTILLERY BATTERY
+      for (let i = 0; i < nt; i++) o.push(tubeUp(2.6, 13, [-1, y + 2.4, (i - (nt - 1) / 2) * 5], gold ? GOLD : '#4a5a3a', .45));
+      if (n >= 5) o.push(box(3, 6, 3, [-6, y + 5, 0], '#5a606c', {}, .5), ball(1.6, [-6, y + 9, 0], C[1], glowC(C[1], 1)));
+      return { parts: o, slots: { top: [-6, y + 9, 0], side: [-2, y + 1, -7], back: [-9, y + 1, 0], guns: [] } }; },
+    (n, x) => { const { y, C, gold } = x, o = [cyl(6.5, 2, [0, y, 0], '#3a3f4a'), tubeUp(3, 14, [0, y + 2, 0], gold ? '#5a2a1a' : '#4a3a2a', .45)]; // INCENDIARY
+      for (const z of [-6, 6]) o.push(...tank4(1.8, 6, [-6, y + 1, z], n >= 5 ? '#ff5a2a' : '#c87a2a'));
+      if (n >= 4) o.push(ball(1.6, [Math.sin(.45) * 14, y + 2 + Math.cos(.45) * 14, 0], '#ff7a2a', glowC('#ff5a2a', 1)));
+      if (n >= 5) o.push(ring(7, .6, [0, y + 1, 0], GOLD, { sp: 1 }));
+      return { parts: o, slots: { top: [-6, y + 9, 0], side: [-2, y + 1, -8], back: [-9, y + 1, 0], guns: [] } }; }
+  ],
+  sec: [(n, S) => [ball(1 + n * .4, [S.side[0], S.side[1] + 1, S.side[2]], '#2a2e38', { sp: .9 })], (n, S) => crate4([S.back[0], S.back[1] + 1.5, S.back[2]], 1.6 + n * .5, '#6a7a3a'), (n, S) => [cyl(.3, 4 + n * 2, S.top, '#3a3f4a'), ball(.7, [S.top[0], S.top[1] + 4 + n * 2, S.top[2]], '#ff5a2a', glowC('#ff5a2a', 1))]] }); } };
+
+/* ---- GATLING MECH (Dartling) ---- */
+F4.dartling = { rot: () => true, build(T, th) { return build4('dartling', T, th, { hull: '#4a5a6a',
+  base(x) { const { y } = x, o = bhead4(y, '#4a5a6a', 12); o.push(...bvisor4(5.2, y + 5.4, 9, '#ffd23f'), tube4(3, 4, [5, y + 4, 0], '#2a2e38'));
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; o.push(tube4(.7, 14, [8, y + 4 + Math.sin(a) * 1.8, Math.cos(a) * 1.8], i % 2 ? LIGHT : STEEL, { sp: .9 })); } o.push(ringX(2.6, .6, [16, y + 4, 0], '#2a2e38'), box(6, 6, 3, [-3, y + 4, 7], '#ffd23f', { sp: .5 }, .6));
+    return { parts: o, slots: { top: [-2, y + 11, 0], side: [-1, y + 3, -7], back: [-8, y + 5, 0], guns: [[22, y + 4, 0]] } }; },
+  main: [
+    (n, x) => { const { y, C, gold } = x, o = bhead4(y, gold ? '#5a2a4a' : '#3a4a5a', 12), g = n >= 5 ? '#ff3a3a' : n >= 4 ? '#ff6ad8' : '#ff3a8a', len = 12 + n * 2; // LASER / PLASMA / RAY
+      o.push(...bvisor4(5.2, y + 5.4, 9, g), tube4(2.6, len, [5, y + 4.4, 0], '#2a2e38', { sp: .8 }), P(lathe([[2.6, 0], [3.6, 2], [3.4, 3]], 20), [5 + len, y + 4.4, 0], '#5a606c', { r: [0, 0, -PI / 2] }), cyl(2.4, .4, [8.4 + len, y + 4.4, 0], g, Object.assign({ r: [0, 0, -PI / 2] }, glowC(g, 1))));
+      for (let k = 0; k < 3; k++) o.push(ringX(3, .6, [8 + k * len / 4, y + 4.4, 0], g, Object.assign({ noOutline: true }, glowC(g, .8))));
+      if (n >= 4) o.push(cyl(3, 6, [-6, y + 4, 0], '#e8f0ff', glass(g)), ball(2, [-6, y + 7, 0], g, glowC(g, 1)));
+      if (n >= 5) o.push(ring(4, .6, [-6, y + 11, 0], GOLD, { sp: 1 }), box(12, 1, 12, [-1, y + 1, 0], GOLD, { sp: 1 }, .4));
+      return { parts: o, slots: { top: [-2, y + 12, 0], side: [-1, y + 3, -8], back: [-10, y + 5, 0], guns: [[9 + len, y + 4.4, 0]] } }; },
+    (n, x) => { const { y, C, gold } = x, o = bhead4(y, gold ? '#6a3a2a' : '#5a5a4a', 12); // ROCKET PODS
+      o.push(...bvisor4(5.2, y + 5.4, 9, '#ff7a2a')); const rows = n >= 4 ? 3 : 2; for (const z of [-5, 5]) { o.push(box(9, rows * 2.4 + 1, 4, [6, y + 5, z], '#3a3f4a', {}, .8)); for (let r = 0; r < rows; r++) for (const dz of [-1, 1]) o.push(ball(.8, [10.6, y + 3.4 + r * 2.4, z + dz], n >= 5 ? '#ff3a2a' : '#ff7a2a')); }
+      if (n >= 5) o.push(...missile4([-6, y + 10, 0], .3, 14, 2.2, GOLD));
+      return { parts: o, slots: { top: [-2, y + 12, 0], side: [-1, y + 3, 9], back: [-10, y + 5, 0], guns: [[11, y + 5, 0]] } }; },
+    (n, x) => { const { y, C, gold } = x, o = bhead4(y, gold ? '#5a4a2a' : '#4a4a3a', 13), r = 2.4 + n * .3; // BUCKSHOT CANNON
+      o.push(...bvisor4(5.2, y + 5.4, 10, '#ffd23f'), P(lathe([[r, 0], [r, 12 + n], [r * 1.4, 12 + n], [r * 1.4, 14 + n], [r * .8, 14 + n]], 20), [5, y + 4.4, 0], gold ? GOLD : '#3a3f4a', { r: [0, 0, -PI / 2], sp: .8 }), box(6, 4, 8, [0, y + 2, 0], '#2a2e38', {}, .6));
+      if (n >= 4) for (const z of [-6.4, 6.4]) o.push(box(8, 6, 1.4, [1, y + 4, z], '#5a606c', { sp: .6 }, .4));
+      if (n >= 5) o.push(P({ g: 'torus', a: [r * 1.4, .5, 20, 6] }, [19 + n, y + 4.4, 0], C[2], Object.assign({ r: [0, 0, PI / 2] }, glowC(C[2], 1))));
+      return { parts: o, slots: { top: [-2, y + 12, 0], side: [-1, y + 3, -8], back: [-10, y + 5, 0], guns: [[19 + n, y + 4.4, 0]] } }; }
+  ],
+  sec: [
+    (n, S) => [cyl(.9, 3, [S.top[0], S.top[1], S.top[2]], '#3a3f4a'), ball(.9, [S.top[0], S.top[1] + 3.4, S.top[2]], '#ff3a8a', glowC('#ff3a8a', n >= 2 ? 1 : .5))],
+    (n, S) => [box(4, 3, 3, [S.side[0], S.side[1] + 2, S.side[2]], '#3a3f4a', {}, .5)].concat(n >= 2 ? [ball(.8, [S.side[0] + 2, S.side[1] + 2.6, S.side[2]], '#ff7a2a')] : []),
+    (n, S) => [box(3, 1.6 + n, 3, [S.back[0], S.back[1], 0], '#5a606c', {}, .4)]
+  ] }); } };
+for (const k of ['sniper', 'sub', 'bucc', 'ace', 'heli', 'mortar', 'dartling']) { F3[k] = F3.ballistic; if (A.F && A.F.ballistic) A.F[k] = A.F.ballistic; A.THEME[k] = Object.assign({}, A.THEME.ballistic, { hull: (IS.FAM[k] || {}).color || '#5a6a8a' }); }
+
 /* ---------- variant cache: body sprite + lazily filled turret frames ---------- */
 const NF = 32, KPX = 2.4, VAR = new Map();
 function colorOf(x) { return typeof x === 'string' && x[0] === '#' ? x : '#888888'; }
@@ -9292,7 +9684,7 @@ function partsFor(tw) {
   if (IS.FAM[tw.fam] && IS.FAM[tw.fam].hero) { const r = heroParts(IS.FAM[tw.fam].hero, tw.hlvl || 1); if (!r) return null; if (tw.noPed) r.body = [cyl(.4, .2, [0, 0, 0], '#2a2e38', {})]; r.body.forEach(q => q.c = colorOf(q.c)); r.tur.forEach(q => q.c = colorOf(q.c)); const H = IS.HEROES[IS.FAM[tw.fam].hero]; return { body: r.body, tur: r.tur, rot: H.md.legs !== 'wheel' || true, R: 13 }; }
   if (F4[tw.fam] && !tw.sub && !tw.cosmic) { const th = A.THEME[tw.fam] || A.THEME.ballistic, T = ((IS.tiersOf ? IS.tiersOf(tw) : tw.tiers) || [0, 0, 0]).slice(), D4 = F4[tw.fam];
     if (!T.some(Boolean) && tw.branch != null && tw.level >= 5) T[tw.branch] = tw.level >= 10 ? 5 : tw.level >= 7 ? 4 : 3;
-    const r = D4.build(T, th); let body = r.body, tur = r.tur; body.forEach(q => q.c = colorOf(q.c)); tur.forEach(q => q.c = colorOf(q.c));
+    A._flyTw = !!tw.btU; let r; try { r = D4.build(T, th); } finally { A._flyTw = false; } let body = r.body, tur = r.tur; body.forEach(q => q.c = colorOf(q.c)); tur.forEach(q => q.c = colorOf(q.c));
     if (tw.ultra) { const b = tw.branch != null ? tw.branch : mainOf(T); const U = IS.ULTRA[tw.fam + ':' + IS.FAM[tw.fam].branches[Math.max(0, b)].key]; body = ultra(body, U); tur = ultra(tur, U); }
     return { body, tur, rot: D4.rot(mainOf(T)), R: r.R }; }
   const fam = tw.fam, D = F3[fam]; if (!D) return null; const th = A.THEME[fam] || A.THEME.ballistic, L = Math.min(10, tw.level), b = tw.branch, acc = L >= 4 ? A.pathCol(fam, b) : IS.FAM[fam].color;
@@ -9305,7 +9697,7 @@ function boxFor(parts, pad) { let R = 4, H = 4, lo = 0; for (const q of parts) {
     const e0 = q.g === 'sphere' || q.g === 'dome' ? 1 : q.g === 'torus' ? (a[0] || 6) + (a[1] || 2) : q.g === 'rbox' ? Math.hypot(a[0] || 0, a[1] || 0, a[2] || 0) / 2 : q.g === 'lathe' && Array.isArray(a[0]) ? Math.max(...a[0].map(v => Math.hypot(v[0], v[1]))) : q.g === 'extrude' ? 14 : 10, ext = e0 * s + 1;
     R = Math.max(R, Math.hypot(q.p[0], q.p[2]) + ext); H = Math.max(H, q.p[1] + ext); lo = Math.min(lo, q.p[1] - ext); }
   R += pad; H += pad; return [-R, -(H * T3.CE + R * T3.SE), 2 * R, H * T3.CE + R * T3.SE * 2 - lo * T3.CE]; }
-function keyOf(tw) { return [tw.fam, tw.branch, Math.min(10, tw.level), tw.ultra ? 1 : 0, tw.hero ? 'h' + ((tw.hlvl || 1) >= 20 ? 3 : (tw.hlvl || 1) >= 10 ? 2 : (tw.hlvl || 1) >= 3 ? 1 : 0) + (tw.noPed ? 'n' : '') : '', ((IS.tiersOf ? IS.tiersOf(tw) : tw.tiers) || []).join('')].join('|'); }
+function keyOf(tw) { return [tw.fam, tw.branch, Math.min(10, tw.level), tw.ultra ? 1 : 0, tw.hero ? 'h' + ((tw.hlvl || 1) >= 20 ? 3 : (tw.hlvl || 1) >= 10 ? 2 : (tw.hlvl || 1) >= 3 ? 1 : 0) + (tw.noPed ? 'n' : '') : tw.btU ? 'fly' : '', ((IS.tiersOf ? IS.tiersOf(tw) : tw.tiers) || []).join('')].join('|'); }
 A.variant3 = function (tw, kpx) {
   if (!T3.init || !T3.init() || !F3[tw.fam]) return null;
   const key = keyOf(tw) + '@' + (kpx || KPX); let v = VAR.get(key); if (v) return v;
@@ -10999,7 +11391,7 @@ function drawProj0(c, p, G) {
 function bScreenAng(a) { return ORI ? Math.atan2(Math.cos(a) * Q, -Math.sin(a)) : Math.atan2(Math.sin(a) * Q, Math.cos(a)); }
 function spikeBall(c, x, y, r, col, rot, n) { c.save(); c.translate(x, y); c.rotate(rot); c.beginPath(); for (let k = 0; k < (n || 10) * 2; k++) { const a = k / ((n || 10) * 2) * TAU, q = k % 2 ? r * .62 : r; k ? c.lineTo(Math.cos(a) * q, Math.sin(a) * q) : c.moveTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); c.fillStyle = '#d8dee8'; c.fill(); c.strokeStyle = OL; c.lineWidth = 1.4; c.stroke(); c.restore(); orb(c, x, y, r * .62, col); }
 function drawBShot(c, s, G) {
-  const q = P(s.x, s.y), pr = Math.min(1, s.age * 4), z = s.beh === 'home' ? s.z : s.beh === 'boomer' || s.beh === 'kylie' || s.look === 'orbit' ? 16 : (s.z || 22) * (1 - pr) + 12 * pr, x = q.x, y = q.y - z, a = bScreenAng(s.ang), ux = Math.cos(a), uy = Math.sin(a), L = s.look;
+  const q = P(s.x, s.y), pr = Math.min(1, s.age * 4), z = s.beh === 'home' || s.beh === 'lob' || s.beh === 'fall' ? s.z : s.beh === 'boomer' || s.beh === 'kylie' || s.look === 'orbit' ? 16 : (s.z || 22) * (1 - pr) + 12 * pr, x = q.x, y = q.y - z, a = bScreenAng(s.ang), ux = Math.cos(a), uy = Math.sin(a), L = s.look;
   c.beginPath(); c.ellipse(q.x, q.y, 3.4, 1.7, 0, 0, TAU); c.fillStyle = 'rgba(0,0,0,.2)'; c.fill();
   const dart = (len, w, col, tip) => { c.beginPath(); c.moveTo(x - ux * len, y - uy * len); c.lineTo(x, y); c.strokeStyle = OL; c.lineWidth = w + 1.6; c.lineCap = 'round'; c.stroke(); c.strokeStyle = col; c.lineWidth = w; c.stroke(); poly(c, [[x + ux * 4, y + uy * 4], [x - uy * w * .9, y + ux * w * .9], [x + uy * w * .9, y - ux * w * .9]], tip, { lw: .8 }); };
   switch (L) {
@@ -11023,24 +11415,52 @@ function drawBShot(c, s, G) {
     case 'blade': case 'blade5': { c.save(); c.translate(x, y); c.rotate(a); poly(c, [[7, 0], [0, -2.6], [-6, 0], [0, 2.6]], L === 'blade5' ? '#ffffff' : '#c8d4e4', { lw: 1 }); c.restore(); if (L === 'blade5') glow(c, x, y, 6, '#e8f0ff', .5); return; }
     case 'frag': case 'shard': case 'pellet': { const col = L === 'shard' ? '#bff6ff' : L === 'pellet' ? '#ffcf5a' : '#ffd27a'; c.beginPath(); c.moveTo(x - ux * 5, y - uy * 5); c.lineTo(x, y); c.strokeStyle = col; c.lineWidth = 2; c.lineCap = 'round'; c.stroke(); return; }
     case 'glob': case 'glob5': case 'hose': { const col = s.fam === 'glue' && (IS.towerById(s.src) || {}).tiers && IS.towerById(s.src).tiers[0] >= 2 ? '#7ae84a' : '#d8f03a'; glow(c, x, y, 7, col, .5); c.beginPath(); c.ellipse(x, y, L === 'hose' ? 3.4 : 4.4, 3.4, a, 0, TAU); c.fillStyle = col; c.fill(); stroke(c, 1.1); c.beginPath(); c.arc(x - 1.2, y - 1.2, 1, 0, TAU); c.fillStyle = '#fff'; c.fill(); return; }
+    case 'shell': case 'shell4': case 'shell5': { const r = L === 'shell5' ? 6.4 : L === 'shell4' ? 5 : 3.8; orb(c, x, y, r, L === 'shell5' ? '#5a2a1a' : '#3a3f2a'); if (L === 'shell5') glow(c, x, y, r * 2.2, '#ff6a2a', .6); if (Math.random() < .5) part({ x: s.x, y: s.y, z, life: .4, size: 2, grow: 4, col: '#c8c4be', k: 'smoke', drag: 1 }); return; }
+    case 'pine': { orb(c, x, y, 4, '#e8b03a'); poly(c, [[x - 2, y - 4], [x, y - 8], [x + 2, y - 4]], '#5ab83a', { lw: .8 }); return; }
+    case 'icbm': { c.save(); c.translate(x, y); c.rotate(a); glow(c, -12, 0, 12, '#ff9a3a', 1); rr(c, -12, -3.4, 18, 6.8, 3); c.fillStyle = '#e8ecf2'; c.fill(); stroke(c, 1.3); poly(c, [[6, -3.4], [12, 0], [6, 3.4]], '#ff3a2a', { lw: .9 }); c.restore(); if (Math.random() < .9) part({ x: s.x, y: s.y, z, life: .6, size: 4, grow: 8, col: '#d8d4ce', k: 'smoke', drag: 1 }); return; }
+    case 'subdart': case 'subdart2': case 'subdart5': dart(8, 2, L === 'subdart5' ? '#ffe27a' : L === 'subdart2' ? '#ff9a5a' : '#c8d4e4', L === 'subdart2' ? '#ff5a2a' : '#5ac8ff'); return;
+    case 'grape': case 'grape2': orb(c, x, y, 2.4, L === 'grape2' ? '#ff7a2a' : '#8a3a8a'); if (L === 'grape2') glow(c, x, y, 6, '#ff7a2a', .7); return;
+    case 'bullet': c.beginPath(); c.moveTo(x - ux * 6, y - uy * 6); c.lineTo(x, y); c.strokeStyle = '#ffe08a'; c.lineWidth = 1.8; c.lineCap = 'round'; c.stroke(); return;
+    case 'laser': c.save(); c.globalCompositeOperation = 'lighter'; c.beginPath(); c.moveTo(x - ux * 14, y - uy * 14); c.lineTo(x, y); c.strokeStyle = '#ff3a8a'; c.lineWidth = 3.4; c.lineCap = 'round'; c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 1.2; c.stroke(); c.restore(); return;
+    case 'rocket': case 'mad': { const k = L === 'mad' ? 1.6 : .8; c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k); glow(c, -9, 0, 6, '#ffb04a', .9); rr(c, -8, -2.2, 12, 4.4, 2); c.fillStyle = L === 'mad' ? '#5a606c' : '#e8ecf2'; c.fill(); stroke(c, 1.1); poly(c, [[4, -2.2], [8, 0], [4, 2.2]], '#ff3a2a', { lw: .8 }); c.restore(); return; }
+    case 'dart3': case 'dart5': glow(c, x, y, 6, L === 'dart5' ? '#ffd23f' : '#5ab8ff', .6); dart(9, 2, L === 'dart5' ? '#ffe27a' : '#e8f4ff', '#5ab8ff'); return;
     default: orb(c, x, y, 3, '#d8dee8');
   }
 }
+function drawJet(c, x, y, ang, k, col, gold) { c.save(); c.translate(x, y); c.rotate(ang); c.scale(k, k);
+  poly(c, [[16, 0], [6, -3], [-2, -16], [-6, -16], [-3, -3], [-12, -3], [-15, -8], [-17, -8], [-16, 0], [-17, 8], [-15, 8], [-12, 3], [-3, 3], [-6, 16], [-2, 16], [6, 3]], col, { lw: 1.6 });
+  c.beginPath(); c.ellipse(5, 0, 4, 1.8, 0, 0, TAU); c.fillStyle = '#7ff4ff'; c.fill(); stroke(c, 1); if (gold) { c.fillStyle = '#ffd23f'; c.fillRect(-4, -12, 3, 8); c.fillRect(-4, 4, 3, 8); } glow(c, -18, 0, 6, '#ffb04a', .9); c.restore(); }
+function drawHeli(c, x, y, ang, k, col, t) { c.save(); c.translate(x, y); c.rotate(ang); c.scale(k, k);
+  rr(c, -22, -1.6, 14, 3.2, 1.5); c.fillStyle = sh(col, -.2); c.fill(); stroke(c, 1); poly(c, [[-23, -5], [-19, -5], [-19, 5], [-23, 5]], sh(col, -.3), { lw: .9 });
+  c.beginPath(); c.ellipse(0, 0, 11, 7, 0, 0, TAU); c.fillStyle = col; c.fill(); stroke(c, 1.6); c.beginPath(); c.ellipse(5, 0, 5, 4.4, 0, 0, TAU); c.fillStyle = '#7ff4ff'; c.fill(); stroke(c, 1);
+  c.restore(); c.save(); c.translate(x, y); c.globalAlpha = .55; c.beginPath(); c.ellipse(0, 0, 24 * k, 24 * k * Q, 0, 0, TAU); c.fillStyle = 'rgba(220,230,240,.25)'; c.fill(); c.globalAlpha = .9; c.strokeStyle = '#2a2e38'; c.lineWidth = 2.4 * k; for (let i = 0; i < 2; i++) { const a2 = t * 30 + i * Math.PI / 2; c.beginPath(); c.moveTo(-Math.cos(a2) * 24 * k, -Math.sin(a2) * 24 * k * Q); c.lineTo(Math.cos(a2) * 24 * k, Math.sin(a2) * 24 * k * Q); c.stroke(); } c.restore(); }
 function drawBTowerExtras(c, tw) { const s = tw.s; if (!s || !s.bt) return;
+  const mt = Math.max(...(tw.tiers || [0, 0, 0])), mp = [0, 1, 2].find(p => (tw.tiers || [])[p] >= 3), vcol = mp == null ? IS.FAM[tw.fam].color : ART.pathCol(tw.fam, mp), gold = mt >= 5;
+  if (tw.btU && s.unit) { const u = tw.btU, q = P(u.x, u.y), z = u.z || 50, sa = bScreenAng(u.ang || 0), k = .9 + mt * .08;
+    c.beginPath(); c.ellipse(q.x, q.y, 14 * k, 6 * k, 0, 0, TAU); c.fillStyle = 'rgba(0,0,0,.18)'; c.fill();
+    if (s.unit.k === 'plane') drawJet(c, q.x, q.y - z, sa, k * (s.atk.length > 2 && (tw.tiers || [])[2] >= 4 ? 1.7 : 1), gold ? '#e8ecf2' : vcol, gold); else drawHeli(c, q.x, q.y - z, bScreenAng(u.aim != null ? u.aim : u.ang || 0), k, gold ? '#c8a43a' : vcol, now); }
+  for (const a of s.atk) if (a.k === 'carrier') for (let j = 0; j < a.n; j++) { const p = btCarrierPosR(tw, a, j), q = P(p.x, p.y); c.beginPath(); c.ellipse(q.x, q.y, 6, 2.6, 0, 0, TAU); c.fillStyle = 'rgba(0,0,0,.15)'; c.fill(); if (tw.fam === 'heli') drawHeli(c, q.x, q.y - 40, bScreenAng(p.ang), .45, '#7a8a5a', now); else drawJet(c, q.x, q.y - 44, bScreenAng(p.ang), .5, '#9aa8c0', false); }
   const ob = s.atk.find(a => a.k === 'orbit'); if (ob) for (let j = 0; j < ob.n; j++) { const ang = (tw.btOrb || 0) + j * TAU / ob.n, R_ = ob.R * 4.3, q = P(tw.x + Math.cos(ang) * R_, tw.y + Math.sin(ang) * R_ * .92); glow(c, q.x, q.y - 18, 12, '#c8d4e4', .5); saw(c, q.x, q.y - 18, 8, now * 20, '#ffe27a'); }
   if (tw.btFanT > 0) { const q = P(tw.x, tw.y); glow(c, q.x, q.y - 30, 28, tw.btFanPl ? '#ff6ad8' : '#5ab8ff', .5 + .2 * Math.sin(now * 12)); }
   if (tw.btTurboT > 0) { const q = P(tw.x, tw.y); glow(c, q.x, q.y - 30, 26, '#ffb03a', .55 + .2 * Math.sin(now * 14)); }
   if (s.aura) { const q = P(tw.x, tw.y), r = s.aura.r * 4.3; c.save(); c.globalAlpha = .12 + .04 * Math.sin(now * 2); c.beginPath(); c.ellipse(q.x, q.y, r, r * Q, 0, 0, TAU); c.fillStyle = '#bff6ff'; c.fill(); c.globalAlpha = .4; c.setLineDash([5, 7]); c.lineDashOffset = -now * 20; c.strokeStyle = '#e8fbff'; c.lineWidth = 1.6; c.stroke(); c.restore(); }
 }
+function btCarrierPosR(t, a, j) { const R = (a.R || 30) * 4.3, th = IS.G.time * (a.w || 1.4) + j * TAU / a.n; return { x: t.x + Math.cos(th) * R, y: t.y + Math.sin(th) * R * .7, ang: th + 1.57 }; }
 const BTFX = {
+  btBeam(d) { const ray = d.look === 'ray', col = ray ? '#ff3a3a' : d.look === 'plasmab' ? '#ff6ad8' : '#ff3a8a'; vfx({ k: 'line', x1: d.x1, y1: d.y1, z1: d.z1 || MZH, x2: d.x2, y2: d.y2, z2: 10, col, w: ray ? 9 : 5, glow: true, life: d.life || .1 }); vfx({ k: 'line', x1: d.x1, y1: d.y1, z1: d.z1 || MZH, x2: d.x2, y2: d.y2, z2: 10, col: '#ffffff', w: ray ? 3 : 1.6, life: d.life || .1 }); },
+  btCash(d) { R.ftext(d.x, d.y, '+' + d.v + (d.lives ? '  ♥+' + d.lives : ''), '#ffd23f', 18, 80, true); burst(d.x, d.y, 40, 26, { sp: 120, up: 1.4, g: 400, life: 1.1, size: 3.2, col: ['#ffd23f', '#ffe88a'], k: 'coin', drag: .6, rot: 1, vr: 9 }); },
+  btNuke(d) { R.flash = d.big ? .9 : .5; R.flashCol = d.big ? '#fff2c8' : '#ffb03a'; shake = d.big ? 22 : 12; comic(d.t.x, d.t.y, d.big ? 'KA-BLAMMO!' : 'BOMBS AWAY!', '#ff8a2a'); for (const e of IS.G.enemies) if (Math.random() < .5) explosion(e.x, e.y, d.big ? 50 : 32, '#ff8a2a', 3, 6); },
+  btHook(d) { vfx({ k: 'line', x1: d.t.x, y1: d.t.y, z1: 30, x2: d.x, y2: d.y, z2: 30, col: '#c8d0dc', w: 2.4, life: .6 }); comic(d.x, d.y, 'GRAPPLED!', '#ffb03a'); },
+  btBoomAll(d) { for (const e of IS.G.enemies) if (!e.dead && Math.random() < .25) explosion(e.x, e.y, 26, '#ffb03a', 2, 6); shake = Math.max(shake, 4); },
   btHitscan(d) { const gold = d.look === 'sun' || d.look === 'golden', col = d.look === 'rifle' ? '#ffe8a0' : d.look === 'phantom' ? '#b8a8ff' : gold ? '#ffcf3a' : '#fff2c0'; vfx({ k: 'line', x1: d.x1, y1: d.y1, z1: d.z1 || MZH, x2: d.x2, y2: d.y2, z2: vhAt(d.x2, d.y2, 12), col, w: d.look === 'rifle' ? 2.2 : 1.4, glow: true, life: .08 });
     burst(d.x2, d.y2, vhAt(d.x2, d.y2, 12), d.crit ? 10 : 3, { sp: 100, up: .3, life: .25, size: 1.8, col: [col, '#fff'], k: 'spark' }); if (d.crit) R.ftext(d.x2, d.y2, 'CRIT!', '#ff5a3a', 12, 36); if (d.look === 'sun') burst(d.x2, d.y2, 10, 4, { sp: 60, up: .6, life: .5, size: 3, col: ['#ff7a2a', '#ffd23f'], k: 'glow' }); },
   btLine(d) { vfx({ k: 'rail', x1: d.x1, y1: d.y1, z1: d.z1 || MZH, x2: d.x2, y2: d.y2, z2: d.z1 || MZH, w: 4, col: '#ffcf3a', life: .35 }); shake = Math.max(shake, 3); },
-  btRing(d) { const big = d.look === 'ring5'; vfx({ k: 'ring', x: d.x, y: d.y, z: 14, r0: 10, r1: d.r, col: big ? '#ffe24a' : '#ff7a2a', w: big ? 7 : 5, life: .25 }); if (Math.random() < .5) burst(d.x, d.y, 10, 6, { sp: d.r * 2, up: .2, life: .3, size: 3, col: ['#ff7a2a', '#ffd23f'], k: 'glow' }); },
+  btRing(d) { if (d.look === 'sonar' || d.look === 'rad' || d.look === 'rad5' || d.look === 'gust' || d.look === 'rotor') { const col = d.look === 'sonar' ? '#7ff4ff' : d.look === 'gust' ? '#e8f0f8' : d.look === 'rotor' ? '#c8d0dc' : d.look === 'rad5' ? '#5ac8ff' : '#7ae84a'; vfx({ k: 'ring', x: d.x, y: d.y, z: 8, r0: 6, r1: d.r, col, w: d.look === 'rad' || d.look === 'rad5' ? 4 : 2.4, life: .35 }); return; }
+    const big = d.look === 'ring5'; vfx({ k: 'ring', x: d.x, y: d.y, z: 14, r0: 10, r1: d.r, col: big ? '#ffe24a' : '#ff7a2a', w: big ? 7 : 5, life: .25 }); if (Math.random() < .5) burst(d.x, d.y, 10, 6, { sp: d.r * 2, up: .2, life: .3, size: 3, col: ['#ff7a2a', '#ffd23f'], k: 'glow' }); },
   btFreeze(d) { vfx({ k: 'ring', x: d.x, y: d.y, z: 6, r0: 8, r1: d.r, col: '#e8fbff', w: 4, life: .4 }); vfx({ k: 'flash', x: d.x, y: d.y, z: 8, r: d.r * .8, col: '#bff6ff', life: .18 }); burst(d.x, d.y, 10, 14, { sp: d.r * 1.6, up: .3, life: .6, size: 2.6, col: ['#ffffff', '#bff6ff'], k: 'ice', g: 60 }); },
   btGlobal(d) { R.flash = .18; R.flashCol = '#d8f8ff'; for (const e of IS.G.enemies) if (!e.dead && Math.random() < .5) burst(e.x, e.y, 12, 3, { sp: 40, up: .4, life: .5, size: 2.4, col: ['#ffffff', '#bff6ff'], k: 'ice' }); },
   btBoom(d) { if (d.look === 'ice') { vfx({ k: 'ring', x: d.x, y: d.y, r0: 4, r1: d.r, col: '#e8fbff', w: 3, life: .35 }); burst(d.x, d.y, 10, 12, { sp: d.r * 2.4, up: .4, life: .6, size: 3, col: ['#ffffff', '#9ff0ff'], k: 'ice', g: 80 }); return; }
-    explosion(d.x, d.y, d.r, d.look === 'fire' ? '#ff5a2a' : '#ff8a2a', d.big ? 6 : 1, 6); if (d.big) { shake = Math.max(shake, 4); comic(d.x, d.y, 'BOOM!'); } },
+    explosion(d.x, d.y, Math.min(d.r, 42), d.look === 'fire' ? '#ff5a2a' : '#ff8a2a', d.big ? 6 : 1, 6); if (d.r > 42) { vfx({ k: 'ring', x: d.x, y: d.y, r0: d.r * .4, r1: d.r, col: '#ffd27a', w: 4, life: .3 }); vfx({ k: 'flash', x: d.x, y: d.y, z: 8, r: d.r * .8, col: '#fff2b0', life: .1 }); } if (d.big) { shake = Math.max(shake, 4); comic(d.x, d.y, 'BOOM!'); } },
   btMark(d) { vfx({ k: 'ring', x: d.x, y: d.y, z: 20, r0: 30, r1: 8, col: '#ff3a2a', w: 3, life: .5 }); R.ftext(d.x, d.y, 'MARKED', '#ff5a3a', 10, 40); },
   btGlue(d) { burst(d.x, d.y, 10, 4, { sp: 40, up: .3, life: .45, size: 2.6, col: ['#d8f03a', '#a8c82a'], k: 'glow', g: 100 }); },
   btSplat(d) { vfx({ k: 'ring', x: d.x, y: d.y, r0: 4, r1: d.r, col: '#d8f03a', w: 3, life: .3 }); burst(d.x, d.y, 10, 8, { sp: d.r * 2, up: .5, life: .5, size: 3, col: ['#d8f03a', '#a8c82a'], k: 'glow', g: 200 }); },
@@ -11741,6 +12161,7 @@ R.draw = function (t, dt, ui) {
   if (R.flash > 0) { R.flash -= dt; c.fillStyle = rgba(R.flashCol || '#ffffff', Math.max(0, R.flash) * .7); c.fillRect(0, 0, cv.width / dpr, cv.height / dpr); }
   for (const e of G.enemies) {
     if (IS.isHidden(e)) continue;
+    if (!e.boss && !(e.D && e.D.boss)) continue; // BTD6: machines show their layers, only bosses get a health bar
     if (!(e.hp < e.maxHp || e.shield > 0 || e.boss || e.elite || e.burn || e.stunT > 0 || e.frozenT > 0)) continue;
     const top = (e._z || 0) + (e.boss ? (e.type === 'boss2' ? 80 : 66) : e.r * 2.6 + 10), sp = R.toScreen(e.x, e.y, top);
     const bw = Math.max(18, Math.min(64, e.r * 2.4 * s)), bx = sp.x - bw / 2, by = sp.y;
@@ -12169,7 +12590,7 @@ function bufs() { if (NB) return NB; const sr = ac.sampleRate, n = sr * 2; const
 function vEnv(g, t, a, peak, dec, hold) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); if (hold) g.gain.setValueAtTime(peak, t + a + hold); g.gain.exponentialRampToValueAtTime(0.0001, t + a + (hold || 0) + dec); }
 let CUR = null;
 function dest(o) { bufs(); if (CUR) { if (o && o.dist) { if (!CUR.d) { CUR.d = ac.createWaveShaper(); CUR.d.curve = DIST.curve; CUR.d.connect(CUR.g); } return CUR.d; } return CUR.g; } return o && o.dist ? DIST : FIREG; }
-const NORM = {"dart:b":6.31,"dart:0":0.6,"dart:1":5.73,"dart:2":5.56,"boomer:b":7.2,"boomer:0":8.64,"boomer:1":6.17,"boomer:2":0.72,"bomb:b":0.57,"bomb:0":0.43,"bomb:1":0.69,"bomb:2":0.49,"tack:b":5.3,"tack:0":4.72,"tack:1":7.29,"tack:2":2.94,"ice:b":9,"ice:0":4.22,"ice:1":7.39,"ice:2":0.58,"glue:b":9,"glue:0":7.8,"glue:1":9,"glue:2":0.84,"gunner:b":1.28,"gunner:0":1.16,"gunner:1":0.97,"gunner:2":0.79,"ballistic:b":1.15,"ballistic:0":0.95,"ballistic:1":2.3,"ballistic:2":0.75,"energy:b":5.21,"energy:0":2.67,"energy:1":2.82,"energy:2":4.74,"missile:b":5.07,"missile:0":0.77,"missile:1":9,"missile:2":4.67,"cryo:b":5.88,"cryo:0":5.88,"cryo:1":2.13,"cryo:2":9,"drone:b":2.07,"drone:0":2.04,"drone:1":0.89,"drone:2":9,"flame:b":3.57,"flame:0":5.59,"flame:1":4.85,"flame:2":0.79,"scatter:b":1.14,"scatter:0":0.75,"scatter:1":1.03,"scatter:2":1.2,"sonic:b":0.83,"sonic:0":0.72,"sonic:1":3.72,"sonic:2":8.89,"mines:b":9,"mines:0":9,"mines:1":9,"mines:2":9,"gauss:b":1.09,"gauss:0":0.82,"gauss:1":1.13,"gauss:2":0.96,"chrono:b":9,"chrono:0":1.99,"chrono:1":6.71,"chrono:2":9,"salvage:b":2.18,"salvage:0":5.79,"salvage:1":3.72,"salvage:2":0.75,"orbital:b":8.83,"orbital:0":3.12,"orbital:1":0.77,"orbital:2":4.68,"photon:b":9,"photon:0":7.2,"photon:1":6.82,"photon:2":0.81,"harpoon:b":3.97,"harpoon:0":3.73,"harpoon:1":2.96,"harpoon:2":9,"acid:b":6.86,"acid:0":8.57,"acid:1":0.8,"acid:2":7.88,"storm:b":1.35,"storm:0":1.32,"storm:1":9,"storm:2":7.72,"needle:b":9,"needle:0":8.63,"needle:1":8.19,"needle:2":6.39,"aegis:b":3.7,"aegis:0":3.6,"aegis:1":0.79,"aegis:2":9,"welder:b":9,"welder:0":9,"welder:1":3.01,"welder:2":4.42,"disc:b":9,"disc:0":9,"disc:1":6.06,"disc:2":5.76,"void:b":2.11,"void:0":2.06,"void:1":2.74,"void:2":0.79,"hive:b":9,"hive:0":9,"hive:1":5.1,"hive:2":7.26,"meteor:b":8.94,"meteor:0":0.8,"meteor:1":4.98,"meteor:2":3.07,"command:b":2.13,"command:0":9,"command:1":9,"command:2":0.79};
+const NORM = {"sniper:b":1.13,"sniper:0":0.75,"sniper:1":1.09,"sniper:2":1.29,"sub:b":7.54,"sub:0":5.4,"sub:1":6.82,"sub:2":7.54,"bucc:b":6.29,"bucc:0":1.85,"bucc:1":0.61,"bucc:2":9,"ace:b":7.35,"ace:0":7.65,"ace:1":0.83,"ace:2":3.04,"heli:b":6.43,"heli:0":1.88,"heli:1":0.85,"heli:2":6.29,"mortar:b":0.54,"mortar:0":0.44,"mortar:1":0.53,"mortar:2":0.54,"dartling:b":1.81,"dartling:0":5.4,"dartling:1":5.07,"dartling:2":1.14,"dart:b":6.31,"dart:0":0.6,"dart:1":5.73,"dart:2":5.56,"boomer:b":7.2,"boomer:0":8.64,"boomer:1":6.17,"boomer:2":0.72,"bomb:b":0.57,"bomb:0":0.43,"bomb:1":0.69,"bomb:2":0.49,"tack:b":5.3,"tack:0":4.72,"tack:1":7.29,"tack:2":2.94,"ice:b":9,"ice:0":4.22,"ice:1":7.39,"ice:2":0.58,"glue:b":9,"glue:0":7.8,"glue:1":9,"glue:2":0.84,"gunner:b":1.28,"gunner:0":1.16,"gunner:1":0.97,"gunner:2":0.79,"ballistic:b":1.15,"ballistic:0":0.95,"ballistic:1":2.3,"ballistic:2":0.75,"energy:b":5.21,"energy:0":2.67,"energy:1":2.82,"energy:2":4.74,"missile:b":5.07,"missile:0":0.77,"missile:1":9,"missile:2":4.67,"cryo:b":5.88,"cryo:0":5.88,"cryo:1":2.13,"cryo:2":9,"drone:b":2.07,"drone:0":2.04,"drone:1":0.89,"drone:2":9,"flame:b":3.57,"flame:0":5.59,"flame:1":4.85,"flame:2":0.79,"scatter:b":1.14,"scatter:0":0.75,"scatter:1":1.03,"scatter:2":1.2,"sonic:b":0.83,"sonic:0":0.72,"sonic:1":3.72,"sonic:2":8.89,"mines:b":9,"mines:0":9,"mines:1":9,"mines:2":9,"gauss:b":1.09,"gauss:0":0.82,"gauss:1":1.13,"gauss:2":0.96,"chrono:b":9,"chrono:0":1.99,"chrono:1":6.71,"chrono:2":9,"salvage:b":2.18,"salvage:0":5.79,"salvage:1":3.72,"salvage:2":0.75,"orbital:b":8.83,"orbital:0":3.12,"orbital:1":0.77,"orbital:2":4.68,"photon:b":9,"photon:0":7.2,"photon:1":6.82,"photon:2":0.81,"harpoon:b":3.97,"harpoon:0":3.73,"harpoon:1":2.96,"harpoon:2":9,"acid:b":6.86,"acid:0":8.57,"acid:1":0.8,"acid:2":7.88,"storm:b":1.35,"storm:0":1.32,"storm:1":9,"storm:2":7.72,"needle:b":9,"needle:0":8.63,"needle:1":8.19,"needle:2":6.39,"aegis:b":3.7,"aegis:0":3.6,"aegis:1":0.79,"aegis:2":9,"welder:b":9,"welder:0":9,"welder:1":3.01,"welder:2":4.42,"disc:b":9,"disc:0":9,"disc:1":6.06,"disc:2":5.76,"void:b":2.11,"void:0":2.06,"void:1":2.74,"void:2":0.79,"hive:b":9,"hive:0":9,"hive:1":5.1,"hive:2":7.26,"meteor:b":8.94,"meteor:0":0.8,"meteor:1":4.98,"meteor:2":3.07,"command:b":2.13,"command:0":9,"command:1":9,"command:2":0.79};
 function playFire(key, tier, out) { bufs(); const g = ac.createGain(); g.gain.value = (NORM[key] || 1) * (.85 + tier * .05); g.connect(out || FIREG); CUR = { g }; try { SND2[key](tier); } finally { CUR = null; } }
 // oscillator voice: frequency sweep, optional FM/vibrato and filter
 function O(type, f0, f1, dur, vol, dl, o) { o = o || {}; const t = ac.currentTime + (dl || 0), os = ac.createOscillator(), g = ac.createGain(); os.type = type; os.frequency.setValueAtTime(f0, t); if (f1 && f1 !== f0) os.frequency[o.lin ? 'linearRampToValueAtTime' : 'exponentialRampToValueAtTime'](Math.max(20, f1), t + (o.sweep || dur));
@@ -12217,6 +12638,13 @@ const AR = {
   horn: (s, f) => { const k = K(s); [1, 1.5, 2].forEach((r, i) => O('sawtooth', f * r, f * r, .32 + s * .04, (.05 - i * .012) * k, i * .01, { lp: [900, 2200], a: .03, vib: [5, 2] })); }
 };
 const SND2 = {
+  'sniper:b': s => AR.gun(s + 1, 1800, .7), 'sniper:0': s => { AR.gun(s + 2, 1200, .55); AR.boom(0, 160); }, 'sniper:1': s => { AR.gun(s + 1, 1700, .7); AR.bell(0, 2400); }, 'sniper:2': s => AR.gun(s, 2400, .9),
+  'sub:b': s => { AR.whoosh(0, 1200, 2800, .1); AR.bubble(0); }, 'sub:0': s => AR.pulse(s, 220), 'sub:1': s => { AR.whoosh(s, 500, 2000, .3); AR.bubble(0); }, 'sub:2': s => { AR.whoosh(0, 1500, 3000, .08); AR.whoosh(0, 1700, 3200, .08); },
+  'bucc:b': s => { AR.whoosh(0, 1300, 3000, .1); AR.clank(0, 700); }, 'bucc:0': s => AR.mg(s, 1.2), 'bucc:1': s => { AR.boom(s, 90); AR.clank(0, 300); }, 'bucc:2': s => { AR.whoosh(0, 1300, 3000, .1); AR.tick(2600); },
+  'ace:b': s => { for (let i = 0; i < 2; i++) AR.whoosh(0, 1600 + i * 300, 3600, .08); }, 'ace:0': s => { AR.whoosh(s, 600, 2400, .25); }, 'ace:1': s => { AR.whistle(s, 2000, 700, .35); AR.thump(0, 70); }, 'ace:2': s => AR.mg(s, 1.4),
+  'heli:b': s => { AR.whoosh(0, 1500, 3200, .08); AR.clank(0, 900); }, 'heli:0': s => AR.mg(s, 1.1), 'heli:1': s => { AR.whoosh(0, 1500, 3200, .08); AR.thump(0, 90); }, 'heli:2': s => { AR.whoosh(0, 1800, 3600, .07); AR.clank(0, 1100); },
+  'mortar:b': s => { AR.thump(s + 1, 70); AR.whoosh(0, 300, 900, .3); }, 'mortar:0': s => { AR.thump(s + 2, 55); AR.boom(0, 80); }, 'mortar:1': s => { for (let i = 0; i < 2; i++) AR.thump(s, 80 + i * 10); }, 'mortar:2': s => { AR.thump(s + 1, 65); AR.flame(0); },
+  'dartling:b': s => AR.mg(0, 1.6), 'dartling:0': s => AR.laser(s, 1800, 500, 'sawtooth'), 'dartling:1': s => AR.whoosh(s, 700, 2400, .2), 'dartling:2': s => { AR.gun(s + 1, 1400, .7); },
   'dart:b': s => { AR.whoosh(0, 1400, 3200, .1); AR.clank(0, 1400); AR.tick(2200); }, 'dart:0': s => { AR.thump(s, 70); AR.whoosh(s, 400, 1200, .3); AR.clank(0, 380); }, 'dart:1': s => { for (let i = 0; i < 3; i++) AR.whoosh(0, 1500 + i * 300, 3400, .08); }, 'dart:2': s => { AR.clank(s, 900); AR.whoosh(s, 2400, 5200, .08); O('sine', 1800, 900, .06, .08, 0); },
   'boomer:b': s => AR.whoosh(s, 700, 1800, .3), 'boomer:0': s => { AR.saw(s, 900); AR.whoosh(0, 900, 2200, .25); }, 'boomer:1': s => { AR.whoosh(0, 1100, 2600, .12); AR.clank(0, 600); }, 'boomer:2': s => { AR.whoosh(s, 500, 1300, .35); AR.thump(Math.min(2, s), 80); },
   'bomb:b': s => AR.boom(s, 110), 'bomb:0': s => { AR.boom(s + 1, 70); AR.thump(s, 50); }, 'bomb:1': s => { AR.whoosh(s, 400, 1800, .3); AR.boom(Math.max(0, s - 2), 100); }, 'bomb:2': s => { AR.boom(s, 100); for (let i = 0; i < 3; i++) AR.thump(0, 130 + i * 20); },
@@ -12747,7 +13175,7 @@ function renderPanel(force) {
     const t = selTower(); if (!t) return closePanel();
     const s = t.s, F = IS.FAM[t.fam], L = t.level, cost = L === 3 ? null : IS.upgradeCost(t);
     const specCosts = L === 3 ? F.branches.map((b, i) => IS.costOf(t.fam, i, 4)) : [];
-    const ud = IS.ultraDef(t), ucost = IS.ultraCost(t);
+    const ud = IS.ultraDef(t) || { col: ART.pathCol(t.fam, t.branch), name: IS.towerName(t), desc: '', trait: '', tdesc: '', p: {} }, ucost = IS.ultraCost(t);
     sig = ['t', t.id, L, t.branch, t.prio, UI.specPick, UI.sellArm > performance.now() ? 1 : 0, cost != null && G.credits >= cost ? 1 : 0, specCosts.map(c => G.credits >= c ? 1 : 0).join(''), t.disabledT > 0 ? 1 : 0, Math.round(t.buffD * 100) + Math.round(t.buffR * 100), UI.rally ? 1 : 0, Math.round((t.earned || t.dmgDealt) / 300), Math.floor(t.xp), t.kills, t.ultra ? 1 : 0, ucost && G.credits >= ucost ? 1 : 0, t.odT > 0 || t.empT > 0 ? 1 : 0, Math.ceil(t.ultT), Math.round((t.sg || 0) * 10), t.inferno > 0 ? 1 : t.vent > 0 ? 2 : 0, t.cap ? 1 : 0, t.sub || t.cosmic ? '' : IS.tierCode(t), UI.tinfo ? 1 : 0, Math.round(Math.log2(1 + (t.dmgDealt || 0)) * 4), t.prio, t.sub || t.cosmic ? '' : [0, 1, 2].map(p => IS.tiersOf(t)[p] < 5 && G.credits >= IS.tierCost(t, p) ? 1 : 0).join(''), G.towers.length].join('|');
     if (!force && sig === UI.sig) return;
     const name = t.ultra ? ud.name : IS.towerName(t), RK = IS.RANKS[t.rank], nextRank = IS.RANKS[t.rank + 1];
@@ -14035,7 +14463,7 @@ function renderTut() { document.getElementById('app').classList.toggle('tutOn', 
 PROF.tips = PROF.tips || {};
 const TIPS = {
   air: ['Flying machines', 'Air units ignore the road. Only towers marked "Air" can hit them: check a tower\'s Targets stat.'],
-  cloak: ['Cloaked machines', 'Stealth units turn invisible. Energy Tower L2+, Gauss L3+ and Interceptors can detect them.'],
+  cloak: ['Cloaked machines', 'Cloaked machines can only be hit by towers that see cloak: Spike Sentry Thermal Sight, Longshot Thermal Scope, Sky Frigate Lookout Mast, Strike Jet Spy Plane, Gunship Heli Thermal Imaging or a Submerged Hover Sub.'],
   elite: ['Elite machines', 'Strong towers make the machines adapt. Elites carry an extra trait shown by the colored ring and icon.'],
   resist: ['Resistances', 'Some machines resist a damage type. Tap the wave counter to see what each wave resists, and mix damage types.'],
   boss: ['Boss incoming', 'Bosses have phases: at 66% health they shield allies and call an escort, at 33% they disable your strongest towers.'],
