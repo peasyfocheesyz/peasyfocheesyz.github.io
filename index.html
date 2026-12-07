@@ -1023,6 +1023,28 @@ body.portrait #rot{display:flex}
 .bpown,.bpnx{min-height:0;overflow:hidden}
 .bpown canvas,.bpnx canvas{flex:1 1 auto;min-height:0!important;max-height:clamp(36px,calc((100vh - 200px) / 4.2),88px)!important;height:auto!important}
 
+/* ===== HOME 2.0: logo, BTD6-style big PLAY, a clean button row ===== */
+.hub2 .hlogo{display:none!important}
+.hub2 .hvig{position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(10,20,40,.35) 100%),linear-gradient(rgba(0,0,0,0) 70%,rgba(10,20,30,.35))}
+.hlogo2{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%) rotate(-2.5deg);z-index:2;display:flex;flex-direction:column;align-items:center;pointer-events:none;line-height:.82;filter:drop-shadow(0 5px 0 rgba(0,0,0,.4)) drop-shadow(0 0 18px rgba(90,255,232,.35))}
+.hlogo2 span{display:inline-block;font-family:var(--disp);letter-spacing:2px;line-height:1;-webkit-text-stroke:8px #0e0a08;paint-order:stroke fill}
+.hl1 span{font-size:clamp(24px,8.4vh,60px);color:#ffd23f;text-shadow:0 -2px 0 #fff6c0,0 3px 0 #e8901a}
+.hl2 span{font-size:clamp(32px,11.5vh,86px);margin-top:-6px;color:#5affe8;text-shadow:0 -2px 0 #e8fffb,0 4px 0 #129ab8;transform:rotate(1deg)}
+.hl3{margin-top:4px;font-family:var(--disp);font-size:clamp(9px,2.4vh,16px);letter-spacing:4px;color:#fff;background:linear-gradient(#e8402e,#a01a10);border:3px solid #0e0a08;border-radius:10px;padding:1px 12px;-webkit-text-stroke:3px #0e0a08;paint-order:stroke fill;transform:rotate(2deg)}
+.hub2 .hrow{position:absolute;left:clamp(8px,2vw,24px);bottom:max(8px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:clamp(4px,1.4vw,18px);z-index:2;max-width:calc(100% - clamp(150px,34vh,260px))}
+.hub2 .hrow .rbtn.big .rico{width:clamp(52px,15vh,96px);height:clamp(52px,15vh,96px)}
+.hub2 .hrow .rlab{font-size:clamp(10px,2.6vh,17px)}
+.hub2 .playw{position:absolute;right:clamp(10px,2.4vw,30px);bottom:max(10px,env(safe-area-inset-bottom));z-index:3}
+.hplay{position:relative;display:flex;align-items:center;gap:6px;padding:0 clamp(14px,3vh,24px) 0 clamp(18px,4vh,32px);height:clamp(64px,22vh,128px);min-width:clamp(150px,40vh,280px);border:5px solid #0e0a08;border-radius:clamp(18px,5vh,32px);cursor:pointer;
+  background:linear-gradient(#b8ff7a 0%,#6ad83a 45%,#3aa81a 55%,#2a8a1a 100%);box-shadow:inset 0 6px 0 rgba(255,255,255,.45),inset 0 -8px 0 rgba(0,0,0,.25),0 0 0 5px #ffd23f,0 0 0 9px #0e0a08,0 8px 0 9px rgba(0,0,0,.35)}
+.hplay .hpt,.hplay svg{animation:hplayp 1.6s ease-in-out infinite}
+.hplay .hpt{font-family:var(--disp);font-size:clamp(28px,10vh,62px);color:#fff;-webkit-text-stroke:7px #14301a;paint-order:stroke fill;letter-spacing:2px}
+.hplay svg{width:clamp(34px,11vh,70px);height:clamp(34px,11vh,70px);filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+.hplay:active{transform:scale(.95)}
+@keyframes hplayp{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.hub2 .hres{position:absolute;bottom:calc(100% + 14px);right:0;white-space:nowrap}
+@media (max-height:430px){.hlogo2{top:8px}.hub2 .htop{top:4px}.hub2 .hleft{top:66px}}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#10295a">
@@ -3033,7 +3055,7 @@ BT.dart = { pcol: ['#ff6a3a', '#ff6ad8', '#7ae84a'], name: 'Spike Sentry', cat: 
      P('Plasma Squad', 45000, 'Squad grows to 20 units that fire plasma: +1 damage, +3 pierce, double speed, pops everything.', (s, T) => { s.abil = { name: 'Plasma Squad', cd: 50, dur: 15, fx: 'fan', n: 20, plasma: 1, col: '#ff6ad8' }; })],
     [P('Long Optics', 90, 'Range +25% and spikes fly further.', (s, T) => { s.range += 8; A0(s).life *= 1.35; }),
      P('Thermal Sight', 200, 'Range +50%, faster spikes, and sees cloaked machines.', (s, T) => { s.range += 8; const a = A0(s); a.spd *= 1.1667; a.life *= 1.1; s.camo = 1; }),
-     P('Rail Crossbow', 575, 'Fires rail bolts: 3 damage, 4 pierce (more with path 1), longer range.', (s, T) => { const a = A0(s); s.range += 12; a.dmg = 3; a.pierce = 4 + (T[0] >= 1 ? 3 : 0) + (T[0] >= 2 ? 5 : 0); a.spd *= 1.1; a.look = 'bolt'; }),
+     P('Rail Crossbow', 575, 'Fires rail bolts: 3 damage, 4 pierce (more with path 1), longer range.', (s, T) => { const a = A0(s); s.range += 12; a.dmg = 3; a.pierce = 3 + (T[0] >= 1 ? 2 : 0) + (T[0] >= 2 ? 2 : 0); a.spd *= 1.1; a.look = 'bolt'; }),
      P('Marksman Core', 2050, 'Every 10th shot crits for 50. 6 damage, fires twice as fast.', (s, T) => { const a = A0(s); a.dmg = 6; a.cd = .475; a.spd *= 1.33; a.life *= .75; a.crit = { every: 10, dmg: 50 }; }),
      P('Rail Master', 21500, 'Range 80, 8 damage, 4x speed, crits every 5th shot for 80. Pops everything.', (s, T) => { const a = A0(s); a.pierce += 4; s.range = Math.max(s.range, 80); a.cd = .2375; a.dmg = 8; a.type = 'normal'; a.crit = { every: 5, dmg: 80 }; a.look = 'bolt5'; })]
   ] };
@@ -3562,6 +3584,18 @@ for (const k of ORDER) { const B = BT[k];
     branches: B.paths.map((p, i) => ({ name: p[2].name, key: 'p' + i, mul: 1, levels: [], desc: p[2].desc, col: (B.pcol || ['#ff7a3a', '#3ab8ff', '#7ae84a'])[i] })) };
   D.TCAT[k] = B.cat; }
 })(typeof window !== 'undefined' ? window : globalThis);
+/* ---------------- BTD6 standard rounds 1-100, mapped to Iron Sentinel machines ---------------- */
+(function (root) {
+const D = root.IS_DATA;
+const MAPT = { red: 'scrapper', blue: 'lrunner', green: 'lsprinter', yellow: 'zipper', pink: 'overclock', black: 'bunker', white: 'frostbot', purple: 'insulated', lead: 'tungsten', zebra: 'hazard', rainbow: 'prism', ceramic: 'ceramite', moab: 'hauler', bfb: 'ltitan', zomg: 'omega', ddt: 'spectre', bad: 'dreadnought' };
+const R = `20 red|35 red|10 red,5 blue,15 red|25 red,18 blue,10 red|12 blue,5 red,15 blue|4 green,15 red,15 blue|10 blue,5 green,20 red,10 blue|20 blue,2 green,10 red,12 green|30 green|60 blue,20 blue,22 blue|3 yellow,12 green,10 blue,10 red|10 green,15 blue,5 yellow|50 blue,23 green|18 red,5 blue,5 green,4 yellow,31 red,10 blue,5 green,5 yellow|20 red,15 blue,12 green,10 yellow,5 pink|20 green,20 green,8 yellow|12 r:yellow|60 green,20 green|10 green,5 r:yellow,15 pink,4 yellow|6 black|40 yellow,10 pink,4 pink|16 white|7 black,7 white|1 c:green,20 blue|25 r:yellow,10 purple|23 pink,4 zebra|100 red,60 blue,45 green,45 yellow|6 lead|50 yellow,15 r:yellow|9 lead|8 black,8 white,8 zebra,2 r:zebra|15 black,20 white,10 purple|20 c:red,13 c:yellow|160 yellow,6 zebra|25 white,5 rainbow,35 pink,30 black|40 pink,10 cr:green,40 pink,10 cr:green,60 pink|25 black,25 white,15 lead,10 zebra,7 c:white|17 white,42 pink,14 lead,10 zebra,2 ceramic|10 black,10 white,20 zebra,18 rainbow,2 r:rainbow|1 moab|60 black,60 zebra|6 r:rainbow,5 c:rainbow|10 rainbow,7 ceramic|50 zebra|25 rainbow,10 c:purple,180 pink,4 f:lead|6 f:ceramic|12 ceramic,70 c:pink|40 r:pink,30 cr:purple,40 rainbow,3 f:ceramic|343 green,20 rainbow,18 ceramic,20 zebra,10 r:rainbow|2 moab,8 f:lead,20 red,20 ceramic|15 c:ceramic,10 r:rainbow|25 rainbow,2 moab,10 ceramic|80 c:pink,3 moab|35 ceramic,2 moab|45 ceramic,1 moab|40 c:rainbow,1 moab|4 moab,40 rainbow|5 moab,15 ceramic,10 f:ceramic|20 ceramic,50 c:lead,10 r:ceramic|1 bfb|150 r:zebra,5 moab|250 purple,5 moab,2 f:moab,15 cr:rainbow|75 lead,122 ceramic|6 moab,3 f:moab|100 zebra,70 rainbow,50 ceramic,3 moab,2 bfb|8 moab,3 f:moab|8 moab,13 fcr:ceramic|4 moab,1 bfb|40 f:lead,40 r:black,50 ceramic|200 rainbow,120 cr:white,4 moab|30 ceramic,10 moab|38 r:ceramic,2 bfb|8 moab,2 bfb|50 ceramic,25 fcr:ceramic,1 bfb,60 f:ceramic|7 bfb,14 lead,14 f:lead,3 f:moab|60 r:ceramic|11 moab,5 bfb|150 rainbow,75 ceramic,1 bfb,80 purple,72 c:ceramic|500 r:rainbow,4 bfb,2 f:bfb|1 zomg|17 bfb|10 bfb,5 f:bfb|40 ceramic,40 r:ceramic,40 f:ceramic,30 moab|50 moab,10 bfb|2 zomg|5 f:bfb|4 zomg|8 bfb,18 moab,2 zomg|20 f:moab,8 f:bfb|50 fcr:lead,3 ddt|100 f:ceramic,20 bfb|50 f:moab,4 zomg|10 f:bfb,6 ddt|25 bfb,6 zomg|500 cr:purple,250 fcr:lead,50 f:moab,30 ddt|30 bfb,40 f:moab,6 zomg|2 f:zomg|30 f:bfb,8 zomg|60 moab,9 f:ddt|1 bad`;
+const GAP = { moab: 2.2, bfb: 4, zomg: 6, ddt: 1.4, bad: 1 };
+D.BROUNDS = R.split('|').map((rd, i) => { let t = 0; const g = [];
+  for (const part of rd.split(',')) { const m = /^(\d+) (?:([fcr]+):)?([a-z]+)$/.exec(part.trim()); if (!m) continue; const n = +m[1], mods = m[2] || '', k = m[3], big = !!GAP[k];
+    const gap = big ? GAP[k] : n > 200 ? .06 : n > 100 ? .12 : n > 50 ? .22 : n > 25 ? .4 : n > 10 ? .6 : .9;
+    g.push([MAPT[k], n, gap, t, 'x', mods]); t += Math.min(20, n * gap) * .65 + .5; }
+  return { g, tip: '' }; });
+})(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
 <script>
@@ -3757,6 +3791,8 @@ const WORLD = ['leviathan', 'hivequeen', 'titan'];
 function getWave(n) {
   if (G && G.exp) { const ex = G.exp, W0 = genWave(n + ex.offset), W_ = { tip: W0.tip, g: W0.g.slice() }; if (n === ex.len && ex.boss) { W_.g.push([ex.boss, 1, 1, 4, 'x']); W_.boss = ex.boss; W_.tip = 'WORLD BOSS: ' + ENEMY[ex.boss].name + '. ' + TRAITS[ENEMY[ex.boss].traits[1]]; } return W_; }
   const FP = G && G.rules && G.rules.btd && n > 100;
+  const BR = G && G.rules && G.rules.btd && !G.rules.alt && DATA.BROUNDS && n <= DATA.BROUNDS.length ? DATA.BROUNDS[n - 1] : null;
+  if (BR) return { tip: BR.tip, g: BR.g.map(x => x.slice()) };
   if (n > WAVES.length && n % 25 === 0 && !FP) { const W0 = genWave(n), b = WORLD[(n / 25 - 1) % 3]; return { tip: 'WORLD BOSS: ' + ENEMY[b].name, boss: b, g: W0.g.concat([[b, 1, 1, 5, 'x']]) }; }
   let base = FP ? freeplayWave(n) : G && G.rules && G.rules.alt ? altWave(n) : n <= WAVES.length ? WAVES[n - 1] : genWave(n); const th = MAP && MAP.theme;
   if (DATA.WAVES_LAYERED) { if (base.g.some(x => /^BOSS_/.test(x[0]))) { const mi = Math.max(0, MAPS.indexOf(MAP)), B = DATA.LBOSSES, bk = MAP.final ? { BOSS_A: 'leviathan', BOSS_B: 'titan' } : { BOSS_A: B[mi % B.length], BOSS_B: B[(mi + 3) % B.length] }; base = { tip: base.tip, boss: null, g: base.g.map(x => bk[x[0]] ? [bk[x[0]]].concat(x.slice(1)) : x) }; const b = base.g.find(x => ENEMY[x[0]].boss); base.boss = b[0]; base.tip = 'BOSS: ' + ENEMY[b[0]].name + '! ' + (TRAITS[b[0]] || ''); } return base; }
@@ -5009,7 +5045,9 @@ function btFireOnce(t, a, i) {
   if (k === 'carrier') { let any = false; for (let j = 0; j < a.n; j++) { const p = btCarrierPos(t, a, j), R = (a.pr || 40) * RSU; let best = null, bd = R; for (const e of G.enemies) { if (e.dead || !btSees(t, e)) continue; const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < bd) { bd = d; best = e; } } if (!best) continue; any = true; const ang = Math.atan2(best.y - p.y, best.x - p.x); btShot(t, a.dart, p.x, p.y, ang).z = 50; if (a.missile && best.D.big && Math.random() < .3) G.bshots.push({ id: nid(), src: t.id, a: a.missile, x: p.x, y: p.y, vx: 0, vy: 0, ang, life: 4, pierce: 1, r: 6, look: 'missile', beh: 'home', tgt: best.id, hit: new Map(), spd: 500, fam: t.fam, z: 50 }); } return any; }
   if (k === 'shove') { const o = btOrigin(t, a), R = btRange(t, a); let any = false; for (const e of G.enemies) { if (e.dead || !e.D.big || e.D.boss || Math.hypot(e.x - o.x, e.y - o.y) > R) continue; any = true; btKnock(e, a.push * (e.type === 'hauler' ? 1 : .5)); if (a.dmg) btHit(t, a, e, 1); } return any; }
   const tg = btTargets(t, a, 1, a.range >= 999 ? 1e5 : undefined); if (!tg.length) return false; const e = tg[0], o = btOrigin(t, a);
-  const ang0 = Math.atan2(e.y - o.y, e.x - o.x); if (o === t) t.ang = ang0; else o.aim = ang0; t.recoil = 1; t.fires = (t.fires || 0) + 1; t.btn[i] = (t.btn[i] || 0) + 1;
+  let ax = e.x, ay = e.y; // lead the target: aim where it will be when the shot arrives
+  if ((k === 'proj' || k === 'boomer' || k === 'kylie' || k === 'shotgun') && e.route && !a.seek) { const sp = (a.spd || 300) * RSU, d0 = Math.hypot(e.x - o.x, e.y - o.y), tt = k === 'boomer' ? (Math.PI * .45 * Math.min((a.dist || 53) * RSU, d0) / sp + .1) : d0 / sp; const q = routePoint(e.route, Math.min(e.route.len, e.d + (effSpeed(e) || 0) * tt), e); ax = q.x; ay = q.y; }
+  e._ax = ax; e._ay = ay; const ang0 = Math.atan2(ay - o.y, ax - o.x); if (o === t) t.ang = ang0; else o.aim = ang0; t.recoil = 1; t.fires = (t.fires || 0) + 1; t.btn[i] = (t.btn[i] || 0) + 1;
   const m0 = o === t ? btMuzzle(t) : { x: o.x, y: o.y }, zz = o === t ? (t._mz ? t._mz.h : 24) : (o.z || 50);
   if (k === 'zone') { const q = routePoint(e.route, Math.min(e.route.len, e.d + (effSpeed(e) || 0) * .6), e); G.zones.push({ id: nid(), x: q.x, y: q.y, r: (a.r || 12) * RSU, dps: a.dps * BTLU, t: a.t, T: a.t, melt: 0, src: t.id, fam: a.look === 'goo' ? 'acid' : 'flame' }); hooks.fx('btBoom', { t, x: q.x, y: q.y, r: (a.r || 12) * RSU * .6, look: 'fire' }); hooks.sfx('fire', t); return true; }
   if (k === 'sticky') { if (!e.D.big || e.btSticky) return false; e.btSticky = 1; hooks.fx('btSticky', { e }); G.delayed.push({ t: a.delay || 3, fn: () => { e.btSticky = 0; if (!e.dead) { btHit(t, a, e, 1); hooks.fx('btBoom', { t, x: e.x, y: e.y, r: 40, look: 'boom', big: true }); } } }); return true; }
@@ -5049,7 +5087,7 @@ function btShot(t, a, x, y, ang, e) {
   const fan = t.btFanT > 0 && t.fam === 'dart', pl = fan && t.btFanPl;
   const sp = (a.spd || 300) * RSU * (pl ? 2 : 1), sh = { id: nid(), src: t.id, a, x, y, sx: x, sy: y, ang, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, spd: sp, life: a.life || 1, age: 0,
     pierce: (a.pierce || 1) + (pl ? 3 : 0) + ((t.btB && t.btB.pierce) || 0), r: (a.r || 3) * RSU * .55, look: fan ? (pl ? 'plasma' : 'super') : a.look, hit: new Map(), fam: t.fam, z: t._mz ? t._mz.h : 22, dmgAdd: pl ? 1 : 0, typeOv: pl ? 'normal' : null, n2: t.btN2 = ((t.btN2 || 0) + 1) };
-  if (a.k === 'boomer') { sh.beh = 'boomer'; sh.D = (a.dist || 53) * RSU; sh.T = Math.PI * sh.D * .9 / sp + .2; sh.side = t.prio === 'switch' ? 1 : -1; }
+  if (a.k === 'boomer') { sh.beh = 'boomer'; sh.D = (a.dist || 53) * RSU; if (e) sh.D = Math.max(40, Math.min(sh.D, Math.hypot((e._ax != null ? e._ax : e.x) - t.x, (e._ay != null ? e._ay : e.y) - t.y) + e.r * .3)); sh.T = Math.PI * sh.D * .9 / sp + .2; sh.side = t.prio === 'switch' ? 1 : -1; }
   else if (a.k === 'kylie') { sh.beh = 'kylie'; sh.D = (a.dist || 60) * RSU; sh.T = 2 * sh.D / sp; }
   else if (a.bounce) { sh.beh = 'bounce'; }
   else sh.beh = 'straight';
@@ -5145,7 +5183,7 @@ function btShotsStep(dt) {
   btBuffs();
   const minX = -20, maxX = W + 20, minY = -20, maxY = H + 20;
   for (const sh of G.bshots) {
-    if (sh.done) continue; sh.age += dt; const t = towerById(sh.src); const a = sh.a;
+    if (sh.done) continue; sh.age += dt; const t = towerById(sh.src); const a = sh.a; sh.px = sh.x; sh.py = sh.y;
     if (!t) { sh.done = true; continue; }
     if (sh.beh === 'route') { sh.d -= sh.spd * dt; if (sh.d <= 0 || sh.age >= sh.life) { sh.done = true; continue; } const q = routePoint(sh.route, sh.d, sh); sh.ang = Math.atan2(q.y - sh.y, q.x - sh.x); sh.x = q.x; sh.y = q.y; }
     if (sh.beh === 'lob' || sh.beh === 'fall') { const f = Math.min(1, sh.age / sh.T); if (sh.beh === 'lob') { sh.x = sh.sx + (sh.tx - sh.sx) * f; sh.y = sh.sy + (sh.ty - sh.sy) * f; sh.z = (1 - f) * (sh.z0 == null ? (sh.z0 = sh.z) : sh.z0) + Math.sin(f * Math.PI) * 120; } else sh.z = 60 * (1 - f * f);
@@ -5163,7 +5201,7 @@ function btShotsStep(dt) {
     if (sh.beh === 'home') continue;
     // collisions
     for (const e of G.enemies) {
-      if (e.dead || sh.pierce <= 0) continue; const rr = sh.r + e.r * .9; if (Math.abs(e.x - sh.x) > rr || Math.abs(e.y - sh.y) > rr) continue; if (Math.hypot(e.x - sh.x, e.y - sh.y) > rr) continue;
+      if (e.dead || sh.pierce <= 0) continue; const rr = sh.r + e.r * .9; if (btSegD(e.x, e.y, sh.px, sh.py, sh.x, sh.y) > rr) continue;
       if (!btSees(t, e)) continue; if (a.moabOnly && !e.D.big) continue; if (a.noMoab && e.D.big && !a.dotMoab) continue;
       const last = sh.hit.get(e.id); if (last != null && (!a.rehit || sh.age - last < a.rehit)) continue;
       if (a.maxHits && (sh.hitN = sh.hitN || {}, (sh.hitN[e.id] = (sh.hitN[e.id] || 0) + 1) > a.maxHits)) continue;
@@ -5276,6 +5314,8 @@ function btWaveEnd(earned) { let adj = 0; for (const t of G.towers) { const s = 
     if (s.farm) { const v = Math.round(s.farm * (G.rules.incomeMul || 1) * (G.rules.noIncome ? 0 : 1)); if (s.bank) t.btBank = Math.min(s.bank.cap, t.btBank + v); else { adj += v; t.earned = (t.earned || 0) + v; hooks.fx('btCash', { t, x: t.x, y: t.y, v, farm: 1 }); } } }
   if (G.btDebt > 0) { const pay = Math.min(G.btDebt, Math.floor((earned + adj) * .5)); G.btDebt -= pay; adj -= pay; if (pay > 0) hooks.toast('Loan repayment: -' + pay + ' (' + G.btDebt + ' left)', 'warn'); }
   return adj; }
+
+function btSegD(x, y, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy; let u = L > 0 ? ((x - ax) * dx + (y - ay) * dy) / L : 0; u = u < 0 ? 0 : u > 1 ? 1 : u; return Math.hypot(x - (ax + dx * u), y - (ay + dy * u)); }
 
 function updateTower(t, dt) {
   G.curT = t;
@@ -7766,6 +7806,24 @@ A.glyphFor = glyphFor;
 
 /* the medallion */
 function sunburst(c, r, n, a0, col, alpha) { c.save(); c.globalAlpha = alpha; c.fillStyle = col; for (let i = 0; i < n; i++) { const a = a0 + i * TAU / n; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, a, a + TAU / n / 2); c.closePath(); c.fill(); } c.restore(); }
+
+/* ---------- upgrade art composer: the tower's own ammo + a symbol badge + painted effects that say what the upgrade does ---------- */
+const AMMO = { dart: 'dart', boomer: 'boomerang', bomb: 'bomb', tack: 'needle', ice: 'snow', glue: 'drop', gunner: 'bullet', sniper: 'bullet', sub: 'missile', bucc: 'cannon', ace: 'plane', heli: 'drone', mortar: 'shell', dartling: 'gatling', wizard: 'orb', super: 'fist', ninja: 'saw', alch: 'flask', druid: 'tornado', merm: 'fork', sky: 'dart', farm: 'crystal', spikes: 'mine', village: 'flag', engineer: 'wrench', beast: 'fist' };
+const MODG = new Set(['clock', 'scope', 'target', 'eye', 'chevron', 'radar']);
+function upTags(txt) { const t = (txt || '').toLowerCase(), has = r => r.test(t);
+  return { speed: has(/faster|fire rate|quick|rapid|cycl|reload|swift|hyper|overdrive|twice as fast|3x as fast|throws?\b.*fast|spin/), range: has(/range|optic|reach|radius|long |vision|sight/), pierce: has(/pierce|sharp|barbed|honed|keen/),
+    power: has(/damage|heavy|powerful|deadly|crush|mega|massive|huge|giant/), fire: has(/burn|flame|blaz|inferno|incendi|napalm|ember|phoenix|red-hot|on fire|ablaze|fireball|wall of fire|plasma fire|torch/), ice: has(/freez|cold|\bice|frost|chill|snow|blizzard|arctic|winter|cryo/),
+    energy: has(/laser|plasma|energy|lightning|thunder|zap|shock|storm|arc\b|volt/), acid: has(/acid|goo|corros|dissolv|toxic|venom/), camo: has(/cloak|camo|detect|sees/), money: has(/credit|income|cash|pays?\b|bank|loan|merchant|trade|gold|earn/), moab: has(/hauler/) }; }
+function fxStreaks(c, w, col) { c.save(); for (let i = 0; i < 4; i++) { const y = w * (.36 + i * .1), x0 = w * (.04 + (i % 2) * .05), x1 = w * (.42 + (i % 2) * .06); const g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, rgba(col, 0)); g.addColorStop(1, rgba(col, .9)); c.strokeStyle = g; c.lineWidth = w * (.045 - i * .006); c.lineCap = 'round'; c.beginPath(); c.moveTo(x0, y + w * .1); c.lineTo(x1, y - w * .04); c.stroke(); } c.restore(); }
+function fxBurst(c, w, col) { c.save(); c.translate(w * .5, w * .5); c.beginPath(); for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, q = i % 2 ? w * .3 : w * .48; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); const g = c.createRadialGradient(0, 0, w * .05, 0, 0, w * .48); g.addColorStop(0, rgba('#fff6c0', .95)); g.addColorStop(.6, rgba(col, .75)); g.addColorStop(1, rgba(col, 0)); c.fillStyle = g; c.fill(); c.restore(); }
+function fxReticle(c, w, col) { c.save(); c.translate(w * .5, w * .52); c.strokeStyle = rgba(col, .85); c.lineWidth = w * .03; for (const r of [.42, .3]) { c.beginPath(); c.arc(0, 0, w * r, 0, TAU); c.stroke(); } for (let i = 0; i < 4; i++) { c.rotate(Math.PI / 2); c.beginPath(); c.moveTo(w * .3, 0); c.lineTo(w * .48, 0); c.stroke(); } c.restore(); }
+function fxFlames(c, w) { c.save(); for (const [x, s] of [[.22, .8], [.5, 1.1], [.78, .85], [.36, .6], [.64, .65]]) { const bx = w * x, by = w * .96, h = w * .34 * s; c.beginPath(); c.moveTo(bx - w * .08 * s, by); c.quadraticCurveTo(bx - w * .1 * s, by - h * .6, bx, by - h); c.quadraticCurveTo(bx + w * .1 * s, by - h * .6, bx + w * .08 * s, by); c.closePath(); const g = c.createLinearGradient(0, by, 0, by - h); g.addColorStop(0, 'rgba(255,90,20,.95)'); g.addColorStop(.6, 'rgba(255,180,40,.9)'); g.addColorStop(1, 'rgba(255,240,140,.2)'); c.fillStyle = g; c.fill(); } c.restore(); }
+function fxFrost(c, w) { c.save(); c.strokeStyle = 'rgba(230,252,255,.95)'; c.lineCap = 'round'; for (const [x, y, s] of [[.16, .2, .07], [.84, .24, .06], [.12, .78, .05], [.86, .74, .07], [.5, .08, .045]]) { c.lineWidth = w * .016; for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3; c.beginPath(); c.moveTo(w * x - Math.cos(a) * w * s, w * y - Math.sin(a) * w * s); c.lineTo(w * x + Math.cos(a) * w * s, w * y + Math.sin(a) * w * s); c.stroke(); } } c.restore(); }
+function fxZap(c, w, col) { c.save(); c.strokeStyle = col; c.lineWidth = w * .026; c.lineJoin = 'round'; c.shadowColor = col; c.shadowBlur = w * .06; for (const [x, y, a] of [[.12, .3, .6], [.86, .26, 2.4], [.2, .84, -.7], [.82, .8, -2.3]]) { c.beginPath(); let px = w * x, py = w * y; c.moveTo(px, py); for (let k = 0; k < 4; k++) { px += Math.cos(a + (k % 2 ? .9 : -.9)) * w * .06; py += Math.sin(a + (k % 2 ? .9 : -.9)) * w * .06; c.lineTo(px, py); } c.stroke(); } c.restore(); }
+function fxDrips(c, w) { c.save(); for (const [x, y, s] of [[.2, .7, .05], [.78, .66, .06], [.62, .86, .04], [.32, .9, .035]]) { c.beginPath(); c.moveTo(w * x, w * (y - s * 1.6)); c.quadraticCurveTo(w * (x + s), w * y, w * x, w * (y + s)); c.quadraticCurveTo(w * (x - s), w * y, w * x, w * (y - s * 1.6)); c.fillStyle = '#7ae84a'; c.fill(); c.lineWidth = w * .012; c.strokeStyle = '#1a3a10'; c.stroke(); } c.restore(); }
+function fxCoins(c, w) { c.save(); for (const [x, y, s] of [[.18, .76, .07], [.84, .7, .06], [.76, .88, .05], [.26, .2, .045]]) { c.beginPath(); c.ellipse(w * x, w * y, w * s, w * s * .8, -.3, 0, TAU); c.fillStyle = '#ffcf3a'; c.fill(); c.lineWidth = w * .014; c.strokeStyle = '#7a4a0a'; c.stroke(); c.fillStyle = 'rgba(255,255,255,.8)'; c.fillRect(w * (x - s * .3), w * (y - s * .4), w * s * .25, w * s * .25); } c.restore(); }
+function fxGhost(c, w) { c.save(); c.globalAlpha = .45; c.setLineDash([w * .04, w * .03]); c.strokeStyle = '#e8eaff'; c.lineWidth = w * .03; c.beginPath(); c.arc(w * .5, w * .52, w * .44, 0, TAU); c.stroke(); c.restore(); }
+function fxBadge(c, w, gname, col, fx) { const im = A.icon3 && A.icon3(gname, col, { fx }, Math.round(w * .44)); if (!im) return; const x = w * .56, y = w * .54, r = w * .21; c.save(); c.beginPath(); c.arc(x + r, y + r, r, 0, TAU); const g = c.createRadialGradient(x + r * .8, y + r * .7, r * .1, x + r, y + r, r); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#c8d4e4'); c.fillStyle = g; c.fill(); c.lineWidth = w * .024; c.strokeStyle = '#14100c'; c.stroke(); c.drawImage(im, x + r - w * .2, y + r - w * .2, w * .4, w * .4); c.restore(); }
 function badge(c, w, fam, p, n, name, state) { // BTD-style: no frame, the art sits on the button with a glow behind it
   const col = pathCol(fam, p), R0 = w / 2;
   c.save(); c.translate(R0, R0);
@@ -7780,7 +7838,24 @@ function badge(c, w, fam, p, n, name, state) { // BTD-style: no frame, the art s
     try { const L = [0, 2, 3, 5, 7, 10][n], T = [0, 0, 0]; T[p] = n; const tw = { id: 7, fam, branch: p, level: L, ultra: n === 5, tiers: T, ang: -.45, recoil: 0, spin: 0, spinAng: .4, charge: .7, cd: 0, disabledT: 0, drones: [], perks: [], s: IS.statsFor(fam, p, L) };
       const pad = n >= 5 ? .06 : .02, im = R.towerPortrait(tw, w, w, pad, pad, 460); sc.drawImage(im, 0, 0); drew = true; } catch (e) {} }
   let drew3 = false;
-  if (!drew && A.icon3) { const sp = iconSpec(fam, p, n), gname = sp ? sp.g : glyphFor(fam, p, n, name); try { const im = A.icon3(gname, (sp && sp.col) || col, sp ? { n2: sp.n2, fx: sp.fx } : { n2: n === 2 || n >= 4, fx: n >= 5 }, Math.round(w * .94)); if (im) { sc.drawImage(im, (w - im.width) / 2, (w - im.height) / 2 + w * .02); drew3 = true; } } catch (e) { console.warn('icon3', e); } }
+  if (!drew && A.icon3) { const sp = iconSpec(fam, p, n), gname = sp ? sp.g : glyphFor(fam, p, n, name); try {
+      let desc = ''; try { desc = IS.tierInfo({ fam, level: 1, branch: null, tiers: [0, 0, 0], tm: {}, perks: [], id: 0 }, p, n).desc || ''; } catch (e) {}
+      const tg = upTags(name + ' ' + desc), ammo = AMMO[fam], useAmmo = MODG.has(gname) && ammo && A.icon3(ammo, col, {}, 8), mainG = useAmmo ? ammo : gname, oc = (sp && sp.col) || col;
+      // behind the subject
+      if (tg.power || tg.moab || n >= 4) fxBurst(sc, w, n >= 5 ? '#ffb03a' : tg.fire ? '#ff7a2a' : tg.ice ? '#8ae8ff' : tg.energy ? '#ff6ad8' : oc);
+      if (tg.range || gname === 'scope' || gname === 'target') fxReticle(sc, w, tg.ice ? '#bff6ff' : '#ff5a3a');
+      if (tg.camo || gname === 'eye') fxGhost(sc, w);
+      if (tg.speed || gname === 'clock' || gname === 'chevron') fxStreaks(sc, w, '#ffffff');
+      const im = A.icon3(mainG, useAmmo ? col : oc, sp ? { n2: sp.n2 || (useAmmo && n >= 2), fx: sp.fx } : { n2: n === 2 || n >= 4, fx: n >= 5 }, Math.round(w * (useAmmo ? .86 : .94)));
+      if (im) { sc.drawImage(im, (w - im.width) / 2 - (useAmmo ? w * .06 : 0), (w - im.height) / 2 + w * .02 - (useAmmo ? w * .05 : 0)); drew3 = true; }
+      // in front of the subject
+      if (tg.fire && gname !== 'flame' && gname !== 'ember') fxFlames(sc, w);
+      if (tg.ice && !['snow', 'crystal', 'hail'].includes(gname)) fxFrost(sc, w);
+      if (tg.energy && gname !== 'bolt') fxZap(sc, w, '#ffe24a');
+      if (tg.acid && gname !== 'drop') fxDrips(sc, w);
+      if (tg.money && gname !== 'coin') fxCoins(sc, w);
+      if (useAmmo) fxBadge(sc, w, gname, oc, sp && sp.fx);
+    } catch (e) { console.warn('icon3', e); } }
   if (!drew && !drew3) { const sp = iconSpec(fam, p, n), gname = sp ? sp.g : glyphFor(fam, p, n, name), G_ = GI[gname]; sc.translate(R0, R0 * 1.02); const k = w * .45 * ({ bullet: 1.22, needle: 1.2, lance: 1.18, rod: 1.15, torch: 1.2, dart: 1.18, scythe: 1.1, wrench: 1.15, beam: 1.15, hook: 1.12, missile: 1.15, nozzle: 1.1, shell: 1.12, thermo: 1.12, belt: 1.05 }[gname] || 1); sc.scale(k, k); try { G_(sc, sp ? { col: sp.col || col, n2: sp.n2, fx: sp.fx, n, tip: sp.col || undefined } : { col, n2: n === 2 || n >= 4, fx: n >= 3, n }); } catch (e) { console.warn('icon', gname, e); } sc.setTransform(1, 0, 0, 1, 0, 0); }
   // white sticker edge, then the subject with a soft shadow
   const edge = document.createElement('canvas'); edge.width = edge.height = w; const ec = edge.getContext('2d'), rr = Math.max(2, w * .028);
@@ -10607,7 +10682,9 @@ void main(){ vec3 V = normalize(uCam - vW); vec3 N = normalize(vN); float fd = s
     // towers (real models)
     const tw = (fam, tiers, x, z, sc) => { try { const t = { id: 9, fam, branch: null, level: 1, tiers: [0, 0, 0], recoil: 0, drones: [], perks: [] }; const m = tiers.indexOf(Math.max(...tiers)); t.tiers = tiers; if (Math.max(...tiers) >= 3) { t.branch = m; t.level = [0, 0, 0, 5, 7, 10][tiers[m]]; } else t.level = 1 + tiers.reduce((a, b) => a + b, 0); t.s = IS.statsFor(fam, t.branch, t.level);
         const P_ = partsFor(t); if (!P_) return; S.blend.push(item(shadowDisc(40, .28), [x, 0, z], 0, sc)); S.solid.push(item(P_.body, [x, 0, z], 0, sc)); const turret = item(P_.tur, [x, 0, z], 0, sc); turret.at = [x, z]; turret.rot = P_.rot; turret.fixed = false; turret.sc0 = sc; S.solid.push(turret); S.anim.push(turret); } catch (e) { console.warn(e); } };
-    tw('missile', [0, 3, 1], -300, -60, 1.55); tw('ballistic', [1, 4, 0], -215, 175, 1.65); tw('cryo', [3, 1, 0], 150, -250, 1.5); tw('energy', [0, 4, 0], 290, -150, 1.5);
+    tw('mortar', [0, 4, 1], -330, -80, 1.5); tw('dart', [1, 0, 4], -230, 160, 1.6); tw('wizard', [4, 2, 0], 160, -250, 1.5); tw('super', [2, 0, 4], 300, -130, 1.45); tw('tack', [4, 0, 2], 360, 120, 1.4); tw('merm', [0, 4, 2], -420, 120, 1.4);
+    // aircraft: a strike jet circling overhead and a gunship heli hovering by the road
+    S.jet = { parts: jet3([0, 0, 0], 1, '#5a8ae8').concat([]), t: 0 }; S.heli = { parts: heli3([0, 0, 0], 1, '#7a9a4a'), t: 0 };
     // hero
     const hk = IS.HEROES[PROF_HERO()] ? PROF_HERO() : 'quill', hm = heroModel(hk, 20); S.blend.push(item(shadowDisc(30, .3), [-85, 0, 215])); if (hm) S.solid.push(item(hm.body.concat(hm.tur), [-85, 0, 215], (window.IS_HOMEYAW != null ? IS_HOMEYAW : 1.9), 1.25));
     // robots
@@ -10616,7 +10693,7 @@ void main(){ vec3 V = normalize(uCam - vW); vec3 N = normalize(vN); float fd = s
     const P = [[-620, -140, 120], [-520, -260, 95], [-700, 60, 140], [-480, 330, 120], [620, 320, 150], [700, 60, 110], [-860, -400, 130], [880, -260, 120], [-300, -420, 100], [-150, -560, 110], [180, -520, 95], [380, -700, 120], [-560, -700, 130], [700, -760, 140], [-980, 200, 150], [1000, 160, 140], [-470, 330, 150], [520, 380, 170], [-560, 120, 130]];
     for (const [x, z, h] of P) { S.blend.push(item(shadowDisc(h * .3, .22), [x, 0, z])); S.solid.push(item(pine(h, rnd() < .5 ? '#3f9a46' : '#4aa84e'), [x, 0, z], rnd() * 3)); }
     for (const [x, z, r] of [[-420, 240, 26], [470, 140, 24], [-120, -330, 20], [120, 330, 22], [560, -400, 22]]) S.solid.push(item(bush(r, '#56b848'), [x, 0, z]));
-    for (const [x, z, r] of [[-260, 300, 16], [380, 360, 20], [-560, 0, 14], [160, -300, 12]]) S.solid.push(item(rock(r), [x, 0, z], rnd() * 3));
+    for (const [x, z, r] of [[380, 360, 20], [-560, 0, 14], [160, -300, 12]]) S.solid.push(item(rock(r), [x, 0, z], rnd() * 3));
     // far hills + colony
     for (const [x, z, rx, ry, c] of [[-1500, -2300, 1200, 300, '#6fbf5a'], [900, -2500, 1400, 360, '#64b452'], [-200, -1900, 900, 180, '#76c65e'], [1900, -1800, 900, 240, '#6cbb55']]) S.solid.push(item([Q('sphere', [28], [0, 0, 0], [rx, ry, rx * .45], c, { sp: .05, rim: .2, noOutline: true })], [x, -40, z]));
     for (let i = 0; i < 22; i++) { const x = -2600 + i * 250 + rnd() * 80, z = -3000 - rnd() * 200, h = 60 + rnd() * 150, w = 40 + rnd() * 60;
@@ -10642,6 +10719,8 @@ void main(){ vec3 V = normalize(uCam - vW); vec3 N = normalize(vN); float fd = s
     for (const T of S.anim) { if (!T.rot) { T.M = trs([T.at[0], 0, T.at[1]], [0, -.5, 0], [T.sc0, T.sc0, T.sc0]); continue; } let best = null, bd = 1e9; for (const b of S.bots) { if (b.u < .06 || b.u > .95) continue; const d = Math.hypot(b.pos[0] - T.at[0], b.pos[1] - T.at[1]); if (d < bd) { bd = d; best = b; } }
       const want = best ? Math.atan2(-(best.pos[1] - T.at[1]), best.pos[0] - T.at[0]) : .3 + Math.sin(S.t * .5) * .6; T.yaw = T.yaw == null ? want : T.yaw + Math.atan2(Math.sin(want - T.yaw), Math.cos(want - T.yaw)) * Math.min(1, dt * 4); T.M = trs([T.at[0], 0, T.at[1]], [0, T.yaw, 0], [T.sc0, T.sc0, T.sc0]); }
     S.ring.M = trs([0, 102 + Math.sin(S.t * 1.4) * 3, -20], [.35, S.t * .8, .15], [1, 1, 1]);
+    { const th = S.t * .45, R = 420, p = [Math.cos(th) * R, 250 + Math.sin(S.t * .9) * 18, -260 + Math.sin(th) * R * .55], yaw = Math.atan2(-Math.cos(th) * .55, -Math.sin(th)); items.push({ parts: S.jet.parts, M: trs(p, [-.5, yaw, 0], [5.5, 5.5, 5.5]), sc: 5.5, ol: 2.5 });
+      const hp = [250 + Math.sin(S.t * .5) * 40, 150 + Math.sin(S.t * 2.1) * 6, 160 + Math.cos(S.t * .4) * 30]; items.push({ parts: S.heli.parts.map((q, i) => i >= S.heli.parts.length - 2 ? Object.assign({}, q, { r: [0, S.t * 25, 0] }) : q), M: trs(hp, [0, -.9 + Math.sin(S.t * .3) * .4, Math.sin(S.t * 1.3) * .06], [4.4, 4.4, 4.4]), sc: 4.4, ol: 2.5 }); }
     // draw: opaque (ink pass then colour), then blob shadows blended on the ground
     gl.disable(gl.BLEND); gl.depthMask(true);
     const all = S.solid.concat(items); drawList(all, 0); drawList(all, 1);
@@ -14806,18 +14885,19 @@ function hubHome() {
   const res = savedRun(), dot = '<i class="rdot"></i>';
   const left = [rb('scr-settings', HICON.gear, '', 'sm'), rb('codex', HICON.book, '', 'sm'), rb('records', HICON.trophy, '', 'sm'), featOpen('locker') ? rb('locker', HICON.palette, '', 'sm') : rb('help', HICON.help, '', 'sm')].join('');
   const evN = (featOpen('daily') && !dailyInfo().done ? 1 : 0) + (featOpen('weekly') ? 1 : 0);
-  const bottom = [
+  const row = [
     rb('towers', '<canvas width="132" height="132" data-ico="dart"></canvas>', 'TOWERS', 'big'),
     rb('scr-heroes', `<canvas width="132" height="132" data-hero="${PROF.hero}"></canvas>`, 'HEROES', 'big'),
-    featOpen('expedition') ? rb('expedition', HICON.map, 'EXPEDITION', 'big' + (PROF.run ? ' live' : '')) : '',
-    `<div class="playw">${res ? `<button class="hres" data-o="resume-run">▶ RESUME · wave ${res.state.wave}</button>` : ''}${rb(PROF.tut ? 'scr-play' : 'go', '<svg viewBox="0 0 100 100"><path d="M34 22l46 28-46 28z" fill="#fff" stroke="#14301a" stroke-width="7" stroke-linejoin="round"/></svg>', 'PLAY', 'play')}</div>`,
     rb('scr-events', HICON.cal, 'EVENTS', 'big', evN ? dot : ''),
+    featOpen('expedition') ? rb('expedition', HICON.map, 'EXPEDITION', 'big' + (PROF.run ? ' live' : '')) : '',
     featOpen('research') ? rb('research', HICON.flask, 'RESEARCH', 'big', starsAvail() > 0 ? dot : '') : '',
     featOpen('pass') ? rb('pass', HICON.medal, 'PASS', 'big') : ''
   ].join('');
-  return `<div class="hub"><canvas class="hscene" data-scene></canvas><div class="hlogo"><b>IRON</b><b>SENTINEL</b><small>TOWER DEFENSE</small></div>${hubTop()}<div class="hleft">${left}</div>
+  const play = `<div class="playw">${res ? `<button class="hres" data-o="resume-run">▶ RESUME · wave ${res.state.wave}</button>` : ''}<button class="hplay" data-o="${PROF.tut ? 'scr-play' : 'go'}"><span class="hpt">PLAY</span><svg viewBox="0 0 100 100"><path d="M30 18l52 32-52 32z" fill="#fff" stroke="#14301a" stroke-width="8" stroke-linejoin="round"/></svg></button></div>`;
+  const logo = `<div class="hlogo2"><div class="hl1"><span>IRON</span></div><div class="hl2"><span>SENTINEL</span></div><div class="hl3">★ TOWER DEFENSE ★</div></div>`;
+  return `<div class="hub hub2"><canvas class="hscene" data-scene></canvas><div class="hvig"></div>${logo}${hubTop()}<div class="hleft">${left}</div>
     ${winsCount() === 0 ? '<div class="hfirst"><b>Welcome, Commander!</b> Tap <em>PLAY</em> for a quick training run.</div>' : nextFeatHint() ? `<div class="hfirst small">${esc(nextFeatHint())}</div>` : ''}
-    <div class="hbot">${bottom}</div></div>`;
+    <div class="hrow">${row}</div>${play}</div>`;
 }
 function hubScreen(title, body, cls) { return `<div class="hub hsub ${cls || ''}"><div class="hsbg"></div><div class="hsh"><button class="hback" data-o="scr-${{ setup: 'play', diff: 'play', modes: 'diff' }[UI.scr] || (UI.scr === 'heroes' && UI.heroBack ? UI.heroBack : 'home')}" aria-label="Back">↩</button><h2>${esc(title)}</h2><span class="grow"></span><button class="hcur" data-o="research"><span>★</span><b>${starsAvail()}</b></button></div><div class="hsb">${body}</div></div>`; }
 const BDF = window.IS_DATA.BDIFF, BMD = window.IS_DATA.BMODES, MCATS = window.IS_DATA.MAPCATS, MCAT = window.IS_DATA.MAPCAT;
