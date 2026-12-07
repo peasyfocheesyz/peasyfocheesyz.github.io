@@ -3441,16 +3441,117 @@ BT.sky = { pcol: ['#bff6ff', '#ffe24a', '#8ad8ff'], name: 'Sky Archer', cat: 'ma
      P('Winter\'s Mercy', 20000, '4 damage, 10 pierce, +6 to Haulers, triple damage to frozen machines.', (s, T) => { const a = A0(s); a.dmg = 4; a.pierce = 10; a.b = { frozen: 8, moab: 6 }; a.frz = { t: 1.2, L: 2 }; a.look = 'arrow5'; })]
   ] };
 
+/* ---------------- SUPPORT ---------------- */
+BT.farm = { pcol: ['#ffd23f', '#5aff9a', '#ff9a2a'], name: 'Credit Farm', cat: 'support', cost: 1250, color: '#e8b83a', role: 'Grows credit crystals: pays out at the end of every round. Doesn\'t attack.',
+  base: { range: 30, farm: 80, atk: [] },
+  paths: [
+    [P('Increased Production', 500, 'Pays 120 per round.', (s, T) => { s.farm = 120; }),
+     P('Greater Production', 600, 'Pays 160 per round.', (s, T) => { s.farm = 160; }),
+     P('Crystal Plantation', 3000, 'A full plantation: 320 per round.', (s, T) => { s.farm = 320 * (T[1] >= 2 ? 1.25 : 1); }),
+     P('Research Facility', 19000, 'Ships crates: 1,500 per round.', (s, T) => { s.farm = 1500 * (T[1] >= 2 ? 1.25 : 1); }),
+     P('Credit Central', 100000, 'The heart of the economy: 6,000 per round.', (s, T) => { s.farm = 6000; })],
+    [P('Long-Life Crystals', 300, 'Crystals keep longer: +10% value.', (s, T) => { s.farm = Math.round(s.farm * 1.1); }),
+     P('Valuable Crystals', 800, '+25% value.', (s, T) => { s.farm = Math.round(s.farm * 1.25 / 1.1); }),
+     P('Credit Bank', 3500, 'Deposits its pay into a bank that earns 15% interest each round (max 7,000). Ability: withdraw.', (s, T) => { s.bank = { rate: .15, cap: 7000 }; s.abil = { name: 'Withdraw', cd: 1, fx: 'withdraw', col: '#5aff9a' }; }),
+     P('Credit Loan', 7500, 'Ability: take a 10,000 loan. Half your income repays it.', (s, T) => { s.bank.cap = 10000; s.loan = 1; s.abil2 = 1; s.abil = { name: 'Loan', cd: 90, fx: 'loan', cash: 10000, debt: 10000, col: '#5aff9a' }; }),
+     P('Credit-Nomics', 100000, 'Ability: a 10,000 grant you never pay back. Bank holds 20,000.', (s, T) => { s.bank.cap = 20000; s.bank.rate = .2; s.abil = { name: 'Grant', cd: 60, fx: 'loan', cash: 10000, debt: 0, col: '#5aff9a' }; })],
+    [P('Auto Collect', 250, 'Pays a little extra (+5%).', (s, T) => { s.farm = Math.round(s.farm * 1.05); }),
+     P('Salvage', 200, 'Sells for more (+10%).', (s, T) => { s.sellBonus = .1; }),
+     P('Marketplace', 2900, 'A trading post: 320 per round.', (s, T) => { s.farm = Math.max(s.farm, 320); }),
+     P('Central Market', 15000, 'Pays 800 per round and boosts nearby merchant frigates.', (s, T) => { s.farm = 800; s.buff = { r: s.range * 2, fam: 'bucc', dmg: 1 }; }),
+     P('Credit Wall Street', 70000, 'Pays 4,000 per round.', (s, T) => { s.farm = 4000; })]
+  ] };
+
+BT.spikes = { pcol: ['#ff7a2a', '#ffd23f', '#5ac8ff'], name: 'Mine Layer', cat: 'support', cost: 1000, color: '#8a6a3a', role: 'Lays piles of spike mines on the track in range.',
+  base: { range: 34, atk: [{ k: 'spikes', cd: 1.75, dmg: 1, pierce: 5, r: 5, life: 50, type: 'sharp', look: 'spikes', max: 30 }] },
+  paths: [
+    [P('Bigger Stacks', 800, 'Piles of 10 spikes.', (s, T) => { A0(s).pierce = 10; }),
+     P('White Hot Spikes', 600, 'Spikes pop Tungsten and frozen machines.', (s, T) => { A0(s).type = 'normal'; A0(s).look = 'hotspikes'; }),
+     P('Spiked Balls', 2300, 'Heavy spiked balls: 3 damage, +3 to Ceramite.', (s, T) => { const a = A0(s); a.dmg = 3; a.b = { ceram: 3 }; a.look = 'spikeballs'; }),
+     P('Spiked Mines', 9500, 'Piles explode when used up.', (s, T) => { A0(s).boomEnd = { r: 20, dmg: 8, pierce: 40, type: 'explosion', burn: { dps: 2, t: 3 } }; A0(s).look = 'spikemines'; }),
+     P('Super Mines', 150000, 'Nuclear mines: 500 damage blasts.', (s, T) => { const a = A0(s); a.boomEnd = { r: 40, dmg: 500, pierce: 400, type: 'normal' }; a.dmg = 10; a.look = 'supermines'; })],
+    [P('Faster Production', 600, 'Lays mines 33% faster.', (s, T) => { A0(s).cd *= .75; }),
+     P('Even Faster Production', 800, 'Lays mines faster again.', (s, T) => { A0(s).cd *= .7; }),
+     P('Hauler Shredder', 2500, 'Spikes deal +4 to Haulers.', (s, T) => { A0(s).b = Object.assign(A0(s).b || {}, { moab: 4 }); }),
+     P('Spike Storm', 5000, 'Ability: rains spikes over the whole track.', (s, T) => { s.abil = { name: 'Spike Storm', cd: 40, fx: 'enable', dur: 3, col: '#ffd23f' }; s.atk.push({ k: 'spikes', abilOnly: 1, cd: .02, dmg: 2, pierce: 5, r: 5, life: 8, range: 400, type: 'normal', look: 'spikes', max: 200 }); }),
+     P('Carpet of Spikes', 40000, 'Spike storms come every round on their own.', (s, T) => { s.atk.push({ k: 'spikes', cd: .15, dmg: 4, pierce: 6, r: 5, life: 10, range: 400, type: 'normal', look: 'hotspikes', max: 80 }); })],
+    [P('Long Reach', 150, 'Range +10.', (s, T) => { s.range += 10; }),
+     P('Smart Spikes', 400, 'Lays spikes ahead of the leading machines.', (s, T) => { A0(s).smart = 1; }),
+     P('Long Life Spikes', 1300, 'Spikes last much longer.', (s, T) => { A0(s).life = 120; }),
+     P('Deadly Spikes', 3500, 'Spikes deal +2 damage.', (s, T) => { A0(s).dmg += 2; A0(s).type = 'normal'; }),
+     P('Perma-Spike', 30000, 'Permanent piles of 50 spikes, 10 damage each.', (s, T) => { const a = A0(s); a.perma = 1; a.pierce = 50; a.dmg = 10; a.b = Object.assign(a.b || {}, { moab: 6 }); a.look = 'permaspikes'; a.max = 60; })]
+  ] };
+
+BT.village = { pcol: ['#5ab8ff', '#ff6ad8', '#ffd23f'], name: 'Command Post', cat: 'support', cost: 1200, color: '#c8a46a', role: 'Buffs every tower in range: range, speed, cloak detection or discounts.',
+  base: { range: 40, buff: { r: 40, range: 1.1 }, atk: [] },
+  paths: [
+    [P('Bigger Radius', 400, 'Buffs a wider area.', (s, T) => { s.range += 8; s.buff.r = s.range; }),
+     P('Jungle Drums', 1500, 'Towers in range fire 15% faster.', (s, T) => { s.buff.rate = 1.15; }),
+     P('Primary Training', 800, 'Towers in range pierce 1 more and reach further.', (s, T) => { s.buff.pierce = 1; s.buff.range = 1.15; }),
+     P('Primary Mentoring', 2500, 'Abilities in range recharge 20% faster.', (s, T) => { s.buff.cdr = 1.2; }),
+     P('Primary Expertise', 25000, 'Launches a giant ballistic ball and buffs everything more.', (s, T) => { s.buff.rate = 1.25; s.buff.pierce = 2; s.atk.push({ k: 'proj', cd: 2.5, dmg: 50, pierce: 40, spd: 200, life: 1.5, r: 10, type: 'normal', look: 'jugg5', b: { moab: 30 } }); })],
+    [P('Grow Blocker', 250, 'Machines hit by towers in range can\'t regrow.', (s, T) => { s.buff.noRegrow = 1; }),
+     P('Radar Scanner', 2000, 'Towers in range see cloaked machines.', (s, T) => { s.buff.camo = 1; }),
+     P('Intel Bureau', 7500, 'Towers in range hit any machine type.', (s, T) => { s.buff.mib = 1; }),
+     P('Call to Arms', 20000, 'Ability: towers in range fire 50% faster for 12s.', (s, T) => { s.abil = { name: 'Call to Arms', cd: 45, fx: 'rally', dur: 12, mul: 1.5, col: '#ff6ad8' }; }),
+     P('Homeland Defense', 40000, 'Ability: every tower on the map fires twice as fast for 20s.', (s, T) => { s.abil = { name: 'Homeland Defense', cd: 60, fx: 'rally', dur: 20, mul: 2, global: 1, col: '#ff3a3a' }; })],
+    [P('Command Business', 500, 'Tier 1-2 upgrades in range are 10% cheaper.', (s, T) => { s.discount = { pct: .1, upTo: 2 }; }),
+     P('Command Commerce', 500, 'Up to tier 3 upgrades and new towers 15% cheaper.', (s, T) => { s.discount = { pct: .15, upTo: 3 }; }),
+     P('Command Town', 10000, 'Earns 400 per round.', (s, T) => { s.income = 400; }),
+     P('Command City', 20000, 'Earns 900 per round, bigger area.', (s, T) => { s.income = 900; s.range += 8; s.buff.r = s.range; }),
+     P('Command Metropolis', 50000, 'Earns 3,000 per round. Discounts up to tier 4.', (s, T) => { s.income = 3000; s.discount = { pct: .2, upTo: 4 }; })]
+  ] };
+
+BT.engineer = { pcol: ['#ffd23f', '#5ac8ff', '#ff7a2a'], name: 'Engineer Bot', cat: 'support', cost: 350, color: '#d8a83a', role: 'A nail gun, sentry turrets, foam and overclocking.',
+  base: { range: 40, atk: [{ k: 'proj', cd: .7, dmg: 1, pierce: 3, spd: 400, life: .3, r: 3, type: 'sharp', look: 'nail' }] },
+  paths: [
+    [P('Sentry Gun', 500, 'Builds a temporary sentry turret every 10s.', (s, T) => { s.atk.push({ k: 'sentry', cd: 10, life: 25, max: 3, gun: { k: 'proj', cd: .95, dmg: 1, pierce: 2, spd: 380, life: .3, r: 3, type: 'sharp', look: 'nail', range: 35 } }); }),
+     P('Faster Engineering', 400, 'Builds sentries twice as often.', (s, T) => { s.atk.find(x => x.k === 'sentry').cd = 5; }),
+     P('Sprockets', 525, 'Everything fires faster.', (s, T) => { A0(s).cd *= .6; const g = s.atk.find(x => x.k === 'sentry'); g.gun.cd *= .6; }),
+     P('Sentry Expert', 2500, 'Builds specialist sentries: crushing, boom, cold and energy.', (s, T) => { const g = s.atk.find(x => x.k === 'sentry'); g.max = 4; g.kinds = [{ k: 'proj', cd: .6, dmg: 2, pierce: 3, spd: 380, life: .3, r: 3, type: 'normal', look: 'nail', range: 35 }, { k: 'proj', cd: 1, dmg: 0, pierce: 1, spd: 300, life: .4, r: 4, type: 'explosion', look: 'bomb', range: 35, boom: { r: 14, dmg: 2, pierce: 20, type: 'explosion' } }, { k: 'proj', cd: .9, dmg: 1, pierce: 6, spd: 300, life: .4, r: 4, type: 'cold', look: 'icebomb', range: 35, frz: { t: 1, L: 1 } }, { k: 'proj', cd: .3, dmg: 1, pierce: 4, spd: 520, life: .3, r: 3, type: 'energy', look: 'laser', range: 35 }]; }),
+     P('Sentry Champion', 32000, 'Plasma sentries that explode when they expire.', (s, T) => { const g = s.atk.find(x => x.k === 'sentry'); g.kinds = [{ k: 'proj', cd: .1, dmg: 6, pierce: 4, spd: 560, life: .3, r: 4, type: 'plasma', look: 'plasma', range: 40, b: { moab: 4 } }]; g.cd = 2; g.max = 6; s.sentBoom = { r: 20, dmg: 50, pierce: 60, type: 'normal' }; A0(s).dmg = 4; })],
+    [P('Larger Service Area', 250, 'Range +10.', (s, T) => { s.range += 10; }),
+     P('Deconstruction', 350, '+1 damage to Haulers and Fortified.', (s, T) => { A0(s).b = { moab: 1, fort: 1 }; }),
+     P('Cleansing Foam', 900, 'Sprays foam on the track that strips regrow and cloak.', (s, T) => { s.atk.push({ k: 'spikes', cd: 3, dmg: 1, pierce: 10, r: 6, life: 12, decamo: 1, strip: 1, type: 'normal', look: 'foam', max: 8, smart: 1 }); }),
+     P('Overclock', 13500, 'Ability: overclocks the strongest tower nearby (+60% fire rate for 45s).', (s, T) => { s.abil = { name: 'Overclock', cd: 45, fx: 'overclock', dur: 45, mul: 1.6, col: '#5ac8ff' }; }),
+     P('Ultraboost', 105000, 'Overclocked towers also keep a permanent +10% stacking boost (up to 10x).', (s, T) => { s.abil = { name: 'Ultraboost', cd: 35, fx: 'overclock', dur: 45, mul: 1.8, ultra: 1, col: '#5ac8ff' }; })],
+    [P('Oversize Nails', 450, 'Nails pierce 8 and pop Tungsten.', (s, T) => { A0(s).pierce = 8; A0(s).type = 'normal'; A0(s).look = 'nail2'; }),
+     P('Pin', 220, 'Nails pin machines in place for a moment.', (s, T) => { A0(s).stun = .5; }),
+     P('Double Gun', 500, 'Fires twice as fast.', (s, T) => { A0(s).cd /= 2; }),
+     P('Machine Trap', 3500, 'Lays a trap that swallows machines (not Haulers) and pays out when full.', (s, T) => { s.atk.push({ k: 'trap', cd: 6, r: 7, capMax: 500, cashMul: 1, look: 'trap', smart: 1 }); }),
+     P('XXXL Trap', 54000, 'A giant trap that swallows Haulers and Breakers too.', (s, T) => { const t2 = s.atk.find(x => x.k === 'trap'); t2.capMax = 10000; t2.moabTrap = 1; t2.r = 11; t2.look = 'trap5'; A0(s).dmg = 4; })]
+  ] };
+
+BT.beast = { pcol: ['#3a8ae8', '#c8743a', '#c8d4e4'], name: 'Beast Keeper', cat: 'support', cost: 250, color: '#7a6a3a', role: 'A keeper bot with robo-beasts: sea, land and sky.',
+  base: { range: 20, atk: [{ k: 'ring', cd: 1.4, dmg: 1, pierce: 4, type: 'energy', look: 'staff' }] },
+  paths: [
+    [P('Robo Piranha', 160, 'A piranha drone leaps at machines.', (s, T) => { s.atk.push({ k: 'hit', cd: 1.1, dmg: 3, pierce: 1, range: 45, type: 'sharp', look: 'piranha' }); }),
+     P('Robo Barracuda', 810, 'Slaps machines back and pops several layers.', (s, T) => { const b = s.atk.find(x => x.look === 'piranha'); Object.assign(b, { dmg: 10, knock: 4, cd: 1.2, look: 'barracuda' }); }),
+     P('Robo Great White', 2010, 'Crushes machines (even Tungsten) and drags Haulers back.', (s, T) => { const b = s.atk.find(x => x.look === 'barracuda'); Object.assign(b, { dmg: 40, type: 'normal', knock: 5, knockMoab: 1.5, cd: 1.4, look: 'shark' }); }),
+     P('Robo Orca', 12500, 'Grabs and drags machines under, including Breakers.', (s, T) => { const b = s.atk.find(x => x.look === 'shark'); Object.assign(b, { dmg: 150, knockMoab: 4, pierce: 2, look: 'orca' }); }),
+     P('Robo Megalodon', 45000, 'A titanic shark that drags off even Leviathans.', (s, T) => { const b = s.atk.find(x => x.look === 'orca'); Object.assign(b, { dmg: 1500, knockMoab: 10, cd: 2, look: 'megalodon', b: { moab: 500 } }); })],
+    [P('Robo Microraptor', 175, 'A small raptor bot claws nearby machines.', (s, T) => { s.atk.push({ k: 'hit', cd: .7, dmg: 2, pierce: 1, range: 30, type: 'sharp', look: 'raptor' }); }),
+     P('Robo Adasaurus', 830, 'Big bites that pop Tungsten.', (s, T) => { const b = s.atk.find(x => x.look === 'raptor'); Object.assign(b, { dmg: 6, type: 'normal' }); }),
+     P('Robo Velociraptor', 2065, 'Shreds stunned machines for triple damage.', (s, T) => { const b = s.atk.find(x => x.look === 'raptor'); Object.assign(b, { dmg: 20, stunMul: 3, cd: .6, look: 'velo' }); }),
+     P('Robo T-Rex', 9500, 'Heavy bites. Ability: Stomp stuns machines in a wide area.', (s, T) => { const b = s.atk.find(x => x.look === 'velo'); Object.assign(b, { dmg: 80, b: { moab: 40 }, cd: .9, look: 'trex' }); s.abil = { name: 'Stomp', cd: 35, fx: 'stomp', t: 4, dmg: 50, col: '#c8743a' }; }),
+     P('Robo Giganotosaurus', 60000, 'Colossal bites. Stomp shakes the whole map.', (s, T) => { const b = s.atk.find(x => x.look === 'trex'); Object.assign(b, { dmg: 300, b: { moab: 200 }, look: 'giga' }); s.abil = { name: 'Mega Stomp', cd: 35, fx: 'stomp', t: 6, dmg: 300, global: 1, col: '#c8743a' }; })],
+    [P('Robo Gyrfalcon', 190, 'A falcon drone grabs machines and carries them back up the track.', (s, T) => { s.unit = { k: 'plane', R: 22, spd: 90, look: 'bird' }; s.atk.push({ k: 'hit', fromUnit: 1, cd: 2.4, dmg: 1, pierce: 1, range: 30, type: 'sharp', knock: 10, noMoab: 1, look: 'grab' }); }),
+     P('Robo Horned Owl', 860, 'Sees cloaked machines and can carry Ceramite.', (s, T) => { s.camo = 1; const b = s.atk.find(x => x.look === 'grab'); b.knock = 14; b.dmg = 3; }),
+     P('Robo Golden Eagle', 2120, 'Grabs several machines at once.', (s, T) => { const b = s.atk.find(x => x.look === 'grab'); b.pierce = 4; b.area = { r: 12, n: 4 }; b.dmg = 6; }),
+     P('Robo Giant Condor', 9000, 'Picks up Haulers too.', (s, T) => { const b = s.atk.find(x => x.look === 'grab'); b.noMoab = 0; b.knockMoab = 6; b.dmg = 30; b.cd = 2; s.unit.R = 28; }),
+     P('Robo Pouakai', 30000, 'Carries machines away and destroys them.', (s, T) => { const b = s.atk.find(x => x.look === 'grab'); b.dmg = 400; b.knockMoab = 10; b.area = { r: 16, n: 10 }; b.cd = 1.5; b.b = { moab: 400 }; })]
+  ] };
+
 /* register the new towers as families; retire the old towers of each class that has been replaced */
-const ORDER = ['dart', 'boomer', 'bomb', 'tack', 'ice', 'glue', 'gunner', 'sniper', 'sub', 'bucc', 'ace', 'heli', 'mortar', 'dartling', 'wizard', 'super', 'ninja', 'alch', 'druid', 'merm', 'sky'];
+const ORDER = ['dart', 'boomer', 'bomb', 'tack', 'ice', 'glue', 'gunner', 'sniper', 'sub', 'bucc', 'ace', 'heli', 'mortar', 'dartling', 'wizard', 'super', 'ninja', 'alch', 'druid', 'merm', 'sky', 'farm', 'spikes', 'village', 'engineer', 'beast'];
 D.BT_ORDER = ORDER;
-const OLD = { primary: ['ballistic', 'scatter', 'needle', 'disc', 'flame', 'mines'], military: ['missile', 'gauss', 'harpoon', 'orbital', 'meteor', 'drone'], magic: ['energy', 'cryo', 'sonic', 'chrono', 'photon', 'acid', 'storm', 'void', 'welder'] };
+const OLD = { primary: ['ballistic', 'scatter', 'needle', 'disc', 'flame', 'mines'], military: ['missile', 'gauss', 'harpoon', 'orbital', 'meteor', 'drone'], magic: ['energy', 'cryo', 'sonic', 'chrono', 'photon', 'acid', 'storm', 'void', 'welder'], support: ['salvage', 'aegis', 'hive', 'command'] };
 for (const c in OLD) OLD[c].forEach(k => { if (D.FAM[k]) D.FAM[k].retired = true; });
 const RET = k => D.FAM[k] && D.FAM[k].retired;
 /* the retired towers' roles pass to their BTD6-style replacements in hero buffs, challenges and puzzles */
-const MAPR = { ballistic: 'dart', scatter: 'tack', needle: 'dart', disc: 'boomer', flame: 'tack', mines: 'bomb', missile: 'mortar', gauss: 'sniper', harpoon: 'bucc', orbital: 'ace', meteor: 'mortar', drone: 'heli', energy: 'wizard', cryo: 'merm', sonic: 'sky', chrono: 'ninja', photon: 'super', acid: 'alch', storm: 'druid', void: 'super', welder: 'alch' }, NAMER = { Ballistic: 'Spike Sentry', Flame: 'Nail Burst', Mines: 'Blast Cannon', Scatter: 'Nail Burst', Missile: 'Siege Mortar', Gauss: 'Longshot', Drone: 'Gunship Heli', Orbital: 'Strike Jet', Harpoon: 'Sky Frigate', Meteor: 'Siege Mortar', Energy: 'Arcane Unit', Cryo: 'Tide Unit', Acid: 'Chem Unit', Storm: 'Grove Unit', Photon: 'Hyper Unit', Chrono: 'Shadow Unit', Sonic: 'Sky Archer', Void: 'Hyper Unit', Welder: 'Chem Unit' };
+const MAPR = { ballistic: 'dart', scatter: 'tack', needle: 'dart', disc: 'boomer', flame: 'tack', mines: 'bomb', missile: 'mortar', gauss: 'sniper', harpoon: 'bucc', orbital: 'ace', meteor: 'mortar', drone: 'heli', energy: 'wizard', cryo: 'merm', sonic: 'sky', chrono: 'ninja', photon: 'super', acid: 'alch', storm: 'druid', void: 'super', welder: 'alch', salvage: 'farm', aegis: 'village', hive: 'engineer', command: 'village' }, NAMER = { Ballistic: 'Spike Sentry', Flame: 'Nail Burst', Mines: 'Blast Cannon', Scatter: 'Nail Burst', Missile: 'Siege Mortar', Gauss: 'Longshot', Drone: 'Gunship Heli', Orbital: 'Strike Jet', Harpoon: 'Sky Frigate', Meteor: 'Siege Mortar', Energy: 'Arcane Unit', Cryo: 'Tide Unit', Acid: 'Chem Unit', Storm: 'Grove Unit', Photon: 'Hyper Unit', Chrono: 'Shadow Unit', Sonic: 'Sky Archer', Void: 'Hyper Unit', Welder: 'Chem Unit', Salvage: 'Credit Farm', Aegis: 'Command Post', Hive: 'Engineer Bot', Command: 'Command Post' };
 const swapList = (L, add) => { if (!Array.isArray(L)) return L; const o = add ? L.slice() : L.map(k => MAPR[k] || k); for (const k of L) if (MAPR[k] && !o.includes(MAPR[k])) o.push(MAPR[k]); return o.filter((k, i) => o.indexOf(k) === i && !(D.FAM[k] && D.FAM[k].retired)); };
-const swapTxt = s => typeof s === 'string' ? s.replace(/\b(Ballistic|Flame|Mines|Scatter|Missile|Gauss|Drone|Orbital|Harpoon|Meteor|Energy|Cryo|Acid|Storm|Photon|Chrono|Sonic|Void|Welder)\b/g, m => NAMER[m]) : s;
+const swapTxt = s => typeof s === 'string' ? s.replace(/\b(Ballistic|Flame|Mines|Scatter|Missile|Gauss|Drone|Orbital|Harpoon|Meteor|Energy|Cryo|Acid|Storm|Photon|Chrono|Sonic|Void|Welder|Salvage|Aegis|Hive|Command)\b/g, m => NAMER[m]) : s;
 for (const k in D.HEROES || {}) for (const b of (D.HEROES[k].buff || [])) if (b[1] && b[1].fams) b[1].fams = swapList(b[1].fams, true);
 for (const L of [D.CHALLENGES, D.PUZZLES]) for (const c of (L || [])) { if (c.rules && c.rules.only) c.rules.only = swapList(c.rules.only); c.desc = swapTxt(c.desc); }
 
@@ -3556,7 +3657,7 @@ function genHigh() {
   return out;
 }
 function highAt(x, y) { return HIGH.find(h => Math.hypot(h.x - x, h.y - y) < h.r) || null; }
-function buildCost(fam, x, y) { const c = costOf(fam, null, 1); return x != null && highAt(x, y) ? round5(c * 1.3) : c; }
+function buildCost(fam, x, y) { const c = round5(costOf(fam, null, 1) * (x != null && typeof btDiscount === 'function' ? btDiscount(x, y, 1) : 1)); return x != null && highAt(x, y) ? round5(c * 1.3) : c; }
 setMap(0);
 function routePoint(R, d, e) {
   d = Math.max(0, Math.min(R.len, d));
@@ -4036,7 +4137,7 @@ function undo() {
   hooks.sfx('click'); hooks.toast('Undid ' + u.what + ' · credits refunded', 'good');
   return t;
 }
-function sellValue(t) { return Math.floor(t.invested * (.7 + RES('refund') * .05)); }
+function sellValue(t) { return Math.floor(t.invested * (.7 + RES('refund') * .05 + ((t.s && t.s.sellBonus) || 0))); }
 function sell(id) {
   let t = towerById(id); if (!t) return 'No tower';
   if (G.rules.noSell) return 'Selling is disabled in this mode';
@@ -4597,7 +4698,7 @@ function kill(e, src) {
   G.credits += reward; G.stats.earned += reward; G.stats.killed++;
   G.waveAlive[e.wave]--;
   if (e.D.layer && !e.D.big && !e.D.boss && !e.leaked) { const rk = G.recentKills || (G.recentKills = []); rk.push({ type: e.type, x: e.x, y: e.y, t: G.time }); if (rk.length > 40) rk.shift(); }
-  if (e.D.child && !e.leaked) layerSplit(e);
+  if (e.D.child && !e.leaked && !e.btNoSplit) layerSplit(e);
   if (e.D.split && !e.leaked) { for (let i = 0; i < e.D.split.n; i++) { const c2 = spawn(e.D.split.type, e.wave, e.rkey < 0 ? 0 : e.rkey, Math.max(0, e.d - i * 9)); c2.route = e.route; const q = routePoint(c2.route, c2.d, c2); c2.x = q.x + (i - 1) * 6; c2.y = q.y; } hooks.fx('split', { x: e.x, y: e.y }); }
   if (e.nan && e.nan.jump) {
     const near = G.enemies.filter(o => !o.dead && !o.air && o !== e && Math.hypot(o.x - e.x, o.y - e.y) < e.nan.spread * 1.3)
@@ -4868,6 +4969,7 @@ function btHasAbility(t) { return !!(t.s && t.s.bt && t.s.abil); }
 function btUpdate(t, dt) {
   const s = t.s; t.btcd = t.btcd || []; t.btn = t.btn || [];
   if (s.unit) btUnitStep(t, dt); if (s.preempt) btPreempt(t);
+  if (t.btAllyT > 0) t.btAllyT -= dt; if (t.btSent) btSentries(t, dt);
   if (t.btEnT > 0) t.btEnT -= dt; if (t.btPA > 0) { t.btPA -= dt; t.btPAc = (t.btPAc || 0) - dt; if (t.btPAc <= 0) { t.btPAc = .5; for (const e of G.enemies) if (!e.dead) { btHit(t, { dmg: t.btPAd.dmg, type: 'normal' }, e, 1); if (!e.D.boss) applyStun(e, e.D.big ? .15 : .5); } hooks.fx('btBoomAll', { t }); } }
   if (t.btFanT > 0) t.btFanT -= dt; if (t.btTurboT > 0) t.btTurboT -= dt; if (t.btAimT > 0) t.btAimT -= dt; if (t.btBoostT > 0) t.btBoostT -= dt;
   if (s.aura) for (const e of G.enemies) { if (e.dead || (e.cloaked && !btSees(t, e))) continue; if (e.D.big && !s.aura.moab) continue; if (Math.hypot(e.x - t.x, e.y - t.y) <= s.aura.r * RSU) applySlow(e, e.D.big ? s.aura.moab : s.aura.slow, .3); }
@@ -4893,6 +4995,12 @@ function btFire(t, a, i) {
 function btMuzzle(t) { const m = hooks.muzzleOf ? hooks.muzzleOf(t) : null; t._mz = m; return m ? { x: t.x + Math.cos(t.ang) * Math.max(4, m.f), y: t.y + Math.sin(t.ang) * Math.max(4, m.f) } : { x: t.x + Math.cos(t.ang) * 16, y: t.y + Math.sin(t.ang) * 16 }; }
 function btFireOnce(t, a, i) {
   const k = a.k;
+  if ((k === 'spikes' || k === 'trap' || k === 'sentry') && !G.enemies.some(e => !e.dead)) return false;
+  if (k === 'spikes' || k === 'trap') { const pt = btTrackSpot(t, btRange(t, a), a.smart); if (!pt) return false; const life = a.k === 'trap' ? 1e9 : (a.life || 50) * (a.perma ? 1e3 : 1);
+    G.btPiles = G.btPiles || []; if (k === 'trap' && G.btPiles.some(p => p.src === t.id && p.trap)) return false; const mine = G.btPiles.filter(p => p.src === t.id); if (mine.length >= (a.max || 40)) mine[0].done = true;
+    G.btPiles.push({ id: nid(), src: t.id, a, x: pt.x + (Math.random() - .5) * 18, y: pt.y + (Math.random() - .5) * 10, pierce: a.pierce, cap: a.cap || 0, life, age: 0, hit: new Set(), trap: k === 'trap', look: a.look || 'spikes', cash: 0 }); return true; }
+  if (k === 'sentry') { t.btSent = t.btSent || []; if (t.btSent.length >= (a.max || 4)) t.btSent.shift(); const ang = Math.random() * 6.283, d = (8 + Math.random() * 14) * RSU, x = Math.max(20, Math.min(W - 20, t.x + Math.cos(ang) * d)), y = Math.max(20, Math.min(H - 20, t.y + Math.sin(ang) * d));
+    const v = a.kinds ? a.kinds[Math.floor(Math.random() * a.kinds.length)] : a.gun; t.btSent.push({ x, y, life: a.life || 25, cd: 0, ang: 0, g: v }); hooks.fx('btBuild', { x, y }); return true; }
   if (k === 'freeze' || k === 'ring') { const R = btRange(t, a), tg = btTargets(t, Object.assign({}, a, { camoHit: a.camoHit }), 999, R); if (!tg.length) return false; let n = a.pierce;
     for (const e of tg) { if (n <= 0) break; if (k === 'freeze' && e.frozenT > 0 && !a.refreeze) continue; btHit(t, a, e, 1); n--; }
     { const o = btOrigin(t, a); hooks.fx(k === 'ring' ? 'btRing' : 'btFreeze', { t, x: o.x, y: o.y, r: R, look: a.look }); } hooks.sfx('fire', t); return true; }
@@ -4954,7 +5062,7 @@ function btHit(t, a, e, mult, sh) {
   const big = !!e.D.big;
   if (a.moabOnly && !big) return false;
   if (a.noMoab && big && !a.dotMoab) return false;
-  let type = (sh && sh.typeOv) || a.type || 'sharp';
+  let type = (sh && sh.typeOv) || (t.btB && t.btB.mib ? 'normal' : null) || a.type || 'sharp';
   if (a.leadOk && type === 'sharp' && e.type === 'tungsten') type = 'normal';
   const T_ = TYPEMAP[type] || 'phys';
   if (e.frozenT > 0 && (type === 'sharp') && !a.frozenOk) { hooks.fx('btBlock', { x: e.x, y: e.y }); return true; }
@@ -4966,6 +5074,7 @@ function btHit(t, a, e, mult, sh) {
   if (e.glueDmg > 0 && d > 0) d += 2;
   if (e.btCrip > 0 && d > 0) d += e.btCripAdd || 0;
   if (d > 0 && t.btB && t.btB.dmg) d += t.btB.dmg;
+  if (e.stunT > 0 && a.stunMul) d *= a.stunMul;
   if (e.cloaked && B.camo) d += B.camo;
   if (mult < 0) d = -mult; else d *= mult || 1;
   if (e.btMark > 0 && t.fam === 'gunner') d *= 2;
@@ -4980,7 +5089,7 @@ function btHit(t, a, e, mult, sh) {
   if (a.brittle) { e.btBrit = a.brittle.t; e.btBritAdd = a.brittle.add; }
   if (a.stun && !big) applyStun(e, a.stun);
   if (t.s.dyn && t.s.dyn.combo) { t.btCombo = (t.btCombo || 0) + 1; t.btLastHit = G.time; if (a.comboStun && t.btCombo % 4 === 0 && !e.dead && !e.D.boss) { applyStun(e, big ? a.comboStun * .5 : a.comboStun); deal(e, (a.comboDmg || 10) * BTLU, 'energy', { src: t, proc: true }); hooks.fx('btZap', { x: e.x, y: e.y }); } }
-  if (a.noRegrow) e.regrow = false;
+  if (a.noRegrow || (t.btB && t.btB.noRegrow)) e.regrow = false;
   if (a.slow && !e.dead) applySlow(e, big ? (a.slow.mb || 1) : a.slow.m, a.slow.t);
   if (a.knockChance && !big && Math.random() < a.knockChance) btKnock(e, 6);
   if (a.stunBig && big && !e.D.boss) applyStun(e, a.stunBig * (e.type === 'hauler' ? 1 : .5));
@@ -5105,6 +5214,11 @@ function btCast(t) {
   else if (A.fx === 'slowAll') { for (const e of G.enemies) if (!e.dead && !e.D.boss) applySlow(e, A.m, A.t); hooks.fx('btSlowAll', { t, col: A.col }); }
   else if (A.fx === 'flood') { for (const e of G.enemies.slice()) { if (e.dead) continue; btHit(t, { dmg: A.dmg, type: 'normal' }, e, 1); if (!e.dead && !e.D.boss) applySlow(e, .5, 8); } hooks.fx('btFlood', { t }); t.btEnT = A.dur || 0; }
   else if (A.fx === 'areaNuke') { const R = A.r * RSU; let any = false; for (const e of G.enemies.slice()) { if (e.dead || Math.hypot(e.x - t.x, e.y - t.y) > R) continue; any = true; btHit(t, { dmg: e.D.boss ? A.dmg * .5 : A.dmg, type: 'normal' }, e, 1); } if (!any) return 'No machines in range'; hooks.fx('btAreaNuke', { t, r: R, col: A.col }); }
+  else if (A.fx === 'withdraw') { const v = Math.floor(t.btBank || 0); if (v <= 0) return 'The bank is empty'; t.btBank = 0; G.credits += v; G.stats.earned += v; hooks.fx('btCash', { t, x: t.x, y: t.y, v }); }
+  else if (A.fx === 'loan') { G.credits += A.cash; G.btDebt = (G.btDebt || 0) + (A.debt || 0); hooks.fx('btCash', { t, x: t.x, y: t.y, v: A.cash }); }
+  else if (A.fx === 'rally') { for (const o of G.towers) { if (!o.s || !o.s.bt || (!A.global && Math.hypot(o.x - t.x, o.y - t.y) > t.s.range)) continue; o.btAllyT = A.dur; o.btAllyM = A.mul; } hooks.fx('btRally', { t, r: A.global ? 2000 : t.s.range }); }
+  else if (A.fx === 'overclock') { const tg = G.towers.filter(o => o !== t && o.s && o.s.bt && !o.s.unit && Math.hypot(o.x - t.x, o.y - t.y) <= t.s.range * 1.5).sort((p, q) => (q.invested || 0) - (p.invested || 0))[0]; if (!tg) return 'No tower in range to overclock'; tg.btAllyT = A.dur; tg.btAllyM = A.mul; if (A.ultra) tg.btUB = Math.min(10, (tg.btUB || 0) + 1); hooks.fx('btRally', { t: tg, r: 40 }); }
+  else if (A.fx === 'stomp') { const R = A.global ? 1e9 : t.s.range * 2.4; let any = false; for (const e of G.enemies) { if (e.dead || e.D.boss || Math.hypot(e.x - t.x, e.y - t.y) > R) continue; any = true; applyStun(e, e.D.big ? A.t * .5 : A.t); btHit(t, { dmg: A.dmg || 0, type: 'normal' }, e, 1); } if (!any) return 'No machines in range'; hooks.fx('btNuke', { t, big: false }); }
   else if (A.fx === 'boost') { t.btBoostT = A.dur; t.btBoostM = A.mul || 3; }
   else if (A.fx === 'gluestorm') { t.btStorm = A.dur; t.btStormT = 0; }
   else return 'No ability';
@@ -5112,7 +5226,9 @@ function btCast(t) {
   return true;
 }
 function btBuyTier(t, p) { const D = BTD[t.fam], T = t.tiers, nx = T[p] + 1, U = D.paths[p][nx - 1]; T[p] = nx; btSync(t); refreshTower(t); return U; }
-function btTierCost(t, p) { const D = BTD[t.fam], nx = (t.tiers || [0, 0, 0])[p] + 1; if (nx > 5) return 0; return round5(D.paths[p][nx - 1].cost * priceMul()); }
+function btTierCost(t, p) { const D = BTD[t.fam], nx = (t.tiers || [0, 0, 0])[p] + 1; if (nx > 5) return 0; return round5(D.paths[p][nx - 1].cost * priceMul() * btDiscount(t.x, t.y, nx, t)); }
+/* village discounts: the best discount from a village covering this spot, for upgrades up to its tier cap */
+function btDiscount(x, y, tier, self) { let d = 0; for (const v of G.towers) { const D = v.s && v.s.discount; if (!D || v === self || tier > D.upTo) continue; if (Math.hypot(v.x - x, v.y - y) <= v.s.range) d = Math.max(d, D.pct); } return 1 - d; }
 function btTierInfo(t, p, n) { const U = BTD[t.fam].paths[p][n - 1]; return U ? { name: U.name, desc: U.desc } : { name: '', desc: '' }; }
 function btBlitz() { for (const t of G.towers) if (t.s && t.s.blitz && !((t.btBlitzT || 0) > G.time)) { t.btBlitzT = G.time + 30; for (const e of G.enemies) if (!e.dead && !e.D.boss) deal(e, 1000 * BTLU, 'normal', { src: t }); hooks.fx('btBlitz', { t }); hooks.toast('💣 Bomb Blitz!', 'good'); return true; } return false; }
 
@@ -5131,14 +5247,35 @@ function btPreempt(t) { for (const e of G.enemies) { if (e.dead || !e.D.big || e
 /* tower-to-tower buffs (Sub Commander, Elite Sniper, Carrier Flagship, Submerge, Energizer, Trade Empire) */
 let btBuffT = -1;
 function btBuffs() { if (btBuffT === G.time) return; btBuffT = G.time; const L = G.towers.filter(t => t.s && t.s.bt);
-  for (const t of L) t.btB = { rate: 1, dmg: 0, pierce: 0, camo: 0, cdr: 1, range: 1 };
+  for (const t of L) t.btB = { rate: (t.btAllyT > 0 ? t.btAllyM : 1) * (t.btUB ? 1 + .1 * t.btUB : 1), dmg: 0, pierce: 0, camo: 0, cdr: 1, range: 1, mib: 0 };
   for (const g of L) { const B = g.s.buff; if (!B) continue; for (const B1 of [].concat(B)) for (const t of L) { if (B1.fam && t.fam !== B1.fam) continue; if (!B1.self && t === g) continue; if (!B1.global && Math.hypot(t.x - g.x, t.y - g.y) > (B1.r || 40) * RSU) continue;
-    const b = t.btB; b.rate = Math.max(b.rate, B1.rate || 1); b.dmg = Math.max(b.dmg, B1.dmg || 0); b.pierce = Math.max(b.pierce, B1.pierce || 0); if (B1.camo) b.camo = 1; b.cdr = Math.max(b.cdr, B1.cdr || 1); b.range = Math.max(b.range, B1.range || 1); } }
+    const b = t.btB; b.rate = Math.max(b.rate, B1.rate || 1); b.dmg = Math.max(b.dmg, B1.dmg || 0); b.pierce = Math.max(b.pierce, B1.pierce || 0); if (B1.camo) b.camo = 1; b.cdr = Math.max(b.cdr, B1.cdr || 1); b.range = Math.max(b.range, B1.range || 1); if (B1.mib) b.mib = 1; if (B1.noRegrow) b.noRegrow = 1; } }
   for (const t of L) if (t.s.tradeEmp) { const n = Math.min(20, L.filter(o => o.fam === 'bucc' && o.tiers && o.tiers[2] >= 3).length); t.s.income = t.s.income0 + 20 * n; } }
 
 /* Shrink: turns a machine into the weakest scrap bot (Master Alchemist) */
 function btShrink(e) { const low = Object.keys(ENEMY).find(k => ENEMY[k].layer && ENEMY[k].tier === 1), U = ENEMY[low]; if (!U || e.type === low) { deal(e, e.hp + 1, 'normal', {}); return; }
   e.spd = e.spd / (e.D.spd || 1) * U.spd; e.type = low; e.D = U; e.hp = e.maxHp = U.hp * BTLU; e.shield = 0; e.fort = false; e.r = U.r; e.leak = 1; e.anc = []; e.reward = Math.max(1, Math.round((e.reward || 1) * .2)); }
+
+/* track spots in range (Spike Factory, traps) */
+function btTrackSpot(t, R, smart) { const pts = []; for (const rt of ROUTES) { const L = rt.len || 0; for (let d = 0; d < L; d += 14) { const q = routePoint(rt, d); if (Math.hypot(q.x - t.x, q.y - t.y) <= R) pts.push({ x: q.x, y: q.y, d, L }); } }
+  if (!pts.length) return null; if (smart) { let best = null, bd = -1; for (const e of G.enemies) { if (e.dead || Math.hypot(e.x - t.x, e.y - t.y) > R * 1.4) continue; const ahead = pts.filter(p => Math.hypot(p.x - e.x, p.y - e.y) < 80); if (ahead.length && e.d > bd) { bd = e.d; best = ahead[Math.floor(Math.random() * ahead.length)]; } } if (best) return best; }
+  return pts.sort((p, q) => (q.d / q.L) - (p.d / p.L))[Math.floor(Math.random() * Math.min(pts.length, smart ? 4 : pts.length))]; }
+function MAP_ROUTES() { const o = []; for (const e of G.enemies) if (e.route && !o.includes(e.route)) o.push(e.route); return o; }
+function btPilesStep(dt) { if (!G.btPiles || !G.btPiles.length) return; for (const p of G.btPiles) { if (p.done) continue; p.age += dt; const t = towerById(p.src); if (!t || p.age > p.life) { p.done = true; continue; } const a = p.a, R = (a.r || 5) * RSU;
+    for (const e of G.enemies) { if (e.dead || p.hit.has(e.id) || Math.hypot(e.x - p.x, e.y - p.y) > R + e.r) continue; if (!btSees(t, e)) continue;
+      if (p.trap) { if (e.D.big && !(a.moabTrap && !e.D.boss)) continue; const v = (DATA.RBE[e.type] || 1); if (p.cap + v > a.capMax) { p.full = true; continue; } p.cap += v; p.cash += Math.max(1, Math.round((e.reward || 1) * (a.cashMul || 1))); p.hit.add(e.id); e.btNoSplit = true; e.reward = 0; deal(e, e.hp + e.shield + 1, 'normal', { src: t, pen: 1 }); hooks.fx('btTrapped', { x: p.x, y: p.y }); continue; }
+      p.hit.add(e.id); btHit(t, a, e, 1); p.pierce--; if (p.pierce <= 0) { p.done = true; if (a.boomEnd) btBoom(t, a.boomEnd, p.x, p.y, 2); break; } }
+    if (p.trap && (p.full || p.cap >= a.capMax)) { p.done = true; G.credits += p.cash; G.stats.earned += p.cash; hooks.fx('btCash', { t, x: p.x, y: p.y, v: p.cash }); } }
+  G.btPiles = G.btPiles.filter(p => !p.done); }
+function btSentries(t, dt) { for (const s_ of t.btSent) { s_.life -= dt; s_.cd -= dt * ((t.btB && t.btB.rate) || 1); if (s_.cd > 0) continue; const a = s_.g; let best = null, bd = (a.range || 35) * RSU; for (const e of G.enemies) { if (e.dead || !btSees(t, e)) continue; const d = Math.hypot(e.x - s_.x, e.y - s_.y); if (d < bd) { bd = d; best = e; } } if (!best) continue;
+    s_.cd = a.cd; s_.ang = Math.atan2(best.y - s_.y, best.x - s_.x); if (a.boomSelf) { btBoom(t, a.boomSelf, s_.x, s_.y, 2); s_.life = 0; continue; } const sh = btShot(t, a, s_.x, s_.y, s_.ang); sh.z = 16; }
+  const dead = t.btSent.filter(s_ => s_.life <= 0); for (const s_ of dead) if (t.s.sentBoom) btBoom(t, t.s.sentBoom, s_.x, s_.y, 2); t.btSent = t.btSent.filter(s_ => s_.life > 0); }
+/* end of round: farm crates, banks with interest, loans being paid back */
+function btWaveEnd(earned) { let adj = 0; for (const t of G.towers) { const s = t.s; if (!s || !s.bt) continue;
+    if (s.bank) { t.btBank = Math.min(s.bank.cap, (t.btBank || 0) * (1 + s.bank.rate) + (s.bank.add || 0)); }
+    if (s.farm) { const v = Math.round(s.farm * (G.rules.incomeMul || 1) * (G.rules.noIncome ? 0 : 1)); if (s.bank) t.btBank = Math.min(s.bank.cap, t.btBank + v); else { adj += v; t.earned = (t.earned || 0) + v; hooks.fx('btCash', { t, x: t.x, y: t.y, v, farm: 1 }); } } }
+  if (G.btDebt > 0) { const pay = Math.min(G.btDebt, Math.floor((earned + adj) * .5)); G.btDebt -= pay; adj -= pay; if (pay > 0) hooks.toast('Loan repayment: -' + pay + ' (' + G.btDebt + ' left)', 'warn'); }
+  return adj; }
 
 function updateTower(t, dt) {
   G.curT = t;
@@ -5774,6 +5911,7 @@ function countWaves() {
       }
       if (G.cm.interest) { const ci = Math.min(90, Math.floor(G.credits * G.cm.interest)); interest += ci; }
       if (!G.rules.noBonus && !G.rules.btd) interest += Math.min(25 + 2 * sp.wave, Math.floor(G.credits * .01));
+      { const adj = btWaveEnd(bonus + inc); inc += adj; }
       G.credits += bonus + inc + interest; G.stats.earned += bonus + inc + interest;
       hooks.toast('Wave ' + sp.wave + ' cleared +' + bonus + (inc ? ' · salvage +' + inc : '') + (interest ? ' · interest +' + interest : ''), 'good');
       if (inc || interest) hooks.fx('income', { amt: inc + interest });
@@ -6180,7 +6318,7 @@ function step(dt) {
   G.zones.forEach(z => z.t -= dt); G.zones = G.zones.filter(z => z.t > 0);
   G.fields.forEach(z => z.t -= dt); G.fields = G.fields.filter(z => z.t > 0);
   updateMineEntities(dt);
-  updateProjectiles(dt); if (!G.bshots) G.bshots = []; btShotsStep(dt);
+  updateProjectiles(dt); if (!G.bshots) G.bshots = []; btShotsStep(dt); btPilesStep(dt);
   G.enemies = G.enemies.filter(e => !e.dead);
   countWaves();
   if (G.integrity <= 0) { G.state = 'lost'; hooks.sfx('lose'); hooks.fx('end', { won: false }); }
@@ -7530,6 +7668,11 @@ GI.spark = (c, o) => { spark(c, 0, 0, .8, '#fff6b0'); spark(c, .55, .5, .25, o.c
 
 /* which picture each upgrade gets: 5 per path. "2" = more of it, "*" = powered-up, "@#hex" = colour */
 const ICONS = {
+  farm: [['crystal@#ffd23f', 'crystal2@#ffd23f', 'honey', 'ingot', 'crown*'], ['clock@#5aff9a', 'coin', 'lock@#5aff9a', 'coin2', 'coin2*'], ['wing@#ffd23f', 'wrench', 'flag@#ff9a2a', 'ingot', 'ingot*']],
+  spikes: [['mine@#8a929e', 'flame', 'mine@#5a606c', 'bomb', 'burst@#5aff4a*'], ['clock', 'clock2', 'hammer', 'hail', 'grid*'], ['scope', 'target', 'clock@#5ac8ff', 'skull', 'grid@#ffd23f*']],
+  village: [['ring@#5ab8ff', 'note@#5ab8ff', 'dart', 'star@#5ab8ff', 'crown@#5ab8ff*'], ['shield@#ff6ad8', 'radar@#ff6ad8', 'eye@#ff6ad8', 'flag@#ff6ad8', 'flag@#ff3a3a*'], ['coin', 'coin2', 'ingot', 'crown', 'crown*']],
+  engineer: [['robot', 'wrench', 'gear', 'robot2', 'robot2@#8a3aff*'], ['scope', 'hammer', 'cloud@#bff6ff', 'bolt@#5ac8ff', 'bolt2@#5ac8ff*'], ['needle', 'lock', 'gatling', 'trap', 'trap2*']],
+  beast: [['wave@#3a8ae8', 'wave2@#3a8ae8', 'tentacle@#3a8ae8', 'skull@#3a8ae8', 'crown@#3a8ae8*'], ['fist@#c8743a', 'skull@#c8743a', 'fist2@#c8743a', 'quake', 'quake*'], ['wing', 'eye', 'wing2', 'hook', 'phoenix@#c8d4e4*']],
   wizard: [['target@#b86aff', 'orb@#b86aff', 'star@#b86aff', 'lance@#b86aff', 'crown@#b86aff*'], ['flame', 'ember', 'torch', 'phoenix', 'phoenix2*'], ['orb@#5aff9a', 'eye@#5aff9a', 'ghost@#5aff9a', 'skull@#5aff9a', 'skull2@#5a3a8a*']],
   super: [['beam@#ff3a3a', 'beam@#ff6ad8', 'sun', 'sun2', 'sun2*'], ['scope', 'radar', 'robot', 'robot2', 'blackhole@#ff3a3a*'], ['fist', 'eye@#5a3a8a', 'scythe', 'scythe2', 'blackhole*']],
   ninja: [['clock@#ff3a3a', 'saw@#c8d0dc', 'saw2@#c8d0dc', 'tornado@#c8d0dc', 'saw2@#ffd23f*'], ['eye@#7a8a9a', 'radar', 'flag@#ff3a3a', 'clock2@#7a8a9a', 'crown@#7a8a9a*'], ['target', 'web', 'burst@#fff6c0', 'bomb', 'bomb2*']],
@@ -10068,7 +10211,7 @@ ICON3.trap = (c, o) => [P({ g: 'torus', a: [8, 1.2, 30, 6] }, [0, 0, 0], '#5a606
 const bullet3 = (p, a, s_) => [P(lathe([[2.4 * s_, 0], [2.4 * s_, 8 * s_], [1.8 * s_, 11 * s_], [0, 13 * s_]], 18), p, '#e8a83a', Object.assign(rz(a), shiny())), P(lathe([[1.9 * s_, 0], [1.4 * s_, 2.6 * s_], [0, 4.6 * s_]], 16), along(p, a, 8.4 * s_), '#c87a4a', Object.assign(rz(a), shiny()))];
 ICON3.bullet = (c, o) => o.n2 ? [...bullet3([-8, -6, 0], PI / 3, 1), ...bullet3([-1, -9, 2], PI / 3, 1)] : bullet3([-4, -8, 0], PI / 3, 1.2);
 ICON3.flag = (c, o) => [cyl(.8, 20, [-6, -10, 0], '#8a6a4a', { sp: .5 }), ball(1.4, [-6, 10.6, 0], '#ffd23f', shiny()), fin([[0, 0], [12, -1], [9, -5], [13, -9], [0, -8]], .8, [-5.4, 9.6, -.4], c, { sp: .3 })];
-ICON3.wing = (c, o) => [0, 1, 2, 3, 4].map(i => fin([[0, 0], [12 - i * 1.6, 3], [13 - i * 1.6, 1.4], [0, -1.4]], .7, [-6 + i * 1.2, -4 + i * 2.4, i * .3], i % 2 ? '#f4f7fb' : (c === '#ffffff' ? '#d8e6f4' : c), { r: [0, 0, .5 - i * .12], sp: .4 }));
+ICON3.wing = (c, o) => { const g = c === '#ffffff' ? '#8ad8ff' : c, a = []; for (let k = 0; k < 6; k++) { const t = .15 + k * .26; a.push(egg(8 - k * .6, 1.8, 1.2, [Math.cos(t) * (8 - k * .6) - 6, Math.sin(t) * (8 - k * .6) - 5, k * .4], k % 2 ? '#f4f7fb' : g, { r: [0, 0, t], sp: .6 })); } a.push(ball(2.6, [-6, -5, 1], g, shiny())); return a; };
 ICON3.ghost = (c, o) => [P(lathe([[5.6, 0], [6.4, 6], [5.4, 11], [0, 14]], 24), [0, -6, 0], c === '#ffffff' ? '#e8eaff' : c, Object.assign({ sp: .5 }, glowC(c, .3))), ...[-1, 1].map(s_ => ball(1.4, [s_ * 2.2, 3, 5], '#141018', {})), ...[0, 1, 2, 3].map(i => ball(1.6, [-4.8 + i * 3.2, -6.4, 2], c === '#ffffff' ? '#e8eaff' : c, { sp: .5 }))];
 ICON3.radar = (c, o) => [cyl(1, 7, [0, -8, 0], '#3a3f4a'), P({ g: 'dome', a: [24], s: [8, 3, 8] }, [0, 0, 0], '#f4f7fb', { r: [PI / 2 - .5, 0, .2], sp: .8 }), cyl(.4, 6, [0, 0, 2], '#3a3f4a', { r: [PI / 2 - .5, 0, .2] }), ball(1.4, [0, 2.4, 6], c, gl3(c, 1)), ...[0, 1].map(i => P({ g: 'torus', a: [10 + i * 3, .5, 30, 6, 1.2] }, [0, 0, 0], c, Object.assign({ r: [0, 0, .6], noOutline: true }, glowC(c, .8))))];
 ICON3.wave = (c, o) => [0, 1, 2].map(i => P({ g: 'torus', a: [5 + i * 3, 1, 30, 8, PI * .9] }, [-6, -4, 0], c === '#ffffff' ? '#5ac8ff' : c, Object.assign({ r: [0, 0, -.2] }, gl3(c, .4 + i * .15)))).concat(o.n2 ? [P({ g: 'torus', a: [14, 1, 30, 8, PI * .9] }, [-6, -4, 0], '#e8fbff', { r: [0, 0, -.2], sp: .6 })] : []);
@@ -10092,6 +10235,7 @@ ICON3.note = (c, o) => [egg(3.4, 2.4, 2.4, [-3, -6, 0], c === '#ffffff' ? '#ff6a
 ICON3.horn = (c, o) => [P(lathe([[1.4, 0], [2, 8], [4, 13], [7, 15]], 20), [-6, -6, 0], o.fx ? GOLD : '#e8b060', Object.assign(rz(PI / 6), shiny())), ...[0, 1].map(i => P({ g: 'torus', a: [5 + i * 3, .5, 26, 6, 1.4] }, along([-6, -6, 0], PI / 6, 16), '#ff6ad8', Object.assign({ r: [0, 0, PI / 6 - .7], noOutline: true }, glowC('#ff6ad8', .8))))];
 ICON3.dome = (c, o) => [P({ g: 'dome', a: [24], s: [8, 7, 8] }, [0, -4, 0], '#e8fbff', glass(c)), cyl(8.4, 1.6, [0, -5.6, 0], '#5a606c', shiny())];
 ICON3.cross = (c, o) => [box(5, 15, 3, [0, 0, 0], c === '#ffffff' ? '#5aff9a' : c, shiny(), 1), box(15, 5, 3, [0, 0, 0], c === '#ffffff' ? '#5aff9a' : c, shiny(), 1)];
+ICON3.wrench = (c, o) => [P(lathe([[1.2, 0], [1.2, 16]], 12), [-6, -8, 0], '#a8b0bc', Object.assign(rz(PI / 4), shiny())), P({ g: 'torus', a: [3, 1.2, 20, 8, PI * 1.4] }, along([-6, -8, 0], PI / 4, 18), '#a8b0bc', Object.assign({ r: [0, 0, PI / 4 + PI * .3] }, shiny())), ball(1.6, [-6, -8, 0], c, shiny())];
 ICON3.pulse = (c, o) => [ball(2.6, [0, 0, 0], c, gl3(c, 1)), ...[0, 1, 2].map(i => P({ g: 'torus', a: [4 + i * 3, .7, 30, 6] }, [0, 0, 0], c, Object.assign({}, faceZ, { noOutline: true }, glowC(c, .9 - i * .2))))];
 /* render an icon object to a canvas of size w (cached) */
 A.icon3 = function (name, col, o, w) {
@@ -10105,6 +10249,89 @@ A.icon3 = function (name, col, o, w) {
   if (x1 < 0) return null; const cw = x1 - x0 + 1, ch = y1 - y0 + 1, sc = Math.min(w * .86 / cw, w * .86 / ch), dw = cw * sc, dh = ch * sc;
   const out = document.createElement('canvas'); out.width = out.height = w; const oc = out.getContext('2d'); oc.imageSmoothingQuality = 'high'; oc.drawImage(im, x0, y0, cw, ch, (w - dw) / 2, (w - dh) / 2, dw, dh); I3C.set(key, out); return out;
 };
+
+/* ---------------- BTD6-STYLE SUPPORT TOWERS ---------------- */
+Object.assign(CAT4, { farm: 'support', spikes: 'support', village: 'support', engineer: 'support', beast: 'support' });
+const gem3 = (p, s_, c) => [P(lathe([[0, 0], [1.6 * s_, 1.4 * s_], [1.2 * s_, 3.4 * s_], [0, 4.4 * s_]], 6), p, c, Object.assign({ sp: 1.3, sh: 90, rim: 1 }, glowC(c, .4)))];
+/* ---- CREDIT FARM (Banana Farm): crystal plants, then a bank, then a market ---- */
+F4.farm = { rot: () => false, build(T, th) { return build4('farm', T, th, { hull: '#8a6a3a', k: 1.4,
+  base(x) { const { y } = x, o = [cyl(9, 2, [0, y, 0], '#6a4a2a', { sp: .3 })]; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; o.push(cyl(.5, 5, [Math.cos(a) * 5, y + 2, Math.sin(a) * 5], '#5ab83a'), ...gem3([Math.cos(a) * 5, y + 6, Math.sin(a) * 5], 1, '#ffd23f')); } o.push(cyl(.8, 8, [0, y + 2, 0], '#5ab83a'), ...gem3([0, y + 9, 0], 1.6, '#ffe24a'));
+    return { parts: o, slots: { top: [0, y + 16, 0], side: [7, y + 2, 7], back: [-7, y + 2, -7], guns: [] } }; },
+  main: [
+    (n, x) => { const { y, gold } = x, o = [box(20, 2, 20, [0, y + 1, 0], '#6a4a2a', { sp: .3 }, .6)], nr = n >= 4 ? 4 : 3; for (let i = 0; i < nr; i++) for (let j = 0; j < nr; j++) { const px = -7 + i * 14 / (nr - 1), pz = -7 + j * 14 / (nr - 1); o.push(cyl(.5, 4, [px, y + 2, pz], '#5ab83a'), ...gem3([px, y + 5.4, pz], .9, (i + j) % 3 ? '#ffd23f' : '#ffe24a')); }
+      if (n >= 4) o.push(box(8, 7, 6, [-6, y + 5.5, -8], '#c8d0dc', {}, .8), box(8, 1, 6, [-6, y + 9.4, -8], '#3a8ae8', {}, .2), ...dish4([6, y + 2, -8], 3, WHITE, .4));
+      if (n >= 5) o.push(box(10, 12, 8, [0, y + 8, 0], '#ffcf3a', { sp: 1, sh: 80 }, 1.4), ...gem3([0, y + 14, 0], 2.4, '#ffffff'));
+      return { parts: o, slots: { top: [0, y + 14, 0], side: [9, y + 2, 9], back: [-9, y + 2, 9], guns: [] } }; },
+    (n, x) => { const { y, gold } = x, o = [box(14, 10, 12, [0, y + 5, 0], gold ? '#ffcf3a' : '#e8e0d0', { sp: .5 }, .6), box(15, 2, 13, [0, y + 11, 0], '#8a929e', {}, .4), P(lathe([[7.4, 0], [0, 3.6]], 4), [0, y + 12, 0], '#a8b0bc', { r: [0, PI / 4, 0] })];
+      for (const z of [-4, -1.4, 1.4, 4]) o.push(cyl(.8, 8, [7.2, y + 1, z], '#f4f7fb', { sp: .5 }));
+      o.push(box(1, 3, 3, [7.4, y + 7, 0], '#5aff9a', glowC('#5aff9a', .8), .2), ...gem3([-5, y + 12.5, 4], 1, '#5aff9a'));
+      if (n >= 4) o.push(...[0, 1, 2].map(i => cyl(2, .6, [-9, y + 1 + i * .7, 6], GOLD, { sp: 1 })));
+      return { parts: o, slots: { top: [0, y + 16, 0], side: [8, y + 2, 7], back: [-8, y + 2, 7], guns: [] } }; },
+    (n, x) => { const { y, gold } = x, o = [box(16, 1.6, 12, [0, y + .8, 0], '#8a6a3a', {}, .4)]; for (const [px, pz, c] of [[-5, -3, '#e8402e'], [5, -3, '#3a8ae8'], [-5, 4, '#ffd23f'], [5, 4, '#5ab83a']]) { o.push(box(6, 5, 5, [px, y + 4, pz], '#c8a46a', {}, .5), P(lathe([[4, 0], [0, 2]], 4), [px, y + 7, pz], c, { r: [0, PI / 4, 0] }), ...gem3([px, y + 2, pz + 3], .8, '#ffd23f')); }
+      if (n >= 4) o.push(box(6, 12, 6, [0, y + 6, -8], gold ? GOLD : '#5a606c', { sp: .8 }, .8), box(5, 1, .4, [0, y + 10, -4.8], '#5aff9a', glowC('#5aff9a', 1), .1));
+      if (n >= 5) o.push(box(4, 18, 4, [8, y + 9, -8], '#c8d0dc', { sp: 1 }, .6), ...gem3([8, y + 18, -8], 1.6, GOLD));
+      return { parts: o, slots: { top: [0, y + 10, 0], side: [9, y + 2, 7], back: [-9, y + 2, 7], guns: [] } }; }
+  ],
+  sec: [(n, S) => gem3([S.side[0], S.side[1], S.side[2]], .8 + n * .3, '#ffd23f'), (n, S) => gem3([S.back[0], S.back[1], S.back[2]], .8 + n * .3, '#5aff9a'), (n, S) => [box(2 + n, 2 + n, 2 + n, [S.side[0] - 2, S.side[1] + 1, -S.side[2]], '#c8a46a', {}, .3)]] }); } };
+
+/* ---- MINE LAYER (Spike Factory) ---- */
+F4.spikes = { rot: () => false, build(T, th) { return build4('spikes', T, th, { hull: '#8a6a3a', k: 1.4,
+  base(x) { const { y } = x, o = [box(14, 10, 12, [0, y + 5, 0], '#6a5a4a', { sp: .4 }, .8), box(15, 1.6, 13, [0, y + 10.8, 0], '#3a3f4a', {}, .4), cyl(1.6, 6, [4, y + 11, -3], '#5a606c'), box(3, 3, 6, [7.6, y + 4, 0], '#2a2e38', {}, .4)];
+    o.push(...bspikes4(2, [-3, y + 14, 2], '#8a929e', 8));
+    return { parts: o, slots: { top: [-3, y + 15, 2], side: [-8, y + 2, 7], back: [7, y + 2, -7], guns: [] } }; },
+  main: [0, 1, 2].map(p => (n, x) => { const { y, C, gold } = x, o = [box(15, 11, 13, [0, y + 5.5, 0], gold ? '#c8a43a' : ['#6a3a2a', '#5a5a3a', '#4a5a6a'][p], { sp: .4 }, .8), box(16, 1.6, 14, [0, y + 11.8, 0], '#3a3f4a', {}, .4), box(3, 3, 7, [8.4, y + 4, 0], '#2a2e38', {}, .4)];
+    o.push(cyl(1.8, 6 + n, [4, y + 12, -3], '#5a606c'), ball(1.2, [4, y + 18 + n, -3], C[p], glowC(C[p], 1)));
+    o.push(...bspikes4(2 + (p === 0 ? n * .4 : 0), [-3, y + 15, 2], p === 0 && n >= 4 ? '#e8402e' : '#8a929e', 8));
+    if (p === 1) for (let i = 0; i < n - 2; i++) o.push(box(4, 1.2, 4, [-4 + i * 2, y + 13 + i * 1.4, -4], '#ffd23f', {}, .3));
+    if (p === 2 && n >= 4) o.push(...dish4([-5, y + 12, -5], 3, WHITE, .3));
+    if (n >= 5) o.push(ring(9, .6, [0, y + 1, 0], GOLD, { sp: 1 }));
+    return { parts: o, slots: { top: [-3, y + 16, 2], side: [-8, y + 2, 8], back: [8, y + 2, -8], guns: [] } }; }),
+  sec: [(n, S) => bspikes4(.8 + n * .4, [S.side[0], S.side[1] + 1, S.side[2]], '#e8402e', 6), (n, S) => [cyl(.8, 2 + n * 1.5, S.back, '#5a606c')], (n, S) => [cyl(.3, 4 + n * 2, S.top, '#3a3f4a')]] }); } };
+
+/* ---- COMMAND POST (Monkey Village): a hut with a mast and flag ---- */
+F4.village = { rot: () => false, build(T, th) { return build4('village', T, th, { hull: '#c8a46a', k: 1.45,
+  base(x) { const { y } = x, o = [cyl(7, 7, [0, y, 0], '#c8a46a', { sp: .3 }, 12), P(lathe([[8.6, 0], [0, 6]], 12), [0, y + 7, 0], '#8a5a2a', { sp: .3 }), box(3, 4, .6, [0, y + 2, 7], '#3a2a1a', {}, .3), cyl(.4, 10, [6, y, -5], '#5a3a22'), fin([[0, 0], [5, -1], [0, -3]], .3, [6.2, y + 9.4, -5], '#e8402e', {})];
+    return { parts: o, slots: { top: [0, y + 13, 0], side: [-8, y + 1, 6], back: [7, y + 1, 6], guns: [] } }; },
+  main: [0, 1, 2].map(p => (n, x) => { const { y, C, gold } = x, c = C[p], o = [cyl(8, 8, [0, y, 0], gold ? '#ffe9a0' : '#d8b47a', { sp: .4 }, 12), P(lathe([[9.6, 0], [0, 7 + n * .4]], 12), [0, y + 8, 0], p === 0 ? '#3a5a8a' : p === 1 ? '#7a3a6a' : '#8a6a2a', { sp: .5 }), box(3.4, 4.6, .6, [0, y + 2.3, 8], '#3a2a1a', {}, .3)];
+    o.push(cyl(.5, 14 + n, [7, y, -6], '#5a3a22'), fin([[0, 0], [6 + n * .5, -1], [0, -4]], .3, [7.3, y + 13 + n, -6], c, {}));
+    if (p === 0) { o.push(cyl(2.4, 3, [-8, y, 6], '#8a5a2a', { sp: .4 }), P({ g: 'dome', a: [16], s: [2.4, .6, 2.4] }, [-8, y + 3, 6], '#e8d8c0', {})); if (n >= 4) o.push(cyl(2.4, 3, [-8, y, -4], '#8a5a2a', { sp: .4 }), P({ g: 'dome', a: [16], s: [2.4, .6, 2.4] }, [-8, y + 3, -4], '#e8d8c0', {})); }
+    if (p === 1) { o.push(...dish4([0, y + 15 + n * .4, 0], 3 + n * .4, WHITE, .5)); if (n >= 4) o.push(box(5, 3, 5, [-7, y + 1.5, 6], '#2a2e38', {}, .4), box(4, .4, 4, [-7, y + 3.1, 6], c, glowC(c, .8), .1)); }
+    if (p === 2) { o.push(...[0, 1, 2].map(i => cyl(1.6, .6, [-8, y + 1 + i * .7, 6], GOLD, { sp: 1 }))); if (n >= 4) o.push(box(5, 12, 5, [-8, y + 6, -5], '#c8d0dc', { sp: .8 }, .6), box(5.4, .6, 5.4, [-8, y + 8, -5], '#5ac8ff', glowC('#5ac8ff', .6), .1)); }
+    if (n >= 5) o.push(ring(10, .7, [0, y + 1, 0], GOLD, { sp: 1 }), ball(1.6, [0, y + 16 + n * .4, 0], GOLD, glowC(GOLD, 1)));
+    return { parts: o, slots: { top: [0, y + 15, 0], side: [-9, y + 1, 7], back: [8, y + 1, 7], guns: [] } }; }),
+  sec: [(n, S) => [cyl(1.4 + n * .4, 2, S.side, '#8a5a2a')], (n, S) => [cyl(.3, 4 + n * 2, S.back, '#3a3f4a'), ball(.6, [S.back[0], S.back[1] + 4 + n * 2, S.back[2]], '#ff6ad8', glowC('#ff6ad8', 1))], (n, S) => [cyl(1.2, .5 + n * .5, [S.side[0] + 2, S.side[1], -S.side[2]], GOLD, { sp: 1 })]] }); } };
+
+/* ---- ENGINEER BOT ---- */
+F4.engineer = { rot: () => true, build(T, th) { return build4('engineer', T, th, { hull: '#d8a83a',
+  base(x) { const { y } = x, o = [egg(5, 6, 4.6, [-1, y + 6, 0], '#3a6ae8', { sp: .5 }), ball(3.8, [-1, y + 13.6, 0], '#c8d0dc', { sp: .8 }), ...bvisor4(2.6, y + 13.6, 6, '#ffd23f'), P({ g: 'dome', a: [20], s: [4.2, 2.4, 4.2] }, [-1, y + 15.4, 0], '#ffd23f', { sp: .7 }), box(8, 3.4, 3, [4, y + 7, 5], '#5a606c', {}, .5), tube4(1, 6, [7, y + 7.4, 5], '#3a3f4a'), box(3, 6, 2, [-6, y + 6, 0], '#8a6a3a', {}, .4)];
+    return { parts: o, slots: { top: [-1, y + 18, 0], side: [-1, y + 4, -6], back: [-7, y + 6, 0], guns: [[13, y + 7.4, 5]] } }; },
+  main: [
+    (n, x) => { const { y, C, gold } = x, o = [egg(5.2, 6.4, 4.8, [-1, y + 6, 0], '#3a6ae8', { sp: .5 }), ball(4, [-1, y + 14.2, 0], '#c8d0dc', {}), ...bvisor4(2.6, y + 14.2, 6, '#ffd23f'), P({ g: 'dome', a: [20], s: [4.4, 2.6, 4.4] }, [-1, y + 16, 0], gold ? GOLD : '#ffd23f', {}), box(8, 3.4, 3, [4, y + 7, 5], '#5a606c', {}, .5), tube4(1, 6, [7, y + 7.4, 5], '#3a3f4a')];
+      o.push(cyl(2, 3, [-8, y, -6], '#5a606c'), box(4, 3, 3, [-8, y + 4.4, -6], gold ? '#8a3aff' : '#3a3f4a', {}, .5), tube4(.7, 5, [-6, y + 4.6, -6], n >= 5 ? '#ff6ad8' : STEEL));
+      if (n >= 4) o.push(cyl(2, 3, [-8, y, 6], '#5a606c'), box(4, 3, 3, [-8, y + 4.4, 6], '#3a3f4a', {}, .5), tube4(.7, 5, [-6, y + 4.6, 6], STEEL));
+      return { parts: o, slots: { top: [-1, y + 19, 0], side: [-1, y + 4, -6], back: [-8, y + 9, 0], guns: [[13, y + 7.4, 5]] } }; },
+    (n, x) => { const { y, C, gold } = x, o = [egg(5.2, 6.4, 4.8, [-1, y + 6, 0], gold ? '#2a8ad8' : '#3a6ae8', { sp: .5 }), ball(4, [-1, y + 14.2, 0], '#c8d0dc', {}), ...bvisor4(2.6, y + 14.2, 6, '#5ac8ff'), P({ g: 'dome', a: [20], s: [4.4, 2.6, 4.4] }, [-1, y + 16, 0], '#ffd23f', {}), box(8, 3.4, 3, [4, y + 7, 5], '#5a606c', {}, .5), tube4(1, 6, [7, y + 7.4, 5], '#3a3f4a')];
+      o.push(...btankV(2.4, 7, [-7, y + 3, 0], '#e8f8ff', gold), P(lathe([[1, 0], [1.6, 3]], 12), [-7, y + 10, 0], '#5a606c', {}));
+      if (n >= 4) o.push(...bnozzles4(3, 2, y + 18.5, '#5ac8ff', 2, null).map(q => Object.assign({}, q, { p: [q.p[0] - 1, q.p[1], q.p[2]] })), ball(1.4, [-1, y + 19.6, 0], '#5ac8ff', glowC('#5ac8ff', 1)));
+      return { parts: o, slots: { top: [-1, y + 20, 0], side: [-1, y + 4, -6], back: [-9, y + 6, 4], guns: [[13, y + 7.4, 5]] } }; },
+    (n, x) => { const { y, C, gold } = x, o = [egg(5.2, 6.4, 4.8, [-1, y + 6, 0], '#3a6ae8', { sp: .5 }), ball(4, [-1, y + 14.2, 0], '#c8d0dc', {}), ...bvisor4(2.6, y + 14.2, 6, '#ff7a2a'), P({ g: 'dome', a: [20], s: [4.4, 2.6, 4.4] }, [-1, y + 16, 0], '#ffd23f', {}), box(10, 4, 4, [4, y + 7, 5], '#5a606c', {}, .5), tube4(1.6, 8, [8, y + 7.4, 5], '#3a3f4a'), tube4(1, 8, [8, y + 9.4, 5], '#3a3f4a')];
+      if (n >= 4) o.push(P({ g: 'torus', a: [4 + (n >= 5 ? 2 : 0), 1, 20, 6] }, [-7, y + 1, -5], '#5a606c', {}), ...Array.from({ length: 8 }, (_, i) => { const a = i / 8 * TAU, R = 4 + (n >= 5 ? 2 : 0); return cone(.6, 2, [-7 + Math.cos(a) * R, y + 1.6, -5 + Math.sin(a) * R], '#e8eef6', {}); }));
+      return { parts: o, slots: { top: [-1, y + 19, 0], side: [-1, y + 4, -6], back: [-8, y + 6, 0], guns: [[16, y + 7.4, 5]] } }; }
+  ],
+  sec: [(n, S) => [box(2 + n, 2, 2, [S.back[0], S.back[1], 4], '#5a606c', {}, .3)], (n, S) => [ball(.8 + n * .3, [S.side[0], S.side[1] + 4, S.side[2]], '#e8f8ff', {})], (n, S) => [tube4(.7, 3 + n, [S.guns[0][0] - 8, S.guns[0][1] + 2, S.guns[0][2]], STEEL)]] }); } };
+
+/* ---- BEAST KEEPER ---- */
+F4.beast = { rot: () => true, build(T, th) { return build4('beast', T, th, { hull: '#7a6a3a',
+  base(x) { const { y } = x, o = [egg(5, 6, 4.6, [-1, y + 6, 0], '#7a6a3a', { sp: .4 }), ball(3.8, [-1, y + 13.6, 0], '#c8d0dc', {}), ...bvisor4(2.6, y + 13.6, 6, '#5aff9a'), cyl(.5, 14, [4, y, 6], '#6a4a2a'), ball(1.4, [4, y + 14.6, 6], '#5aff9a', glowC('#5aff9a', 1))];
+    return { parts: o, slots: { top: [-1, y + 17.6, 0], side: [-1, y + 4, -7], back: [-8, y + 6, 0], guns: [[4, y + 15, 6]] } }; },
+  main: [0, 1, 2].map(p => (n, x) => { const { y, C, gold } = x, c = C[p], o = [egg(5, 6, 4.6, [-1, y + 6, 0], gold ? '#c8a43a' : '#7a6a3a', { sp: .4 }), ball(3.8, [-1, y + 13.6, 0], '#c8d0dc', {}), ...bvisor4(2.6, y + 13.6, 6, c), cyl(.5, 14, [4, y, 6], '#6a4a2a'), ball(1.4, [4, y + 14.6, 6], c, glowC(c, 1))], s_ = .7 + n * .12;
+    if (p === 0) { o.push(cyl(6 * s_ + 2, 1.4, [-7, y, -6], '#3a8ae8', Object.assign({ sp: 1 }, glowC('#3a8ae8', .3))), egg(4 * s_, 1.8 * s_, 1.6 * s_, [-7, y + 2.4, -6], n >= 4 ? '#2a2e38' : '#8a9aa8', { sp: .8 }), fin([[0, 0], [-1.6, 3], [1, 0]], .4, [-7, y + 3.6 * s_ + 1, -6.2], n >= 4 ? '#2a2e38' : '#8a9aa8', {})); }
+    if (p === 1) { o.push(egg(3.6 * s_, 3 * s_, 2.4 * s_, [-8, y + 3 * s_, -5], n >= 4 ? '#5a7a3a' : '#c8743a', { sp: .6 }), egg(2.4 * s_, 1.8 * s_, 1.8 * s_, [-8 + 3.6 * s_, y + 5 * s_, -5], n >= 4 ? '#5a7a3a' : '#c8743a', {}), P(lathe([[1 * s_, 0], [0, 5 * s_]], 8), [-8 - 3 * s_, y + 3 * s_, -5], n >= 4 ? '#5a7a3a' : '#c8743a', { r: [0, 0, PI / 2 + .3] }), ...[-1, 1].map(z => cyl(.6 * s_, 3 * s_, [-8, y, -5 + z * 1.4 * s_], '#5a606c'))); }
+    if (p === 2) { o.push(cyl(.4, 8, [-7, y, -6], '#6a4a2a'), box(4, .5, .5, [-7, y + 8, -6], '#6a4a2a', {}, .1), egg(2.4 * s_, 2.2 * s_, 2 * s_, [-7, y + 10 + s_, -6], n >= 4 ? '#3a2a1a' : '#c8b8a0', {}), fin([[0, 0], [-6 * s_, 3 * s_], [-5 * s_, -1]], .4, [-7, y + 10 + s_, -5], n >= 4 ? '#3a2a1a' : '#c8b8a0', { r: [-.5, 0, 0] }), fin([[0, 0], [-6 * s_, 3 * s_], [-5 * s_, -1]], .4, [-7, y + 10 + s_, -7], n >= 4 ? '#3a2a1a' : '#c8b8a0', { r: [.5, 0, 0] }), cone(.6, 1.6, [-7 + 2 * s_, y + 10.6 + s_, -6], '#ffd23f', { r: [0, 0, -PI / 2] })); }
+    if (n >= 5) o.push(ring(9, .6, [-1, y + 1, 0], GOLD, { sp: 1 }));
+    return { parts: o, slots: { top: [-1, y + 18, 0], side: [-1, y + 4, 7], back: [-9, y + 6, 4], guns: [[4, y + 15, 6]] } }; }),
+  sec: [(n, S) => [cyl(1 + n * .4, .6, S.side, '#3a8ae8', glowC('#3a8ae8', .4))], (n, S) => [cone(.6, 2 + n, [S.back[0], S.back[1] + 2, S.back[2]], '#e8d8c0', {})], (n, S) => [fin([[0, 0], [-3, 1.4 + n * .6], [-2.6, -.6]], .3, [S.top[0], S.top[1] - 2, 2], '#c8b8a0', {})]] }); } };
+for (const k of ['farm', 'spikes', 'village', 'engineer', 'beast']) { F3[k] = F3.ballistic; if (A.F && A.F.ballistic) A.F[k] = A.F.ballistic; A.THEME[k] = Object.assign({}, A.THEME.ballistic, { hull: (IS.FAM[k] || {}).color || '#5a6a8a' }); }
 
 /* ---------- variant cache: body sprite + lazily filled turret frames ---------- */
 const NF = 32, KPX = 2.4, VAR = new Map();
@@ -11868,6 +12095,7 @@ function drawBShot(c, s, G) {
     case 'sunbeam': case 'sunbeam5': { c.save(); c.globalCompositeOperation = 'lighter'; c.beginPath(); c.moveTo(x - ux * 20, y - uy * 20); c.lineTo(x, y); c.strokeStyle = L === 'sunbeam5' ? '#fff2b0' : '#ffd23f'; c.lineWidth = L === 'sunbeam5' ? 7 : 5; c.lineCap = 'round'; c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); c.restore(); return; }
     case 'darkblade': case 'darkblade5': { c.save(); c.translate(x, y); c.rotate(a); poly(c, [[9, 0], [0, -2.6], [-6, 0], [0, 2.6]], L === 'darkblade5' ? '#3a1a5a' : '#5a4a7a', { lw: 1 }); c.restore(); glow(c, x, y, 7, '#b86aff', .5); return; }
     case 'zombie': case 'zombie5': { const k = L === 'zombie5' ? 1.8 : 1; c.save(); c.translate(x, y - 6 * k); c.scale(k, k); c.beginPath(); c.ellipse(0, 0, 6, 7, 0, 0, TAU); c.fillStyle = '#5a7a4a'; c.fill(); stroke(c, 1.3); c.fillStyle = '#9aff5a'; c.fillRect(-3, -2, 2, 2); c.fillRect(1, -2, 2, 2); c.restore(); glow(c, x, y - 6 * k, 10 * k, '#7ae84a', .3); return; }
+    case 'nail': case 'nail2': dart(L === 'nail2' ? 9 : 6, L === 'nail2' ? 2.2 : 1.6, '#a8b0bc', '#e8eef6'); return;
     default: orb(c, x, y, 3, '#d8dee8');
   }
 }
@@ -11877,6 +12105,15 @@ function drawJet(c, x, y, ang, k, col, gold) { c.save(); c.translate(x, y); c.ro
 function drawPhoenix(c, x, y, ang, k, t) { c.save(); c.translate(x, y); c.rotate(ang); c.scale(k, k); glow(c, 0, 0, 30, '#ff7a1a', .8); const fl = Math.sin(t * 14) * 4;
   for (const s_ of [-1, 1]) poly(c, [[4, 0], [-4, s_ * 3], [-10, s_ * (18 + fl)], [-4, s_ * (14 + fl)], [-14, s_ * 6], [-20, s_ * 4], [-10, 0]], s_ > 0 ? '#ff5a1a' : '#ff7a2a', { lw: 1.2 });
   c.beginPath(); c.ellipse(0, 0, 9, 4, 0, 0, TAU); c.fillStyle = '#ffd23f'; c.fill(); stroke(c, 1.2); poly(c, [[9, 0], [13, -1], [9, 2]], '#ffb03a', { lw: .8 }); c.restore(); if (Math.random() < .8) part({ x: 0, y: 0, z: 0, life: 0, size: 0 }); }
+function drawBird(c, x, y, ang, k, t, mt) { c.save(); c.translate(x, y); c.rotate(ang); c.scale(k * (1 + mt * .12), k * (1 + mt * .12)); const fl = Math.sin(t * 10) * 5, col = mt >= 4 ? '#3a2a1a' : '#c8b8a0';
+  for (const s_ of [-1, 1]) poly(c, [[2, 0], [-4, s_ * (14 + fl)], [-8, s_ * (12 + fl)], [-6, 0]], col, { lw: 1.2 }); c.beginPath(); c.ellipse(0, 0, 8, 3.4, 0, 0, TAU); c.fillStyle = col; c.fill(); stroke(c, 1.2); poly(c, [[8, -1], [12, 0], [8, 1.4]], '#ffd23f', { lw: .8 }); poly(c, [[-8, 0], [-13, -3], [-13, 3]], col, { lw: .9 }); c.fillStyle = '#5aff9a'; c.fillRect(4, -1.4, 1.6, 1.2); c.restore(); }
+function drawSentry(c, q, sg, t) { c.beginPath(); c.ellipse(q.x, q.y, 9, 4, 0, 0, TAU); c.fillStyle = 'rgba(0,0,0,.2)'; c.fill(); rr(c, q.x - 6, q.y - 9, 12, 9, 2); c.fillStyle = '#5a606c'; c.fill(); stroke(c, 1.2); c.save(); c.translate(q.x, q.y - 12); c.rotate(bScreenAng(sg.ang || 0)); rr(c, -4, -3.4, 8, 6.8, 2); c.fillStyle = sg.g.look === 'plasma' ? '#8a3aff' : sg.g.type === 'cold' ? '#8ad8ff' : sg.g.boom ? '#3a3f4a' : '#ffd23f'; c.fill(); stroke(c, 1.1); c.fillStyle = '#2a2e38'; c.fillRect(3, -1, 7, 2); c.restore(); if (sg.life < 3 && Math.floor(t * 6) % 2) glow(c, q.x, q.y - 12, 10, '#ff3a3a', .6); }
+function drawPiles(c, G) { for (const p of G.btPiles || []) { const q = P(p.x, p.y), L = p.look, fade = p.life < 1e8 ? Math.min(1, (p.life - p.age) / 2) : 1; c.save(); c.globalAlpha = Math.max(.2, fade);
+    if (p.trap) { const big = L === 'trap5', R0 = big ? 22 : 15; c.beginPath(); c.ellipse(q.x, q.y, R0, R0 * .55, 0, 0, TAU); c.fillStyle = '#2a2e38'; c.fill(); stroke(c, 1.6); c.beginPath(); c.ellipse(q.x, q.y, R0 * .7, R0 * .38, 0, 0, TAU); c.fillStyle = '#141018'; c.fill(); const fr = Math.min(1, p.cap / p.a.capMax); c.fillStyle = '#ffd23f'; c.fillRect(q.x - R0, q.y + R0 * .7, R0 * 2 * fr, 3); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; poly(c, [[q.x + Math.cos(a) * R0 * .7, q.y + Math.sin(a) * R0 * .38], [q.x + Math.cos(a) * R0, q.y + Math.sin(a) * R0 * .55 - 5], [q.x + Math.cos(a + .2) * R0 * .85, q.y + Math.sin(a + .2) * R0 * .47]], '#c8d0dc', { lw: .7 }); } c.restore(); continue; }
+    if (L === 'foam') { glow(c, q.x, q.y, 14, '#bff6ff', .4); for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(q.x + Math.cos(i * 1.3) * 6, q.y + Math.sin(i * 1.3) * 3, 4, 0, TAU); c.fillStyle = '#f0fbff'; c.fill(); stroke(c, .8); } c.restore(); continue; }
+    const n = Math.min(6, Math.max(2, Math.ceil(p.pierce / 3))), col = L === 'hotspikes' ? '#ff7a2a' : L === 'permaspikes' ? '#ffd23f' : '#c8d0dc';
+    if (L === 'spikeballs' || L === 'spikemines' || L === 'supermines') { for (let i = 0; i < Math.min(4, n); i++) spikeBall(c, q.x + (i % 2 ? 5 : -5), q.y - 4 - (i > 1 ? 5 : 0), L === 'supermines' ? 6 : 4.4, L === 'spikemines' ? '#c83a2a' : L === 'supermines' ? '#5aff4a' : '#5a606c', i, 8); c.restore(); continue; }
+    for (let i = 0; i < n; i++) { const a = i * 2.4, rx = q.x + Math.cos(a) * (i * 1.4), ry = q.y + Math.sin(a) * i * .7; poly(c, [[rx - 3, ry], [rx, ry - 8], [rx + 3, ry]], col, { lw: .9 }); } if (L === 'hotspikes') glow(c, q.x, q.y - 3, 10, '#ff7a2a', .4); c.restore(); } }
 function drawHeli(c, x, y, ang, k, col, t) { c.save(); c.translate(x, y); c.rotate(ang); c.scale(k, k);
   rr(c, -22, -1.6, 14, 3.2, 1.5); c.fillStyle = sh(col, -.2); c.fill(); stroke(c, 1); poly(c, [[-23, -5], [-19, -5], [-19, 5], [-23, 5]], sh(col, -.3), { lw: .9 });
   c.beginPath(); c.ellipse(0, 0, 11, 7, 0, 0, TAU); c.fillStyle = col; c.fill(); stroke(c, 1.6); c.beginPath(); c.ellipse(5, 0, 5, 4.4, 0, 0, TAU); c.fillStyle = '#7ff4ff'; c.fill(); stroke(c, 1);
@@ -11885,7 +12122,9 @@ function drawBTowerExtras(c, tw) { const s = tw.s; if (!s || !s.bt) return;
   const mt = Math.max(...(tw.tiers || [0, 0, 0])), mp = [0, 1, 2].find(p => (tw.tiers || [])[p] >= 3), vcol = mp == null ? IS.FAM[tw.fam].color : ART.pathCol(tw.fam, mp), gold = mt >= 5;
   if (tw.btU && s.unit) { const u = tw.btU, q = P(u.x, u.y), z = u.z || 50, sa = bScreenAng(u.ang || 0), k = .9 + mt * .08;
     c.beginPath(); c.ellipse(q.x, q.y, 14 * k, 6 * k, 0, 0, TAU); c.fillStyle = 'rgba(0,0,0,.18)'; c.fill();
-    if (s.unit.temp && !(tw.btEnT > 0)) {} else if (s.unit.look === 'phoenix') drawPhoenix(c, q.x, q.y - z, sa, k * 1.2, now); else if (s.unit.k === 'plane') drawJet(c, q.x, q.y - z, sa, k * (s.atk.length > 2 && (tw.tiers || [])[2] >= 4 ? 1.7 : 1), gold ? '#e8ecf2' : vcol, gold); else drawHeli(c, q.x, q.y - z, bScreenAng(u.aim != null ? u.aim : u.ang || 0), k, gold ? '#c8a43a' : vcol, now); }
+    if (s.unit.temp && !(tw.btEnT > 0)) {} else if (s.unit.look === 'bird') drawBird(c, q.x, q.y - z * .7, sa, k, now, mt); else if (s.unit.look === 'phoenix') drawPhoenix(c, q.x, q.y - z, sa, k * 1.2, now); else if (s.unit.k === 'plane') drawJet(c, q.x, q.y - z, sa, k * (s.atk.length > 2 && (tw.tiers || [])[2] >= 4 ? 1.7 : 1), gold ? '#e8ecf2' : vcol, gold); else drawHeli(c, q.x, q.y - z, bScreenAng(u.aim != null ? u.aim : u.ang || 0), k, gold ? '#c8a43a' : vcol, now); }
+  if (tw.btSent) for (const sg of tw.btSent) drawSentry(c, P(sg.x, sg.y), sg, now);
+  if (s.farm || tw.btBank) { const q = P(tw.x, tw.y); if (tw.btBank > 0) { c.save(); c.font = 'bold 11px sans-serif'; c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = OL; const tx = '$' + Math.floor(tw.btBank); c.strokeText(tx, q.x, q.y - 52); c.fillStyle = '#5aff9a'; c.fillText(tx, q.x, q.y - 52); c.restore(); } }
   for (const a of s.atk) if (a.k === 'carrier') for (let j = 0; j < a.n; j++) { const p = btCarrierPosR(tw, a, j), q = P(p.x, p.y); c.beginPath(); c.ellipse(q.x, q.y, 6, 2.6, 0, 0, TAU); c.fillStyle = 'rgba(0,0,0,.15)'; c.fill(); if (tw.fam === 'heli') drawHeli(c, q.x, q.y - 40, bScreenAng(p.ang), .45, '#7a8a5a', now); else drawJet(c, q.x, q.y - 44, bScreenAng(p.ang), .5, '#9aa8c0', false); }
   const ob = s.atk.find(a => a.k === 'orbit'); if (ob) for (let j = 0; j < ob.n; j++) { const ang = (tw.btOrb || 0) + j * TAU / ob.n, R_ = ob.R * 4.3, q = P(tw.x + Math.cos(ang) * R_, tw.y + Math.sin(ang) * R_ * .92); glow(c, q.x, q.y - 18, 12, '#c8d4e4', .5); saw(c, q.x, q.y - 18, 8, now * 20, '#ffe27a'); }
   if (tw.btFanT > 0) { const q = P(tw.x, tw.y); glow(c, q.x, q.y - 30, 28, tw.btFanPl ? '#ff6ad8' : '#5ab8ff', .5 + .2 * Math.sin(now * 12)); }
@@ -11894,6 +12133,9 @@ function drawBTowerExtras(c, tw) { const s = tw.s; if (!s || !s.bt) return;
 }
 function btCarrierPosR(t, a, j) { const R = (a.R || 30) * 4.3, th = IS.G.time * (a.w || 1.4) + j * TAU / a.n; return { x: t.x + Math.cos(th) * R, y: t.y + Math.sin(th) * R * .7, ang: th + 1.57 }; }
 const BTFX = {
+  btBuild(d) { vfx({ k: 'ring', x: d.x, y: d.y, r0: 4, r1: 24, col: '#ffd23f', w: 2.4, life: .3 }); burst(d.x, d.y, 4, 10, { sp: 60, up: .3, life: .6, size: 4, grow: 6, col: '#b4aca0', k: 'smoke' }); },
+  btTrapped(d) { burst(d.x, d.y, 6, 4, { sp: 50, up: .6, life: .4, size: 2, col: ['#ffd23f', '#fff'], k: 'spark' }); },
+  btRally(d) { vfx({ k: 'ring', x: d.t.x, y: d.t.y, r0: 10, r1: Math.min(600, d.r), col: '#ff6ad8', w: 5, life: .6 }); comic(d.t.x, d.t.y, 'TO ARMS!', '#ff6ad8'); },
   btZap(d) { vfx({ k: 'ring', x: d.x, y: d.y, z: 14, r0: 4, r1: 30, col: '#ffe24a', w: 3, life: .25 }); burst(d.x, d.y, 14, 8, { sp: 120, life: .3, size: 2, col: ['#ffe24a', '#fff'], k: 'spark' }); },
   btShrink(d) { vfx({ k: 'ring', x: d.x, y: d.y, z: 12, r0: 30, r1: 4, col: '#ffd23f', w: 3, life: .35 }); burst(d.x, d.y, 12, 10, { sp: 60, life: .5, size: 2.4, col: ['#ffd23f', '#7ae84a'], k: 'star' }); },
   btCoin(d) { R.ftext(d.x, d.y, '+' + d.v, '#ffd23f', 11, 30); burst(d.x, d.y, 14, 5, { sp: 70, up: 1.2, g: 300, life: .7, size: 2.6, col: ['#ffd23f'], k: 'coin' }); },
@@ -11906,13 +12148,14 @@ const BTFX = {
   btNuke(d) { R.flash = d.big ? .9 : .5; R.flashCol = d.big ? '#fff2c8' : '#ffb03a'; shake = d.big ? 22 : 12; comic(d.t.x, d.t.y, d.big ? 'KA-BLAMMO!' : 'BOMBS AWAY!', '#ff8a2a'); for (const e of IS.G.enemies) if (Math.random() < .5) explosion(e.x, e.y, d.big ? 50 : 32, '#ff8a2a', 3, 6); },
   btHook(d) { vfx({ k: 'line', x1: d.t.x, y1: d.t.y, z1: 30, x2: d.x, y2: d.y, z2: 30, col: '#c8d0dc', w: 2.4, life: .6 }); comic(d.x, d.y, 'GRAPPLED!', '#ffb03a'); },
   btBoomAll(d) { for (const e of IS.G.enemies) if (!e.dead && Math.random() < .25) explosion(e.x, e.y, 26, '#ffb03a', 2, 6); shake = Math.max(shake, 4); },
-  btHitscan(d) { if (d.look === 'lightning') { const mx = (d.x1 + d.x2) / 2 + (Math.random() - .5) * 30, my = (d.y1 + d.y2) / 2 + (Math.random() - .5) * 30; vfx({ k: 'line', x1: d.x1, y1: d.y1, z1: d.z1 || 20, x2: mx, y2: my, z2: 16, col: '#bfe4ff', w: 2, glow: true, life: .15 }); vfx({ k: 'line', x1: mx, y1: my, z1: 16, x2: d.x2, y2: d.y2, z2: 12, col: '#bfe4ff', w: 2, glow: true, life: .15 }); return; }
+  btHitscan(d) { if (/piranha|barracuda|shark|orca|megalodon|raptor|velo|trex|giga|grab/.test(d.look || '')) { const sea = /piranha|barracuda|shark|orca|megalodon/.test(d.look), sky = d.look === 'grab'; vfx({ k: 'line', x1: d.x1, y1: d.y1, z1: sky ? 40 : 6, x2: d.x2, y2: d.y2, z2: 10, col: sea ? '#5ac8ff' : sky ? '#e8f0f8' : '#c8743a', w: sea ? 5 : 3.4, life: .25 }); burst(d.x2, d.y2, 10, sea ? 10 : 6, { sp: 90, up: .8, g: 300, life: .5, size: 3, col: sea ? ['#5ac8ff', '#e8fbff'] : ['#c8743a', '#fff'], k: sea ? 'glow' : 'spark' }); if (/orca|megalodon|giga|trex/.test(d.look) && Math.random() < .3) comic(d.x2, d.y2, sea ? 'CHOMP!' : 'CRUNCH!', '#ffd23f'); return; }
+     if (d.look === 'lightning') { const mx = (d.x1 + d.x2) / 2 + (Math.random() - .5) * 30, my = (d.y1 + d.y2) / 2 + (Math.random() - .5) * 30; vfx({ k: 'line', x1: d.x1, y1: d.y1, z1: d.z1 || 20, x2: mx, y2: my, z2: 16, col: '#bfe4ff', w: 2, glow: true, life: .15 }); vfx({ k: 'line', x1: mx, y1: my, z1: 16, x2: d.x2, y2: d.y2, z2: 12, col: '#bfe4ff', w: 2, glow: true, life: .15 }); return; }
     if (d.look === 'vine') { vfx({ k: 'line', x1: d.x1, y1: d.y1, z1: 4, x2: d.x2, y2: d.y2, z2: 6, col: '#3a8a2a', w: 4, life: .5 }); burst(d.x2, d.y2, 8, 6, { sp: 60, life: .5, size: 3, col: ['#5ab83a', '#3a8a2a'], k: 'glow' }); return; } const gold = d.look === 'sun' || d.look === 'golden', col = d.look === 'rifle' ? '#ffe8a0' : d.look === 'phantom' ? '#b8a8ff' : gold ? '#ffcf3a' : '#fff2c0'; vfx({ k: 'line', x1: d.x1, y1: d.y1, z1: d.z1 || MZH, x2: d.x2, y2: d.y2, z2: vhAt(d.x2, d.y2, 12), col, w: d.look === 'rifle' ? 2.2 : 1.4, glow: true, life: .08 });
     burst(d.x2, d.y2, vhAt(d.x2, d.y2, 12), d.crit ? 10 : 3, { sp: 100, up: .3, life: .25, size: 1.8, col: [col, '#fff'], k: 'spark' }); if (d.crit) R.ftext(d.x2, d.y2, 'CRIT!', '#ff5a3a', 12, 36); if (d.look === 'sun') burst(d.x2, d.y2, 10, 4, { sp: 60, up: .6, life: .5, size: 3, col: ['#ff7a2a', '#ffd23f'], k: 'glow' }); },
   btLine(d) { vfx({ k: 'rail', x1: d.x1, y1: d.y1, z1: d.z1 || MZH, x2: d.x2, y2: d.y2, z2: d.z1 || MZH, w: 4, col: '#ffcf3a', life: .35 }); shake = Math.max(shake, 3); },
   btRing(d) { if (d.look === 'shimmer' || d.look === 'melody' || d.look === 'melody5') { vfx({ k: 'ring', x: d.x, y: d.y, z: 10, r0: 8, r1: d.r, col: d.look === 'shimmer' ? '#5aff9a' : '#ff6ad8', w: 3, life: .6 }); burst(d.x, d.y, 30, 6, { sp: 40, up: .5, life: .9, size: 3, col: ['#ff6ad8', '#fff'], k: 'star' }); return; }
     if (d.look === 'tentacle' || d.look === 'tentacle5' || d.look === 'vines') { const col = d.look === 'vines' ? '#5ab83a' : '#7a3aa8'; for (let i = 0; i < 8; i++) { const a2 = i / 8 * TAU + Math.random() * .3; vfx({ k: 'line', x1: d.x, y1: d.y, z1: 6, x2: d.x + Math.cos(a2) * d.r, y2: d.y + Math.sin(a2) * d.r, z2: 4, col, w: d.look === 'tentacle5' ? 5 : 3.4, life: .35 }); } return; }
-    if (d.look === 'sonar' || d.look === 'rad' || d.look === 'rad5' || d.look === 'gust' || d.look === 'rotor') { const col = d.look === 'sonar' ? '#7ff4ff' : d.look === 'gust' ? '#e8f0f8' : d.look === 'rotor' ? '#c8d0dc' : d.look === 'rad5' ? '#5ac8ff' : '#7ae84a'; vfx({ k: 'ring', x: d.x, y: d.y, z: 8, r0: 6, r1: d.r, col, w: d.look === 'rad' || d.look === 'rad5' ? 4 : 2.4, life: .35 }); return; }
+    if (d.look === 'sonar' || d.look === 'staff' || d.look === 'rad' || d.look === 'rad5' || d.look === 'gust' || d.look === 'rotor') { const col = d.look === 'staff' ? '#5aff9a' : d.look === 'sonar' ? '#7ff4ff' : d.look === 'gust' ? '#e8f0f8' : d.look === 'rotor' ? '#c8d0dc' : d.look === 'rad5' ? '#5ac8ff' : '#7ae84a'; vfx({ k: 'ring', x: d.x, y: d.y, z: 8, r0: 6, r1: d.r, col, w: d.look === 'rad' || d.look === 'rad5' ? 4 : 2.4, life: .35 }); return; }
     const big = d.look === 'ring5'; vfx({ k: 'ring', x: d.x, y: d.y, z: 14, r0: 10, r1: d.r, col: big ? '#ffe24a' : '#ff7a2a', w: big ? 7 : 5, life: .25 }); if (Math.random() < .5) burst(d.x, d.y, 10, 6, { sp: d.r * 2, up: .2, life: .3, size: 3, col: ['#ff7a2a', '#ffd23f'], k: 'glow' }); },
   btFreeze(d) { vfx({ k: 'ring', x: d.x, y: d.y, z: 6, r0: 8, r1: d.r, col: '#e8fbff', w: 4, life: .4 }); vfx({ k: 'flash', x: d.x, y: d.y, z: 8, r: d.r * .8, col: '#bff6ff', life: .18 }); burst(d.x, d.y, 10, 14, { sp: d.r * 1.6, up: .3, life: .6, size: 2.6, col: ['#ffffff', '#bff6ff'], k: 'ice', g: 60 }); },
   btGlobal(d) { R.flash = .18; R.flashCol = '#d8f8ff'; for (const e of IS.G.enemies) if (!e.dead && Math.random() < .5) burst(e.x, e.y, 12, 3, { sp: 40, up: .4, life: .5, size: 2.4, col: ['#ffffff', '#bff6ff'], k: 'ice' }); },
@@ -12582,6 +12825,7 @@ R.draw = function (t, dt, ui) {
   }
   for (const h of G.holes) drawHole(c, h, t);
   for (const p of G.projectiles) drawProj(c, p, G);
+  drawPiles(c, G);
   if (G.bshots) for (const p of G.bshots) drawBShot(c, p, G);
   for (const tw of G.towers) if (tw.s && tw.s.bt) drawBTowerExtras(c, tw);
   for (const tw of G.towers) if (tw.drones) for (const d of tw.drones) drawDrone(c, tw, d);
@@ -13047,7 +13291,7 @@ function bufs() { if (NB) return NB; const sr = ac.sampleRate, n = sr * 2; const
 function vEnv(g, t, a, peak, dec, hold) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); if (hold) g.gain.setValueAtTime(peak, t + a + hold); g.gain.exponentialRampToValueAtTime(0.0001, t + a + (hold || 0) + dec); }
 let CUR = null;
 function dest(o) { bufs(); if (CUR) { if (o && o.dist) { if (!CUR.d) { CUR.d = ac.createWaveShaper(); CUR.d.curve = DIST.curve; CUR.d.connect(CUR.g); } return CUR.d; } return CUR.g; } return o && o.dist ? DIST : FIREG; }
-const NORM = {"wizard:b":5.72,"wizard:0":3.59,"wizard:1":4.88,"wizard:2":6.68,"super:b":1.68,"super:0":4.0,"super:1":3.76,"super:2":4.95,"ninja:b":9,"ninja:0":9,"ninja:1":9,"ninja:2":0.84,"alch:b":7.38,"alch:0":4.28,"alch:1":6.52,"alch:2":9,"druid:b":7.19,"druid:0":1.72,"druid:1":6.45,"druid:2":0.58,"merm:b":7.58,"merm:0":7.28,"merm:1":7.01,"merm:2":3.69,"sky:b":9,"sky:0":7.28,"sky:1":6.45,"sky:2":6.84,"sniper:b":1.13,"sniper:0":0.75,"sniper:1":1.09,"sniper:2":1.29,"sub:b":7.54,"sub:0":5.4,"sub:1":6.82,"sub:2":7.54,"bucc:b":6.29,"bucc:0":1.85,"bucc:1":0.61,"bucc:2":9,"ace:b":7.35,"ace:0":7.65,"ace:1":0.83,"ace:2":3.04,"heli:b":6.43,"heli:0":1.88,"heli:1":0.85,"heli:2":6.29,"mortar:b":0.54,"mortar:0":0.44,"mortar:1":0.53,"mortar:2":0.54,"dartling:b":1.81,"dartling:0":5.4,"dartling:1":5.07,"dartling:2":1.14,"dart:b":6.31,"dart:0":0.6,"dart:1":5.73,"dart:2":5.56,"boomer:b":7.2,"boomer:0":8.64,"boomer:1":6.17,"boomer:2":0.72,"bomb:b":0.57,"bomb:0":0.43,"bomb:1":0.69,"bomb:2":0.49,"tack:b":5.3,"tack:0":4.72,"tack:1":7.29,"tack:2":2.94,"ice:b":9,"ice:0":4.22,"ice:1":7.39,"ice:2":0.58,"glue:b":9,"glue:0":7.8,"glue:1":9,"glue:2":0.84,"gunner:b":1.28,"gunner:0":1.16,"gunner:1":0.97,"gunner:2":0.79,"ballistic:b":1.15,"ballistic:0":0.95,"ballistic:1":2.3,"ballistic:2":0.75,"energy:b":5.21,"energy:0":2.67,"energy:1":2.82,"energy:2":4.74,"missile:b":5.07,"missile:0":0.77,"missile:1":9,"missile:2":4.67,"cryo:b":5.88,"cryo:0":5.88,"cryo:1":2.13,"cryo:2":9,"drone:b":2.07,"drone:0":2.04,"drone:1":0.89,"drone:2":9,"flame:b":3.57,"flame:0":5.59,"flame:1":4.85,"flame:2":0.79,"scatter:b":1.14,"scatter:0":0.75,"scatter:1":1.03,"scatter:2":1.2,"sonic:b":0.83,"sonic:0":0.72,"sonic:1":3.72,"sonic:2":8.89,"mines:b":9,"mines:0":9,"mines:1":9,"mines:2":9,"gauss:b":1.09,"gauss:0":0.82,"gauss:1":1.13,"gauss:2":0.96,"chrono:b":9,"chrono:0":1.99,"chrono:1":6.71,"chrono:2":9,"salvage:b":2.18,"salvage:0":5.79,"salvage:1":3.72,"salvage:2":0.75,"orbital:b":8.83,"orbital:0":3.12,"orbital:1":0.77,"orbital:2":4.68,"photon:b":9,"photon:0":7.2,"photon:1":6.82,"photon:2":0.81,"harpoon:b":3.97,"harpoon:0":3.73,"harpoon:1":2.96,"harpoon:2":9,"acid:b":6.86,"acid:0":8.57,"acid:1":0.8,"acid:2":7.88,"storm:b":1.35,"storm:0":1.32,"storm:1":9,"storm:2":7.72,"needle:b":9,"needle:0":8.63,"needle:1":8.19,"needle:2":6.39,"aegis:b":3.7,"aegis:0":3.6,"aegis:1":0.79,"aegis:2":9,"welder:b":9,"welder:0":9,"welder:1":3.01,"welder:2":4.42,"disc:b":9,"disc:0":9,"disc:1":6.06,"disc:2":5.76,"void:b":2.11,"void:0":2.06,"void:1":2.74,"void:2":0.79,"hive:b":9,"hive:0":9,"hive:1":5.1,"hive:2":7.26,"meteor:b":8.94,"meteor:0":0.8,"meteor:1":4.98,"meteor:2":3.07,"command:b":2.13,"command:0":9,"command:1":9,"command:2":0.79};
+const NORM = {"spikes:b":3.27,"spikes:0":3.27,"spikes:1":3.22,"spikes:2":3.27,"engineer:b":7.33,"engineer:0":2.84,"engineer:1":8.18,"engineer:2":1.25,"beast:b":8.42,"beast:0":7.52,"beast:1":0.59,"beast:2":7.42,"village:b":9,"village:0":7.33,"village:1":9,"village:2":9,"wizard:b":5.72,"wizard:0":3.59,"wizard:1":4.88,"wizard:2":6.68,"super:b":1.68,"super:0":4.0,"super:1":3.76,"super:2":4.95,"ninja:b":9,"ninja:0":9,"ninja:1":9,"ninja:2":0.84,"alch:b":7.38,"alch:0":4.28,"alch:1":6.52,"alch:2":9,"druid:b":7.19,"druid:0":1.72,"druid:1":6.45,"druid:2":0.58,"merm:b":7.58,"merm:0":7.28,"merm:1":7.01,"merm:2":3.69,"sky:b":9,"sky:0":7.28,"sky:1":6.45,"sky:2":6.84,"sniper:b":1.13,"sniper:0":0.75,"sniper:1":1.09,"sniper:2":1.29,"sub:b":7.54,"sub:0":5.4,"sub:1":6.82,"sub:2":7.54,"bucc:b":6.29,"bucc:0":1.85,"bucc:1":0.61,"bucc:2":9,"ace:b":7.35,"ace:0":7.65,"ace:1":0.83,"ace:2":3.04,"heli:b":6.43,"heli:0":1.88,"heli:1":0.85,"heli:2":6.29,"mortar:b":0.54,"mortar:0":0.44,"mortar:1":0.53,"mortar:2":0.54,"dartling:b":1.81,"dartling:0":5.4,"dartling:1":5.07,"dartling:2":1.14,"dart:b":6.31,"dart:0":0.6,"dart:1":5.73,"dart:2":5.56,"boomer:b":7.2,"boomer:0":8.64,"boomer:1":6.17,"boomer:2":0.72,"bomb:b":0.57,"bomb:0":0.43,"bomb:1":0.69,"bomb:2":0.49,"tack:b":5.3,"tack:0":4.72,"tack:1":7.29,"tack:2":2.94,"ice:b":9,"ice:0":4.22,"ice:1":7.39,"ice:2":0.58,"glue:b":9,"glue:0":7.8,"glue:1":9,"glue:2":0.84,"gunner:b":1.28,"gunner:0":1.16,"gunner:1":0.97,"gunner:2":0.79,"ballistic:b":1.15,"ballistic:0":0.95,"ballistic:1":2.3,"ballistic:2":0.75,"energy:b":5.21,"energy:0":2.67,"energy:1":2.82,"energy:2":4.74,"missile:b":5.07,"missile:0":0.77,"missile:1":9,"missile:2":4.67,"cryo:b":5.88,"cryo:0":5.88,"cryo:1":2.13,"cryo:2":9,"drone:b":2.07,"drone:0":2.04,"drone:1":0.89,"drone:2":9,"flame:b":3.57,"flame:0":5.59,"flame:1":4.85,"flame:2":0.79,"scatter:b":1.14,"scatter:0":0.75,"scatter:1":1.03,"scatter:2":1.2,"sonic:b":0.83,"sonic:0":0.72,"sonic:1":3.72,"sonic:2":8.89,"mines:b":9,"mines:0":9,"mines:1":9,"mines:2":9,"gauss:b":1.09,"gauss:0":0.82,"gauss:1":1.13,"gauss:2":0.96,"chrono:b":9,"chrono:0":1.99,"chrono:1":6.71,"chrono:2":9,"salvage:b":2.18,"salvage:0":5.79,"salvage:1":3.72,"salvage:2":0.75,"orbital:b":8.83,"orbital:0":3.12,"orbital:1":0.77,"orbital:2":4.68,"photon:b":9,"photon:0":7.2,"photon:1":6.82,"photon:2":0.81,"harpoon:b":3.97,"harpoon:0":3.73,"harpoon:1":2.96,"harpoon:2":9,"acid:b":6.86,"acid:0":8.57,"acid:1":0.8,"acid:2":7.88,"storm:b":1.35,"storm:0":1.32,"storm:1":9,"storm:2":7.72,"needle:b":9,"needle:0":8.63,"needle:1":8.19,"needle:2":6.39,"aegis:b":3.7,"aegis:0":3.6,"aegis:1":0.79,"aegis:2":9,"welder:b":9,"welder:0":9,"welder:1":3.01,"welder:2":4.42,"disc:b":9,"disc:0":9,"disc:1":6.06,"disc:2":5.76,"void:b":2.11,"void:0":2.06,"void:1":2.74,"void:2":0.79,"hive:b":9,"hive:0":9,"hive:1":5.1,"hive:2":7.26,"meteor:b":8.94,"meteor:0":0.8,"meteor:1":4.98,"meteor:2":3.07,"command:b":2.13,"command:0":9,"command:1":9,"command:2":0.79};
 function playFire(key, tier, out) { bufs(); const g = ac.createGain(); g.gain.value = (NORM[key] || 1) * (.85 + tier * .05); g.connect(out || FIREG); CUR = { g }; try { SND2[key](tier); } finally { CUR = null; } }
 // oscillator voice: frequency sweep, optional FM/vibrato and filter
 function O(type, f0, f1, dur, vol, dl, o) { o = o || {}; const t = ac.currentTime + (dl || 0), os = ac.createOscillator(), g = ac.createGain(); os.type = type; os.frequency.setValueAtTime(f0, t); if (f1 && f1 !== f0) os.frequency[o.lin ? 'linearRampToValueAtTime' : 'exponentialRampToValueAtTime'](Math.max(20, f1), t + (o.sweep || dur));
@@ -13095,6 +13339,10 @@ const AR = {
   horn: (s, f) => { const k = K(s); [1, 1.5, 2].forEach((r, i) => O('sawtooth', f * r, f * r, .32 + s * .04, (.05 - i * .012) * k, i * .01, { lp: [900, 2200], a: .03, vib: [5, 2] })); }
 };
 const SND2 = {
+  'spikes:b': s => { AR.clank(0, 900); AR.tick(2000); }, 'spikes:0': s => { AR.clank(s, 500); }, 'spikes:1': s => { AR.clank(0, 1100); AR.tick(2600); }, 'spikes:2': s => AR.clank(s, 800),
+  'engineer:b': s => { AR.clank(0, 1500); AR.tick(3000); }, 'engineer:0': s => { AR.clank(0, 1400); AR.mg(0, 1.5); }, 'engineer:1': s => AR.clank(s, 1200), 'engineer:2': s => { AR.gun(s, 2600, 1.2); },
+  'beast:b': s => AR.zap(0, .08), 'beast:0': s => { AR.bubble(s); AR.whoosh(0, 900, 2000, .1); }, 'beast:1': s => { AR.thump(s, 70); AR.clank(0, 400); }, 'beast:2': s => AR.whoosh(s, 1400, 3000, .15),
+  'village:b': s => AR.tick(2000), 'village:0': s => { AR.whoosh(s, 1800, 4000, .1); }, 'village:1': s => AR.tick(2000), 'village:2': s => AR.tick(2000),
   'wizard:b': s => AR.zap(s, .12), 'wizard:0': s => { AR.zap(s, .14); AR.bell(0, 1760); }, 'wizard:1': s => AR.flame(s), 'wizard:2': s => { AR.zap(0, .1); AR.wail(0, 300); },
   'super:b': s => AR.mg(0, 1.8), 'super:0': s => AR.laser(s, 2400, 1800, 'sine'), 'super:1': s => AR.laser(s, 1600, 900, 'square'), 'super:2': s => { AR.whoosh(0, 1800, 3600, .06); },
   'ninja:b': s => AR.whoosh(0, 2200, 4200, .07), 'ninja:0': s => { AR.whoosh(0, 2400, 4400, .06); AR.tick(3000); }, 'ninja:1': s => AR.whoosh(0, 1800, 3600, .08), 'ninja:2': s => { AR.whoosh(0, 2000, 4000, .07); AR.thump(0, 90); },
