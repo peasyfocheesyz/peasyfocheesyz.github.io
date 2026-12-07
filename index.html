@@ -3137,7 +3137,7 @@ BT.ice = { pcol: ['#e8fbff', '#bff6ff', '#5ac8ff'], name: 'Cryo Bot', cat: 'prim
      P('Re-Freeze', 200, 'Can refreeze machines that are already frozen.', (s, T) => { A0(s).refreeze = 1; }),
      P('Cryo Cannon', 1900, 'Fires small freezing ice bombs fast and far.', (s, T) => { const a = A0(s), fr = a.frz; s.atk[0] = { k: 'proj', cd: 1.2, range: 46, dmg: 0, pierce: 1, spd: 300, life: .25, r: 4, type: 'cold', look: 'icebomb', noMoab: a.noMoab, perma: a.perma, decamo: a.decamo, brittle: a.brittle, shards: a.shards, refreeze: 1, boom: { r: 16, dmg: 1, pierce: 40, type: a.type, frz: { t: fr.t, L: 3 }, freezeBoom: 1 } }; }),
      P('Icicles', 2750, 'Fires faster, +8 to Haulers. Frozen machines grow icicles that pop what they touch.', (s, T) => { const a = A0(s); a.cd = .75; a.boom.dmg = 2; a.boom.b = { moab: 8 }; a.boom.icicle = { chance: .25, dmg: 6, pierce: 6 }; a.noMoab = 0; }),
-     P('Icicle Impale', 30000, 'Giant icicles: +48 to Haulers and freezes them.', (s, T) => { const a = A0(s); a.boom.b = { moab: 48 }; a.boom.type = 'shatter'; a.boom.frz.moab = 1; a.look = 'icebomb5'; a.r = 6; })]
+     P('Icicle Impale', 30000, 'Giant icicles: +48 to Haulers and freezes them.', (s, T) => { const a = A0(s); a.boom.b = { moab: 48 }; a.boom.frz.moab = 1; a.look = 'icebomb5'; a.r = 6; })]
   ] };
 
 BT.glue = { pcol: ['#5aff4a', '#d8f03a', '#ffcf3a'], name: 'Goo Gunner', cat: 'primary', cost: 225, color: '#c8e83a', role: 'Slows machines with sticky goo. Can\'t goo Haulers at first.',
@@ -3551,7 +3551,7 @@ BT.beast = { pcol: ['#3a8ae8', '#c8743a', '#c8d4e4'], name: 'Beast Keeper', cat:
      P('Robo Barracuda', 810, 'Slaps machines back and pops several layers.', (s, T) => { const b = s.atk.find(x => x.look === 'piranha'); Object.assign(b, { dmg: 10, knock: 4, cd: 1.2, look: 'barracuda' }); }),
      P('Robo Great White', 2010, 'Crushes machines (even Tungsten) and drags Haulers back.', (s, T) => { const b = s.atk.find(x => x.look === 'barracuda'); Object.assign(b, { dmg: 40, type: 'normal', knock: 5, knockMoab: 1.5, cd: 1.4, look: 'shark' }); }),
      P('Robo Orca', 12500, 'Grabs and drags machines under, including Breakers.', (s, T) => { const b = s.atk.find(x => x.look === 'shark'); Object.assign(b, { dmg: 150, knockMoab: 4, pierce: 2, look: 'orca' }); }),
-     P('Robo Megalodon', 45000, 'A titanic shark that drags off even Leviathans.', (s, T) => { const b = s.atk.find(x => x.look === 'orca'); Object.assign(b, { dmg: 1500, knockMoab: 10, cd: 2, look: 'megalodon', b: { moab: 500 } }); })],
+     P('Robo Megalodon', 45000, 'A titanic shark that drags off even Leviathans.', (s, T) => { const b = s.atk.find(x => x.look === 'orca'); Object.assign(b, { dmg: 1500, knockMoab: 10, cd: 1.6, pierce: 4, area: { r: 14, n: 4 }, look: 'megalodon', b: { moab: 500 } }); })],
     [P('Robo Microraptor', 175, 'A small raptor bot claws nearby machines.', (s, T) => { s.atk.push({ k: 'hit', cd: .7, dmg: 2, pierce: 1, range: 30, type: 'sharp', look: 'raptor' }); }),
      P('Robo Adasaurus', 830, 'Big bites that pop Tungsten.', (s, T) => { const b = s.atk.find(x => x.look === 'raptor'); Object.assign(b, { dmg: 6, type: 'normal' }); }),
      P('Robo Velociraptor', 2065, 'Shreds stunned machines for triple damage.', (s, T) => { const b = s.atk.find(x => x.look === 'raptor'); Object.assign(b, { dmg: 20, stunMul: 3, cd: .6, look: 'velo' }); }),
@@ -3561,7 +3561,7 @@ BT.beast = { pcol: ['#3a8ae8', '#c8743a', '#c8d4e4'], name: 'Beast Keeper', cat:
      P('Robo Horned Owl', 860, 'Sees cloaked machines and can carry Ceramite.', (s, T) => { s.camo = 1; const b = s.atk.find(x => x.look === 'grab'); b.knock = 14; b.dmg = 3; }),
      P('Robo Golden Eagle', 2120, 'Grabs several machines at once.', (s, T) => { const b = s.atk.find(x => x.look === 'grab'); b.pierce = 4; b.area = { r: 12, n: 4 }; b.dmg = 6; }),
      P('Robo Giant Condor', 9000, 'Picks up Haulers too.', (s, T) => { const b = s.atk.find(x => x.look === 'grab'); b.noMoab = 0; b.knockMoab = 6; b.dmg = 30; b.cd = 2; s.unit.R = 28; }),
-     P('Robo Pouakai', 30000, 'Carries machines away and destroys them.', (s, T) => { const b = s.atk.find(x => x.look === 'grab'); b.dmg = 400; b.knockMoab = 10; b.area = { r: 16, n: 10 }; b.cd = 1.5; b.b = { moab: 400 }; })]
+     P('Robo Pouakai', 30000, 'Carries machines away and destroys them.', (s, T) => { const b = s.atk.find(x => x.look === 'grab'); b.dmg = 400; b.knockMoab = 10; b.pierce = 12; b.area = { r: 20, n: 12 }; b.cd = 1.2; b.b = { moab: 400 }; })]
   ] };
 
 /* register the new towers as families; retire the old towers of each class that has been replaced */
