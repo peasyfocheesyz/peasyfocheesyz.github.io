@@ -1018,6 +1018,10 @@ body.portrait #rot{display:flex}
 .bpown b,.bpnx b{font-size:clamp(10.5px,1.2vw,15px)!important;-webkit-text-stroke:3.5px #143010!important}
 .bpnx .pr{font-size:clamp(14px,1.6vw,21px)!important;-webkit-text-stroke:4.5px #143010!important}
 .bps .bpv{font-size:clamp(14px,1.6vw,21px)!important}
+/* long upgrade names: rows keep their share of the height, the icon gives way */
+.bpr{overflow:hidden;min-height:0}
+.bpown,.bpnx{min-height:0;overflow:hidden}
+.bpown canvas,.bpnx canvas{flex:1 1 auto;min-height:0!important;max-height:clamp(36px,calc((100vh - 200px) / 4.2),88px)!important;height:auto!important}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -3001,6 +3005,180 @@ Object.assign(D.DIFF.hard, { lhp: .9 });
 D.WAVES_LAYERED = true;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+/* ============================================================
+   IRON SENTINEL — BTD6-style towers with true tiers.
+   Units mirror BTD6: range / distance / speed in BTD6 units (the engine scales them to the map),
+   damage in layers, cooldowns in seconds. Each tier's fx(s, T) edits the stats; T is the tower's tiers.
+   ============================================================ */
+(function (root) {
+'use strict';
+const D = root.IS_DATA;
+const A0 = s => s.atk[0];
+const P = (name, cost, desc, fx) => ({ name, cost, desc, fx });
+const BT = D.BT = {};
+
+/* ---------------- PRIMARY ---------------- */
+BT.dart = { pcol: ['#ff6a3a', '#ff6ad8', '#7ae84a'], name: 'Spike Sentry', cat: 'primary', cost: 200, color: '#5a9ae8', role: 'Cheap, quick single-target spikes.',
+  base: { range: 32, atk: [{ k: 'proj', cd: .95, dmg: 1, pierce: 2, spd: 300, life: .25, r: 2, type: 'sharp', look: 'dart' }] },
+  paths: [
+    [P('Honed Tips', 140, 'Spikes pop 1 more machine each.', (s, T) => { A0(s).pierce += 1; }),
+     P('Mono-Edge Tips', 200, 'Spikes pop 2 more machines each.', (s, T) => { A0(s).pierce += 2; }),
+     P('Spike Launcher', 320, 'Fires big spiked orbs that rebound off walls and smash 18 machines.', (s, T) => { const a = A0(s); Object.assign(a, { look: 'spikeball', cd: 1.15, dmg: 2, pierce: 18, r: 5, life: 1, spd: 150, frozenOk: 1, wall: 1 }); s.range += 4.8; }),
+     P('Wrecking Orb', 1800, 'Huge orb with 60 pierce. Pops Tungsten, extra damage to Ceramite and Fortified, knocks machines back.', (s, T) => { const a = A0(s); Object.assign(a, { look: 'jugg', cd: 1, pierce: 60, spd: 210, life: 1.5, r: 6, leadOk: 1, knock: 4 }); a.b = { ceram: 3, fort: 2 }; }),
+     P('Omega Wrecker', 15000, 'Pierce 210. Splits into 6 orbs on walls or half pierce, and those split again.', (s, T) => { const a = A0(s); a.pierce = 210; a.b = { ceram: 8, fort: 5, lead: 20 }; a.split = { n: 6, pierce: 50, life: .9, again: 1 }; a.look = 'jugg5'; a.r = 7; })],
+    [P('Quick Loader', 100, 'Fires 17% faster.', (s, T) => { A0(s).cd *= .85; }),
+     P('Hyper Loader', 190, 'Fires faster again.', (s, T) => { A0(s).cd *= .67; }),
+     P('Tri-Barrel', 450, 'Fires 3 spikes at once, 15° apart, and faster.', (s, T) => { const a = A0(s); a.n = 3; a.spread = 15; a.cd *= .75; }),
+     P('Overclock Squad', 7200, 'Fires twice as fast. Ability: turns itself and up to 9 nearby Spike Sentries into rapid-fire super units for 15s.', (s, T) => { A0(s).cd *= .5; s.abil = { name: 'Overclock Squad', cd: 50, dur: 15, fx: 'fan', n: 10, col: '#5ab8ff' }; }),
+     P('Plasma Squad', 45000, 'Squad grows to 20 units that fire plasma: +1 damage, +3 pierce, double speed, pops everything.', (s, T) => { s.abil = { name: 'Plasma Squad', cd: 50, dur: 15, fx: 'fan', n: 20, plasma: 1, col: '#ff6ad8' }; })],
+    [P('Long Optics', 90, 'Range +25% and spikes fly further.', (s, T) => { s.range += 8; A0(s).life *= 1.35; }),
+     P('Thermal Sight', 200, 'Range +50%, faster spikes, and sees cloaked machines.', (s, T) => { s.range += 8; const a = A0(s); a.spd *= 1.1667; a.life *= 1.1; s.camo = 1; }),
+     P('Rail Crossbow', 575, 'Fires rail bolts: 3 damage, 4 pierce (more with path 1), longer range.', (s, T) => { const a = A0(s); s.range += 12; a.dmg = 3; a.pierce = 4 + (T[0] >= 1 ? 3 : 0) + (T[0] >= 2 ? 5 : 0); a.spd *= 1.1; a.look = 'bolt'; }),
+     P('Marksman Core', 2050, 'Every 10th shot crits for 50. 6 damage, fires twice as fast.', (s, T) => { const a = A0(s); a.dmg = 6; a.cd = .475; a.spd *= 1.33; a.life *= .75; a.crit = { every: 10, dmg: 50 }; }),
+     P('Rail Master', 21500, 'Range 80, 8 damage, 4x speed, crits every 5th shot for 80. Pops everything.', (s, T) => { const a = A0(s); a.pierce += 4; s.range = Math.max(s.range, 80); a.cd = .2375; a.dmg = 8; a.type = 'normal'; a.crit = { every: 5, dmg: 80 }; a.look = 'bolt5'; })]
+  ] };
+
+BT.boomer = { pcol: ['#c8d4e4', '#ffb03a', '#ff5a2a'], name: 'Arc Thrower', cat: 'primary', cost: 315, color: '#e8a83a', role: 'Curving blades that sweep the track.',
+  base: { range: 43, atk: [{ k: 'boomer', cd: 1.2, dmg: 1, pierce: 4, spd: 175, dist: 53.4, r: 5, type: 'sharp', look: 'rang' }] },
+  paths: [
+    [P('Keen Arcs', 200, 'Each blade hits up to 8 machines.', (s, T) => { A0(s).pierce = 8; }),
+     P('Plasma Glaives', 280, 'Bigger, faster glaives hit up to 13.', (s, T) => { const a = A0(s); a.pierce = 13; a.r = 7; a.spd *= 1.15; a.look = 'glaive'; }),
+     P('Ricochet Glaives', 600, 'Glaives bounce from machine to machine.', (s, T) => { const a = A0(s); a.k = 'proj'; a.bounce = { range: 50 }; a.pierce = 30; a.life = 2.4; a.spd = 230; a.look = 'glaive'; }),
+     P('Glaive Swarm', 2000, 'Ricochets further and harder: 2 damage, 50 pierce.', (s, T) => { const a = A0(s); a.dmg = 2; a.pierce = 50; a.bounce.range = 65; a.spd = 300; a.life = 3; }),
+     P('Glaive Sovereign', 32500, 'Three glaives orbit the tower, slowly shredding Haulers. Ricochets deal 3.', (s, T) => { const a = A0(s); a.dmg = 3; a.pierce = 70; s.atk.push({ k: 'orbit', n: 3, R: 22, dmg: 2, rehit: .1, b: { moab: 3, fort: 5 }, type: 'normal', look: 'orbit' }); })],
+    [P('Quick Arm', 175, 'Throws 33% faster.', (s, T) => { A0(s).cd *= .75; }),
+     P('Fast Arcs', 250, 'Throws faster and blades fly faster.', (s, T) => { const a = A0(s); a.cd *= .85; a.spd *= 1.3; }),
+     P('Bionic Arm', 1250, 'Hydraulic arm throws 8x as fast as normal, +1 to Haulers.', (s, T) => { const a = A0(s); a.cd = .15; a.b = Object.assign(a.b || {}, { moab: 1 }); }),
+     P('Overcharge', 4200, 'Ability: 10s of extremely fast throws with extra damage.', (s, T) => { s.abil = { name: 'Overcharge', cd: 45, dur: 10, fx: 'turbo', rate: 5, dmg: 2, col: '#ffb03a' }; }),
+     P('Perma-Charge', 35000, 'Permanent overcharge: blistering speed and +3 damage.', (s, T) => { const a = A0(s); a.cd /= 5; a.dmg += 3; a.b = Object.assign(a.b || {}, { moab: 3 }); s.abil = null; })],
+    [P('Long Arcs', 100, 'Blades travel 25% further.', (s, T) => { A0(s).dist *= 1.25; s.range += 4; }),
+     P('Thermite Arcs', 300, '+1 damage, pops Tungsten and frozen machines.', (s, T) => { const a = A0(s); a.dmg += 1; a.type = 'normal'; }),
+     P('Kylie Blade', 1300, 'Heavy blades fly straight out and back, 18 pierce, rehitting every 0.3s.', (s, T) => { const a = A0(s); Object.assign(a, { k: 'kylie', pierce: 18 + (T[0] >= 1 ? 10 : 0) + (T[0] >= 2 ? 2 : 0), dmg: 2, rehit: .3, spd: 210, look: 'kylie', r: 7 }); a.dist = s.range * 1.35; }),
+     P('Blimp Press', 2700, 'Extra heavy blade every 5s hits Haulers up to 12 times and shoves them back.', (s, T) => { s.atk.push({ k: 'kylie', cd: 5, moabOnly: 1, dmg: 1, b: { moab: 4 }, rehit: .1, maxHits: 12, pierce: 200 + (T[0] >= 1 ? 50 : 0) + (T[0] >= 2 ? 60 : 0), spd: 160, r: 10, dist: s.range * 1.4, press: 10, type: 'normal', look: 'heavy' }); }),
+     P('Blimp Domination', 50000, 'Main blade: 12 damage, 54 pierce, twice as fast. Heavy blades shove harder and explode in flames.', (s, T) => { const a = A0(s); a.dmg = 12; a.pierce = 54 + (T[0] >= 2 ? 27 : 0); a.cd = .6; const h = s.atk[1]; if (h) { h.cd = 2.5; h.press = 18; h.dmg = 12; h.end = { r: 50, dmg: 10, pierce: 40, type: 'fire', burn: { dps: 6, t: 3 } }; h.look = 'heavy5'; } })]
+  ] };
+
+BT.bomb = { pcol: ['#ff7a2a', '#ff3a2a', '#b86aff'], name: 'Blast Cannon', cat: 'primary', cost: 375, color: '#4a4f5e', role: 'Explosive shells for crowds. Can\'t hit Bunker Bots.',
+  base: { range: 40, atk: [{ k: 'proj', cd: 1.5, dmg: 0, pierce: 1, spd: 180, life: .6, r: 4, type: 'explosion', look: 'bomb', boom: { r: 12, dmg: 1, pierce: 22, type: 'explosion' } }] },
+  paths: [
+    [P('Big Charge', 250, 'Bigger blast (+50%), +6 pierce.', (s, T) => { const b = A0(s).boom; b.r *= 1.5; b.pierce += 6; A0(s).r *= 1.2; }),
+     P('Heavy Charge', 650, '+1 blast damage, +10 pierce.', (s, T) => { const b = A0(s).boom; b.dmg += 1; b.pierce += 10; if (b.frags) b.frags.dmg = 2; }),
+     P('Mega Charge', 1100, 'Massive shells: 4 damage, 80 pierce, wide blast that shoves damaged machines back.', (s, T) => { const a = A0(s), b = a.boom; b.dmg = 4; b.pierce = 80; b.r = 27; b.knock = 20; a.look = 'bigbomb'; a.r = 6; }),
+     P('Impact Core', 2800, 'Stuns machines it damages for 1.4s.', (s, T) => { const b = A0(s).boom; b.stun = 1.4; s.range += 3; if (b.frags) { b.frags.n += 4; b.frags.pierce += 1; } }),
+     P('Crusher', 55000, '24 damage per blast. Stuns and shoves back Haulers too.', (s, T) => { const b = A0(s).boom; b.dmg = 24; b.type = 'normal'; b.stunMoab = 2; b.knockMoab = 5; if (b.frags) { b.frags.dmg += 30; b.frags.pierce += 17; b.frags.n = 16; } A0(s).look = 'crush'; })],
+    [P('Quick Reload', 250, 'Reloads 25% faster.', (s, T) => { A0(s).cd = 1.125; }),
+     P('Missile Pod', 400, 'Fires fast missiles: quicker, longer range.', (s, T) => { const a = A0(s); a.cd = .825; s.range += 4; a.spd = 270; a.look = 'missile'; }),
+     P('Hauler Hunter', 1000, '+15 damage to Haulers and bigger.', (s, T) => { const b = A0(s).boom; b.b = Object.assign(b.b || {}, { moab: 15 }); if (!(T[2] >= 1)) s.range += 5; if (b.frags) b.frags.b = { moab: 4 }; }),
+     P('Hauler Assassin', 3450, '+30 to Haulers. Ability: a seeker missile hits the strongest Hauler for 750.', (s, T) => { const b = A0(s).boom; b.b = Object.assign(b.b || {}, { moab: 30 }); s.range += 4; s.abil = { name: 'Assassinate', cd: 30, fx: 'assassin', dmg: 750, col: '#ff5a3a' }; }),
+     P('Hauler Eliminator', 26000, '+99 to Haulers. Assassinate recharges in 10s and hits for 4500.', (s, T) => { const b = A0(s).boom; b.b = Object.assign(b.b || {}, { moab: 99 }); s.abil = { name: 'Eliminate', cd: 10, fx: 'assassin', dmg: 4500, col: '#ff3a2a' }; A0(s).look = 'missile5'; })],
+    [P('Long Barrel', 200, 'Range +12.', (s, T) => { s.range += 12; }),
+     P('Frag Shells', 300, 'Each blast throws 8 sharp fragments.', (s, T) => { A0(s).boom.frags = { n: 8, dmg: (T[0] >= 2 ? 2 : 1), pierce: 1, type: 'sharp' }; s.range += 2; }),
+     P('Cluster Shells', 700, 'Fragments become mini bombs that explode for 8 pierce each.', (s, T) => { const b = A0(s).boom; b.frags = null; b.cluster = { n: 8, r: 15, dmg: 1, pierce: 8, type: 'explosion' }; }),
+     P('Recursive Cluster', 2500, '+1 to all blasts. Every 2nd shell sets off a third wave of explosions.', (s, T) => { const b = A0(s).boom; b.dmg += 1; b.cluster.dmg += 1; b.rec = { every: 2, dmg: 2, pierce: 32 + (T[0] >= 1 ? 24 : 0) + (T[0] >= 2 ? 40 : 0), r: 14 }; }),
+     P('Bomb Blitz', 30000, '+3 blast damage, fires much faster, always recursive. If a machine is about to leak, a bomb storm hits everything on screen.', (s, T) => { const a = A0(s), b = a.boom; b.dmg += 3; if (!(T[1] >= 1)) a.cd = .9; b.rec.every = 1; s.blitz = 1; a.look = 'blitz'; })]
+  ] };
+
+BT.tack = { pcol: ['#ff7a2a', '#c8d4e4', '#ffd23f'], name: 'Nail Burst', cat: 'primary', cost: 260, color: '#e84a6a', role: 'Fires nails in every direction. Best right next to the track.',
+  base: { range: 23, atk: [{ k: 'radial', cd: 1.12, n: 8, dmg: 1, pierce: 1, spd: 160, life: .2, r: 3, type: 'sharp', look: 'tack' }] },
+  paths: [
+    [P('Rapid Cycle', 150, 'Fires 33% faster.', (s, T) => { A0(s).cd = .84; }),
+     P('Hyper Cycle', 220, 'Fires 78% faster than base.', (s, T) => { A0(s).cd = .63; }),
+     P('Thermal Nails', 600, 'Red-hot nails: 3 damage, pop Tungsten and frozen machines.', (s, T) => { const a = A0(s); a.dmg = 3; a.type = 'fire'; a.look = 'hottack'; }),
+     P('Plasma Ring', 3500, 'Replaces nails with a ring of plasma fire every 0.3s, 5 damage, up to 30 machines.', (s, T) => { const a = A0(s); Object.assign(a, { k: 'ring', cd: .315, dmg: 5 + (T[2] >= 1 ? 1 : 0) + (T[2] >= 2 ? 1 : 0), pierce: T[1] >= 2 ? 45 : 30, type: 'fire', look: 'ring' }); }),
+     P('Inferno Core', 45500, 'Ring: 8 damage (+4 to Haulers) every 0.1s, wider. Adds a homing meteor that hits for 700.', (s, T) => { const a = A0(s); a.dmg = 8 + (T[2] >= 2 ? 1 : 0); a.b = { moab: 4 }; a.pierce += 15; a.cd = .1; s.range += 11.5; a.look = 'ring5'; s.atk.push({ k: 'meteor', cd: 4, dmg: 700 + (T[2] >= 2 ? 300 : 0), type: 'fire', look: 'meteor', end: { r: 30, dmg: 5, pierce: 20, type: 'explosion', burn: { dps: 8, t: 3 } } }); })],
+    [P('Long Nails', 100, 'Range +17%.', (s, T) => { s.range += 3.91; const a = A0(s); a.spd *= 1.17; a.life *= 1.17; }),
+     P('Super Long Nails', 225, 'Range +34%, +3 pierce.', (s, T) => { s.range += 3.91; const a = A0(s); a.life *= 1.1244; a.pierce += 3; }),
+     P('Blade Burst', 550, 'Fires big shatter blades: 8 pierce, range 46.', (s, T) => { const a = A0(s); a.pierce = 8; s.range = Math.max(s.range, 46); a.r = 4; a.type = 'shatter'; a.look = 'blade'; a.life = .3; a.spd = 220; }),
+     P('Blade Storm', 2700, 'Blades deal 2. Ability: spins out a storm of 100-pierce blades.', (s, T) => { A0(s).dmg = 2; s.abil = { name: 'Blade Storm', cd: 20, dur: 3 + (T[2] >= 2 ? 1 : 0), fx: 'maelstrom', n: 2, pierce: 100, dmg: 2, col: '#c8d4e4' }; }),
+     P('Super Storm', 15000, 'Blades deal 5 (+5 Ceramite), pop everything. Storm lasts 9s with 4 blades of 300 pierce.', (s, T) => { const a = A0(s); a.dmg = 5; a.b = { ceram: 5 }; a.type = 'normal'; a.look = 'blade5'; s.abil = { name: 'Super Storm', cd: 20, dur: 9 + (T[2] >= 2 ? 3 : 0), fx: 'maelstrom', n: 4, pierce: 300, dmg: 2, ceram: 8, col: '#e8f0ff' }; })],
+    [P('More Nails', 150, '10 nails per volley.', (s, T) => { A0(s).n = 10; }),
+     P('Even More Nails', 150, '12 nails per volley.', (s, T) => { A0(s).n = 12; }),
+     P('Nail Sprayer', 450, '16 nails per volley, +1 pierce.', (s, T) => { const a = A0(s); a.n = 16; a.pierce += 1; a.look = 'tack3'; }),
+     P('Overdrive', 3200, 'Fires 3x as fast.', (s, T) => { A0(s).cd /= 3; }),
+     P('The Nail Zone', 20000, '32 nails, faster still, more range, +1 to Haulers.', (s, T) => { const a = A0(s); a.n = 32; a.cd *= .6; s.range += T[1] >= 2 ? 20 : 7; if (T[1] >= 2) a.pierce += 8; a.b = { moab: 1 }; a.look = 'tack5'; })]
+  ] };
+
+BT.ice = { pcol: ['#e8fbff', '#bff6ff', '#5ac8ff'], name: 'Cryo Bot', cat: 'primary', cost: 400, color: '#8ad8ff', role: 'Freezes nearby machines solid. Can\'t freeze Frost Bots or Haulers.',
+  base: { range: 20, atk: [{ k: 'freeze', cd: 2.4, dmg: 1, pierce: 40, type: 'cold', frz: { t: 1.5, L: 2 }, noMoab: 1, look: 'icepulse' }] },
+  paths: [
+    [P('Permafrost', 150, 'Thawed machines stay slowed.', (s, T) => { A0(s).perma = .5; }),
+     P('Cold Snap', 350, 'Freezes and pops Tungsten and cloaked machines.', (s, T) => { const a = A0(s); a.type = 'glacier'; a.camoHit = 1; }),
+     P('Ice Shards', 1500, 'Strips cloak and regrow. Frozen machines burst into 3 ice shards when popped.', (s, T) => { s.range += 5; const a = A0(s); a.decamo = 1; a.shards = { n: 3, dmg: 2, pierce: 3 }; }),
+     P('Embrittlement', 2300, 'Hits Haulers too. Hit machines turn brittle and take +1 damage.', (s, T) => { const a = A0(s); a.noMoab = 0; a.frz.L = 3; a.brittle = { t: 2, add: 1 }; }),
+     P('Super Brittle', 28000, '5 damage (+5 Ceramite), twice as fast. Brittle machines take huge damage; 6 shards.', (s, T) => { const a = A0(s); a.cd = 1.2; a.dmg = 5; a.b = { ceram: 5 }; a.type = 'normal'; a.frz.L = 6; a.brittle = { t: 3, add: 5 }; a.shards = { n: 6, dmg: 5, pierce: 3 }; a.look = 'icepulse5'; })],
+    [P('Deep Chill', 200, 'Freezes faster and longer.', (s, T) => { const a = A0(s); a.cd = 1.8; a.frz.t = 1.75; }),
+     P('Deep Freeze', 300, 'Freezes more machines through more layers, longer.', (s, T) => { const a = A0(s); a.pierce = 45; a.frz.t = 2.2; a.frz.L = 3; }),
+     P('Arctic Wind', 2750, 'A freezing wind slows everything nearby to 60%.', (s, T) => { s.aura = { r: 25, slow: .6 }; }),
+     P('Blizzard', 4000, 'Freezes for 3s, bigger range. Ability: freezes every machine on screen for 6s, Haulers included.', (s, T) => { s.range = Math.max(s.range, 30); A0(s).frz.t = 3; s.aura.r = 35; s.abil = { name: 'Blizzard', cd: 30, fx: 'snowstorm', t: 6, moab: 1, col: '#bff6ff' }; }),
+     P('Absolute Zero', 21000, 'Every pulse briefly freezes ALL machines everywhere. Blizzard lasts 10s and supercharges the tower.', (s, T) => { s.range = Math.max(s.range, 40); const a = A0(s); a.pierce = 300; a.frz.L = 8; s.aura.slow = .4; s.aura.moab = .7; s.atk.push({ k: 'global', cd: 1.8, dmg: 1, b: { ceram: 3 }, type: 'cold', frz: { t: .6, L: 1 }, look: 'global' }); s.abil = { name: 'Absolute Zero', cd: 25, fx: 'snowstorm', t: 10, moab: 1, boost: 3, col: '#e8fbff' }; a.look = 'icepulse5'; })],
+    [P('Wide Field', 150, 'Bigger freeze area.', (s, T) => { s.range = 27; }),
+     P('Re-Freeze', 200, 'Can refreeze machines that are already frozen.', (s, T) => { A0(s).refreeze = 1; }),
+     P('Cryo Cannon', 1900, 'Fires small freezing ice bombs fast and far.', (s, T) => { const a = A0(s), fr = a.frz; s.atk[0] = { k: 'proj', cd: 1.2, range: 46, dmg: 0, pierce: 1, spd: 300, life: .25, r: 4, type: 'cold', look: 'icebomb', noMoab: a.noMoab, perma: a.perma, decamo: a.decamo, brittle: a.brittle, shards: a.shards, refreeze: 1, boom: { r: 16, dmg: 1, pierce: 40, type: a.type, frz: { t: fr.t, L: 3 }, freezeBoom: 1 } }; }),
+     P('Icicles', 2750, 'Fires faster, +8 to Haulers. Frozen machines grow icicles that pop what they touch.', (s, T) => { const a = A0(s); a.cd = .75; a.boom.dmg = 2; a.boom.b = { moab: 8 }; a.boom.icicle = { chance: .25, dmg: 6, pierce: 6 }; a.noMoab = 0; }),
+     P('Icicle Impale', 30000, 'Giant icicles: +48 to Haulers and freezes them.', (s, T) => { const a = A0(s); a.boom.b = { moab: 48 }; a.boom.type = 'shatter'; a.boom.frz.moab = 1; a.look = 'icebomb5'; a.r = 6; })]
+  ] };
+
+BT.glue = { pcol: ['#5aff4a', '#d8f03a', '#ffcf3a'], name: 'Goo Gunner', cat: 'primary', cost: 225, color: '#c8e83a', role: 'Slows machines with sticky goo. Can\'t goo Haulers at first.',
+  base: { range: 46, atk: [{ k: 'proj', cd: 1, dmg: 0, pierce: 1, spd: 300, life: .5, r: 4, type: 'acid', look: 'glob', noMoab: 1, glue: { m: .5, t: 11, L: 3 } }] },
+  paths: [
+    [P('Goo Soak', 200, 'Goo soaks through every layer.', (s, T) => { A0(s).glue.L = 99; }),
+     P('Corrosive Goo', 300, 'Goo eats 1 layer every 2s. Can coat Haulers (damage only).', (s, T) => { const g = A0(s).glue; g.dot = 1; g.dotI = 2; A0(s).noMoab = 0; A0(s).dotMoab = 1; }),
+     P('Machine Dissolver', 2000, 'Goo burns every 0.5s (+2 Ceramite). Fires twice as fast.', (s, T) => { const a = A0(s); a.glue.dotI = .5; a.glue.ceram = 2; a.pierce += 1; a.cd = .5; }),
+     P('Machine Liquefier', 5000, 'Goo burns 10x a second. Popped machines leave an acid puddle.', (s, T) => { const a = A0(s); a.glue.dotI = .1; a.glue.puddle = { dmg: 4, pierce: 3, t: 7.7 }; }),
+     P('The Machine Solver', 22500, '2 globs per shot that splatter. Goo melts Ceramite (+9) and Haulers (+4 a tick).', (s, T) => { const a = A0(s); a.glue.ceram = 9; a.glue.moab = 4; a.glue.puddle.dmg = 15; a.pierce = 4; a.n = 2; a.spread = 10; a.cd = .25; a.splat = { pierce: 6, r: 14 }; a.look = 'glob5'; })],
+    [P('Bigger Globs', 100, '+1 pierce, bigger globs.', (s, T) => { const a = A0(s); a.pierce += 1; a.r *= 1.25; }),
+     P('Goo Splatter', 970, 'Globs splatter on impact, gooing up to 5 machines.', (s, T) => { A0(s).splat = { pierce: 5, r: 14 }; }),
+     P('Goo Hose', 1950, 'Sprays 3x as fast with more range.', (s, T) => { A0(s).cd = .34; s.range = Math.max(s.range, 58); A0(s).look = 'hose'; }),
+     P('Goo Strike', 4000, 'Ability: goos every machine on screen, Haulers included. Gooed machines take +2 damage.', (s, T) => { s.abil = { name: 'Goo Strike', cd: 40, fx: 'gluestrike', col: '#c8e83a' }; }),
+     P('Goo Storm', 16000, 'Ability: goos everything on screen every second for 20s.', (s, T) => { s.abil = { name: 'Goo Storm', cd: 40, dur: 20, fx: 'gluestorm', col: '#e8ff3a' }; })],
+    [P('Stickier Goo', 280, 'Goo lasts 24s.', (s, T) => { A0(s).glue.t = 24; }),
+     P('Stronger Goo', 400, 'Goo slows to 25% speed.', (s, T) => { A0(s).glue.m = .25; }),
+     P('Hauler Goo', 3600, 'Targets Haulers and slows them to 62%.', (s, T) => { const a = A0(s); a.noMoab = 0; a.glue.moabM = .625; a.glue.moabT = 9; }),
+     P('Relentless Goo', 4000, 'Hauler goo lasts 12s. Popped gooed machines splash stunning goo.', (s, T) => { const g = A0(s).glue; g.moabT = 12; g.popStun = { r: 14, pierce: 6, t: 1 }; }),
+     P('Super Goo', 24000, 'Stops machines completely. Hauler goo lasts 18s and melts them (30 a second).', (s, T) => { const a = A0(s), g = a.glue; g.m = 0; g.moabT = 18; g.moabDot = 30; a.pierce += 5; a.refreeze = 1; a.look = 'glob5'; })]
+  ] };
+
+BT.gunner = { pcol: ['#ffb03a', '#ff3a2a', '#b8a8ff'], name: 'Outlaw Unit', cat: 'primary', cost: 300, color: '#c8743a', role: 'Hitscan revolver duelist with long range.',
+  base: { range: 60, atk: [{ k: 'hit', cd: 1.2, burst: { n: 2, gap: .1 }, dmg: 1, pierce: 1, type: 'sharp', look: 'pistol' }] },
+  paths: [
+    [P('Quickdraw', 200, 'Fires faster the further away the nearest machine is (up to +50%).', (s, T) => { s.dyn = Object.assign(s.dyn || {}, { quick: 1 }); }),
+     P('Standoff', 200, '+60% fire rate when facing a single machine, less in a crowd.', (s, T) => { s.dyn = Object.assign(s.dyn || {}, { stand: .6, standDrop: .1 }); }),
+     P('Hand Cannon', 1200, 'Six-shot burst, 2 damage each, pops everything. Standoff up to +120%.', (s, T) => { const a = A0(s); a.burst = { n: 6, gap: .1 }; a.dmg = 2; a.type = 'normal'; s.dyn.stand = 1.2; s.dyn.standDrop = .2; a.look = 'revolver'; }),
+     P('Twin Sixes', 5800, 'Twelve-shot burst from two revolvers, 6 damage each.', (s, T) => { const a = A0(s); a.burst = { n: 12, gap: .05 }; a.dmg = 6; a.look = 'twin'; }),
+     P('Blazing Sun', 16500, '20 damage (+40 Ceramite) shots, rapid fire. Sets the area ablaze.', (s, T) => { const a = A0(s); a.dmg = 20; a.b = { ceram: 40 }; a.cd = .3; a.burn = { dps: 10, t: 2 }; a.look = 'sun'; })],
+    [P('Eagle Eye', 150, 'Sees cloaked machines and targets them first.', (s, T) => { s.camo = 1; }),
+     P('Bullseye', 350, 'Long shots can crit for 4x (up to 17.5% at max range).', (s, T) => { A0(s).critD = { base: .025, per: .0025, mul: 4 }; }),
+     P('Deadeye', 3000, 'Adds a rifle: 10 damage (+10 Fortified), 4 pierce, hits anything. Pistol deals 6 at shorter range.', (s, T) => { const a = A0(s); a.dmg = 6; a.range = 40; s.atk.push({ k: 'hit', cd: 2, dmg: 10, pierce: 4, b: { fort: 10 }, type: 'normal', critD: a.critD, look: 'rifle' }); }),
+     P('Bounty Hunter', 6000, 'Marks a machine every 3s: marked machines take double damage from Outlaws and pay double.', (s, T) => { const a = A0(s), r = s.atk[1]; a.b = Object.assign(a.b || {}, { ceram: 6 }); if (r) r.b = Object.assign(r.b || {}, { ceram: 10 }); s.atk.push({ k: 'mark', cd: 3, look: 'mark' }); }),
+     P('Golden Justice', 42000, 'Rifle becomes a piercing golden line shot for 280 (+280 Ceramite/Fortified), crits 8x. Pistol hits 24 in a small area.', (s, T) => { const a = A0(s), r = s.atk[1]; a.dmg = 24; a.b = { ceram: 24 }; a.area = { r: 10, n: 8 }; if (r) { Object.assign(r, { k: 'line', cd: 3.18, dmg: 280, pierce: 9999, w: 8, b: { ceram: 280, fort: 280 }, look: 'golden' }); r.critD = { base: .025, per: .0025, mul: 8 }; } const m = s.atk.find(x => x.k === 'mark'); if (m) m.cd = 3; })],
+    [P('Wanderer', 220, '+45% fire rate, minus 9% for each other tower nearby.', (s, T) => { s.dyn = Object.assign(s.dyn || {}, { wander: .45 }); }),
+     P('Nomad', 280, '+2% fire rate per machine in range (up to +50%).', (s, T) => { s.dyn = Object.assign(s.dyn || {}, { nomad: 1 }); }),
+     P('Enforcer', 2100, 'Adds a shotgun for close machines: 3 pellets that knock machines back. Pistol deals 6.', (s, T) => { A0(s).dmg = 6; s.atk.push({ k: 'shotgun', cd: 1.97, burst: { n: 2, gap: .1 }, n: 3, spread: 35, dmg: 3, pierce: 3, range: 36, spd: 600, life: .14, r: 3, knock: 2, type: 'shatter', look: 'pellet' }); }),
+     P('Avenger', 9500, 'Pistol deals 18 (+18 Ceramite). Pellets shove harder and spray shrapnel.', (s, T) => { const a = A0(s), g = s.atk.find(x => x.k === 'shotgun'); a.dmg = 18; a.b = { ceram: 18 }; if (g) { g.knock = 4; g.knockMoab = 1; g.shrap = { n: 3, dmg: 1, pierce: 6 }; } }),
+     P('Desert Phantom', 31000, 'Pistol deals 50 (+50 Ceramite) at double speed. Pellets deal 10 (+40 Haulers) and shrapnel sets machines ablaze.', (s, T) => { const a = A0(s), g = s.atk.find(x => x.k === 'shotgun'); a.dmg = 50; a.b = { ceram: 50 }; a.cd /= 2; if (g) { g.dmg = 10; g.b = { moab: 40 }; g.knock = 6; g.knockMoab = 4; g.shrap = { n: 3, dmg: 3, pierce: 6, burn: { dps: 7, t: 9 } }; } a.look = 'phantom'; })]
+  ] };
+
+/* register the new towers as families; retire the old towers of each class that has been replaced */
+const ORDER = ['dart', 'boomer', 'bomb', 'tack', 'ice', 'glue', 'gunner'];
+D.BT_ORDER = ORDER;
+const OLD = { primary: ['ballistic', 'scatter', 'needle', 'disc', 'flame', 'mines'] };
+for (const c in OLD) OLD[c].forEach(k => { if (D.FAM[k]) D.FAM[k].retired = true; });
+const RET = k => D.FAM[k] && D.FAM[k].retired;
+/* the retired towers' roles pass to their BTD6-style replacements in hero buffs, challenges and puzzles */
+const MAPR = { ballistic: 'dart', scatter: 'tack', needle: 'dart', disc: 'boomer', flame: 'tack', mines: 'bomb' }, NAMER = { Ballistic: 'Spike Sentry', Flame: 'Nail Burst', Mines: 'Blast Cannon', Scatter: 'Nail Burst' };
+const swapList = (L, add) => { if (!Array.isArray(L)) return L; const o = add ? L.slice() : L.map(k => MAPR[k] || k); for (const k of L) if (MAPR[k] && !o.includes(MAPR[k])) o.push(MAPR[k]); return o.filter((k, i) => o.indexOf(k) === i && !(D.FAM[k] && D.FAM[k].retired)); };
+const swapTxt = s => typeof s === 'string' ? s.replace(/\b(Ballistic|Flame|Mines|Scatter)\b/g, m => NAMER[m]) : s;
+for (const k in D.HEROES || {}) for (const b of (D.HEROES[k].buff || [])) if (b[1] && b[1].fams) b[1].fams = swapList(b[1].fams, true);
+for (const L of [D.CHALLENGES, D.PUZZLES]) for (const c of (L || [])) { if (c.rules && c.rules.only) c.rules.only = swapList(c.rules.only); c.desc = swapTxt(c.desc); }
+
+if (D.UNLOCK_ORDER) D.UNLOCK_ORDER = D.UNLOCK_ORDER.filter(k => !RET(k));
+if (D.STARTER) D.STARTER = D.STARTER.filter(k => !RET(k));
+for (const k of ORDER) { const B = BT[k];
+  D.FAM[k] = { name: B.name, short: B.name.split(' ')[0], cost: B.cost, color: B.color, role: B.role, desc: B.role, bt: true, common: {}, base: [{ kind: 'bt', range: B.base.range * 4.3 }, {}, {}],
+    branches: B.paths.map((p, i) => ({ name: p[2].name, key: 'p' + i, mul: 1, levels: [], desc: p[2].desc, col: (B.pcol || ['#ff7a3a', '#3ab8ff', '#7ae84a'])[i] })) };
+  D.TCAT[k] = B.cat; }
+})(typeof window !== 'undefined' ? window : globalThis);
+
 </script>
 <script>
 /* ============================================================
@@ -3011,7 +3189,7 @@ D.WAVES_LAYERED = true;
 const DATA = root.IS_DATA;
 const { MAPS, FAM, ENEMY, TRAITS, WAVES, ABIL, PERKS, RANKS, ULTRA, ULTRA_XP, ULTRA_BONUS, COSMIC, CHOICE, KIND_S, THREAT, DIFF, CARDS, HEROES, CHALLENGES } = DATA;
 const W = 1280, H = 900;
-const FAM_KEYS = Object.keys(FAM);
+const FAM_KEYS = (DATA.BT_ORDER || []).concat(Object.keys(FAM).filter(k => !FAM[k].retired && !(DATA.BT_ORDER || []).includes(k)));
 for (const k in HEROES) { const H0 = HEROES[k]; FAM['h_' + k] = { name: H0.name, short: H0.name, cost: H0.cost, color: H0.col, role: H0.role, desc: H0.role, hero: k, common: {}, base: [Object.assign({}, H0.s), {}, {}], branches: [0, 1, 2].map(i => ({ name: H0.name, key: 'h' + i, mul: 1, levels: [] })) }; }
 const COSTMUL = [1, .75, 1.1, 1.8, 2.2, 2.7, 3.3, 3.9, 4.6, 5.6].concat(DATA.MASTERY.cost);
 const MASTERY = DATA.MASTERY, MAXLV = 20;
@@ -3137,6 +3315,7 @@ const statCache = {};
 function statsFor(fam, branch, level) {
   const key = fam + branch + level; if (statCache[key]) return statCache[key];
   if (level > 10) { const s10 = Object.assign({}, statsFor(fam, branch, 10)); s10.level = level; return statCache[key] = s10; }
+  if (BTD[fam]) { const T = [0, 0, 0], ti = [1, 2, 3, 5, 7, 10].indexOf(level); if (branch == null) T[0] = Math.max(0, Math.min(2, level - 1)); else T[branch] = Math.max(3, ti); return statCache[key] = btStats({ fam, tiers: T }); }
   const F = FAM[fam]; const s = merge({}, F.common);
   for (let i = 0; i < Math.min(level, 3); i++) merge(s, F.base[i]);
   if (level >= 4 && branch != null) for (let i = 0; i < level - 3; i++) merge(s, F.branches[branch].levels[i]);
@@ -3148,7 +3327,7 @@ function costOf(fam, branch, level) {
   const F = FAM[fam]; const m = level >= 4 && branch != null ? F.branches[branch].mul : 1;
   return round5(F.cost * COSTMUL[level - 1] * m * priceMul() * (G && G.fmR && (G.fmR[fam] || 0) >= 2 ? .95 : 1));
 }
-function levelNote(fam, branch, level) { if (level > 10) { const ms = MASTERY.ms[level]; return (ms ? ms.name + ': ' + ms.desc + '. ' : 'MASTERY: ') + '+' + Math.round(MASTERY.dmg * 100) + '% damage, +' + (MASTERY.rate * 100).toFixed(1).replace('.0', '') + '% fire rate, +' + (MASTERY.range * 100).toFixed(1).replace('.0', '') + '% range'; } const F = FAM[fam]; return level <= 3 ? F.base[level - 1].note : F.branches[branch].levels[level - 4].note; }
+function levelNote(fam, branch, level) { if (level > 10) { const ms = MASTERY.ms[level]; return (ms ? ms.name + ': ' + ms.desc + '. ' : 'MASTERY: ') + '+' + Math.round(MASTERY.dmg * 100) + '% damage, +' + (MASTERY.rate * 100).toFixed(1).replace('.0', '') + '% fire rate, +' + (MASTERY.range * 100).toFixed(1).replace('.0', '') + '% range'; } const F = FAM[fam]; if (F.bt) { const B = DATA.BT[fam]; return B ? B.role : ''; } return level <= 3 ? F.base[level - 1].note : F.branches[branch].levels[level - 4].note; }
 
 /* ---------------- WAVES ---------------- */
 function hpMul(w) { return (1 + .10 * (w - 1) + .012 * (w - 1) * (w - 1)) * Math.pow(1.03, Math.max(0, w - 25)) * Math.min(1.6, 1 + .032 * (w - 1)); }
@@ -3220,7 +3399,7 @@ function newGame(mapIndex, mode, opts) {
     diffKey: opts.diff || 'normal', diff: df, res, rules, challenge: opts.challenge || null, unlocked: opts.unlocked ? new Set(opts.unlocked) : null,
     cm: { typeDmg: {}, famDmg: {}, famRate: {}, combo: {}, kindMods: [] }, cards: [], cardOffer: null, rerolls: res.reroll || 0, sentries: [], hero: null,
     time: 0, credits: Math.round((rules.credits || df.credits) * (rules.cashMul || 1) + (res.credits || 0) * 60), integrity: rules.integrity || (df.integrity + (res.integrity || 0) * 3), wave: 0, state: 'play', nextId: 1, mode: mode || 'campaign', map: MAP.index,
-    enemies: [], towers: [], projectiles: [], robots: [], zones: [], fields: [], strikes: [], mines: [], delayed: [], holes: [], midasT: 0,
+    enemies: [], towers: [], projectiles: [], bshots: [], robots: [], zones: [], fields: [], strikes: [], mines: [], delayed: [], holes: [], midasT: 0,
     spawners: [], countdown: 0, auto: false, cds: { orbital: 0, emp: 0, squad: 0 },
     stats: { killed: 0, earned: 0, built: 0, wavesDone: 0, maxLevel: 0, maxTower: '', combos: 0, elites: 0, ultras: 0, cosmics: 0, leaks: 0, early: 0, abil: 0, sold: 0, types: {}, maxTowers: 0, keystones: 0 },
     event: null, crate: null, barricades: [], waveAlive: {}, resistToastT: -9, bossDisplaceT: -9, haste: 0, threat: 0, threatShown: 0
@@ -3264,7 +3443,7 @@ function build(where, fam) {
   if (legacy && G.towers.some(t => t.pad === where)) return 'Spot occupied';
   const HK = FAM[fam] && FAM[fam].hero;
   if (HK) { if (G.heroPick !== HK) return 'That hero is not equipped'; if (G.towers.some(o => o.hero)) return 'Only one hero per game'; }
-  else if (G.unlocked && !G.unlocked.has(fam)) return 'Tower locked: unlock it in Research';
+  else if (G.unlocked && !G.unlocked.has(fam) && !(FAM[fam] && FAM[fam].bt)) return 'Tower locked: unlock it in Research';
   if (!HK && G.rules.only && !G.rules.only.includes(fam)) return 'Not allowed in this mode';
   if (G.rules.maxTowers && G.towers.filter(x => !x.sub).length >= G.rules.maxTowers) return 'Tower limit reached (' + G.rules.maxTowers + ')';
   const bad = canPlace(p.x, p.y); if (bad) return bad;
@@ -3289,6 +3468,7 @@ function build(where, fam) {
 /* ================= BTD-style tiers: 3 paths x 5 tiers, one path past tier 2, two paths max ================= */
 const TIER_LV = [0, 0, 0, 5, 7, 10];
 function tiersOf(t) {
+  if (BTD[t.fam]) return t.tiers || (t.tiers = [0, 0, 0]);
   const main = t.branch == null ? 0 : t.ultra ? 5 : t.level >= 7 ? 4 : t.level >= 4 ? 3 : 0;
   if (!t.tiers) { const T = [0, 0, 0]; if (t.branch == null) T[0] = Math.max(0, Math.min(2, t.level - 1)); else T[t.branch] = main || 3; t.tiers = T; tierMods(t); return T; }
   // keep tiers honest when a tower was levelled by older code paths (saves, scripted towers)
@@ -3297,7 +3477,7 @@ function tiersOf(t) {
   return T;
 }
 function tierMods(t) { const T = t.tiers || [0, 0, 0], tab = DATA.TIERS && DATA.TIERS[t.fam], m = {}; if (tab) for (let p = 0; p < 3; p++) for (let k = 0; k < Math.min(2, T[p]); k++) { const mods = tab[p][k * 2 + 1]; for (const key in mods) m[key] = (m[key] || 0) + mods[key]; } t.tm = m; }
-function tierInfo(t, p, tier) { const I = tierInfo0(t, p, tier), td = DATA.TDESC && DATA.TDESC[t.fam]; if (td && td[p]) { const d = td[p].split('|')[tier - 1]; if (d) return { name: I.name, desc: d, detail: I.desc }; } return I; }
+function tierInfo(t, p, tier) { if (BTD[t.fam]) return btTierInfo(t, p, tier); const I = tierInfo0(t, p, tier), td = DATA.TDESC && DATA.TDESC[t.fam]; if (td && td[p]) { const d = td[p].split('|')[tier - 1]; if (d) return { name: I.name, desc: d, detail: I.desc }; } return I; }
 function tierInfo0(t, p, tier) { const F = FAM[t.fam], tab = DATA.TIERS && DATA.TIERS[t.fam], b = F.branches[p], clean = s => String(s || '').replace(/^(MILESTONE|ULTIMATE):\s*/, '');
   if (tier <= 2) { const nm = tab ? tab[p][(tier - 1) * 2] : 'Upgrade', mods = tab ? tab[p][(tier - 1) * 2 + 1] : {}; const L = { dmg: 'damage', rate: 'fire rate', range: 'range', crit: 'crit chance', pen: 'armor pierce', boss: 'boss damage', air: 'vs flyers', shield: 'vs shields', chill: 'chill on hit', exec: 'execute', bounty: 'credits per kill' }; return { name: nm, desc: Object.keys(mods).map(k => '+' + Math.round(mods[k] * 100) + '% ' + (L[k] || k)).join(', ') }; }
   if (tier === 3) return { name: b.name, desc: (b.desc || '') + (levelNote(t.fam, p, 5) ? ' · ' + clean(levelNote(t.fam, p, 5)) : '') };
@@ -3309,9 +3489,9 @@ function tierBlock(t, p) { if (!t || t.sub || t.cosmic) return 'Not upgradable';
   if (nx >= 3 && T.some((x, i) => i !== p && x >= 3)) return 'Capped at tier 2: another path is above tier 2';
   if (nx === 5 && G.rules.noUltra) return 'Tier 5 is disabled in this challenge';
   if (nx === 5 && G.towers.some(o => o !== t && o.fam === t.fam && o.tiers && o.tiers[p] === 5)) return 'Only one ' + tierInfo(t, p, 5).name + ' can exist at a time';
-  if (nx === 5) { const g = gridCheck(t, 10); if (g) return g; }
+  if (nx === 5 && !BTD[t.fam]) { const g = gridCheck(t, 10); if (g) return g; }
   return ''; }
-function tierCost(t, p) { const T = tiersOf(t), nx = T[p] + 1, f = t.fam;
+function tierCost(t, p) { if (BTD[t.fam]) return btTierCost(t, p); const T = tiersOf(t), nx = T[p] + 1, f = t.fam;
   if (nx <= 2) return round5(costOf(f, null, nx + 1) * 1.1);
   if (nx === 3) return round5((costOf(f, p, 4) + costOf(f, p, 5)));
   if (nx === 4) return round5((costOf(f, p, 6) + costOf(f, p, 7)));
@@ -3321,6 +3501,7 @@ function buyTier(id, p) {
   const t = towerById(id); if (!t) return 'No tower'; const T = tiersOf(t), why = tierBlock(t, p); if (why) return why;
   const price = tierCost(t, p); if (G.credits < price) return 'Need ' + (price - G.credits) + ' more credits';
   const cr0 = G.credits, snap0 = snapTower(t), nx = T[p] + 1, hf = hooks.fx, hs = hooks.sfx, ng = G.rules.noGrid;
+  if (BTD[t.fam]) { btBuyTier(t, p); G.credits = cr0 - price; t.invested = (snap0.invested || 0) + price; trackMax(t); G.undo = { id: t.id, wave: G.wave, credits: cr0, snap: snap0, what: tierInfo(t, p, nx).name }; hooks.fx('upgrade', { t, x: t.x, y: t.y, level: t.level, big: nx >= 3, tier: nx }); t.hwNew = { p, at: G.time }; hooks.fx('tierUp', { t, p, tier: nx, x: t.x, y: t.y, name: tierInfo(t, p, nx).name }); hooks.sfx('bolt'); hooks.sfx(nx >= 5 ? 'apex' : nx >= 3 ? 'keystone' : 'upgrade'); return t; }
   hooks.fx = (k, d) => { if (k === 'ascend') hf(k, d); }; hooks.sfx = () => {}; G.rules.noGrid = true; G.credits = 1e12;
   try {
     T[p] = nx; const minorN = T.reduce((a, x) => a + Math.min(2, x), 0);
@@ -3413,13 +3594,14 @@ function addXp(t, v) {
   t.xp += v * (1 + (t.pXp || 0) + (G.cm.xp || 0) + RES('xp') * .1);
   const r = rankOf(t.xp);
   if (r > t.rank) { t.rank = r; hooks.fx('rankUp', { x: t.x, y: t.y, rank: r, name: RANKS[r].name, t }); hooks.sfx('special'); }
-  if (t.level >= 10 && !t.ultra && !t.ultReadyNote && !G.rules.noUltra && t.xp >= ultraNeed()) { t.ultReadyNote = true; hooks.fx('ultraReady', { x: t.x, y: t.y, t }); hooks.toast(towerName(t) + ' can ascend to ULTRA: ' + ultraDef(t).name + '!', 'boss'); }
+  if (t.level >= 10 && !FAM[t.fam].bt && !t.ultra && !t.ultReadyNote && !G.rules.noUltra && t.xp >= ultraNeed()) { t.ultReadyNote = true; hooks.fx('ultraReady', { x: t.x, y: t.y, t }); hooks.toast(towerName(t) + ' can ascend to ULTRA: ' + ultraDef(t).name + '!', 'boss'); }
 }
-function ultraDef(t) { return t.branch == null ? null : ULTRA[t.fam + ':' + FAM[t.fam].branches[t.branch].key]; }
+function ultraDef(t) { return t.branch == null || FAM[t.fam].bt ? null : ULTRA[t.fam + ':' + FAM[t.fam].branches[t.branch].key]; }
 const ACT_CACHE = new Map(), ROMAN = ['', 'I', 'II', 'III', 'IV'];
 function actPow(L) { return L >= 10 ? Math.min(.55, .4 + (L - 10) * .015) : [0, 0, 0, 0, .14, .17, .2, .25, .3, .35][L] || .14; }
 /* every specialized tower has a manual ability: Lv4-20 a scaled 'Mk' version of its branch ultimate, Ultra the full one */
 function activeDef(t) {
+  if (t && t.s && t.s.bt) { const A = t.s.abil; return A ? { name: A.name, cd: A.cd, t: 'bt', p: {}, col: A.col, bt: 1 } : null; }
   if (!t || t.sub || t.cosmic || t.branch == null || t.level < 4) return null;
   const U = ultraDef(t); if (!U) return null;
   if (t.ultra) return U;
@@ -3437,11 +3619,12 @@ function activeDef(t) {
 }
 const SELF_T = ['overdrive', 'empower', 'rewindall', 'midas', 'markall'];
 function activeCands(t, d) { const p = d.p, R = p.R && p.R < 99 ? p.R : (d.t === 'legion' || d.t === 'storm' ? 1.5 : 1); return inR(t, d.t === 'timestop' && p.R >= 99 ? 99 : R, true); }
-function abilityHasTargets(t) { if (t.cosmic) return G.enemies.some(e => !e.dead && !isHidden(e) && dist(e, t) <= t.s.range * COSMIC.bang.R); const d = activeDef(t); return !!d && (SELF_T.includes(d.t) ? G.enemies.some(e => !e.dead) : activeCands(t, d).length > 0); }
+function abilityHasTargets(t) { if (t.s && t.s.bt) return G.enemies.some(e => !e.dead) || (t.s.abil && t.s.abil.fx === 'fan'); if (t.cosmic) return G.enemies.some(e => !e.dead && !isHidden(e) && dist(e, t) <= t.s.range * COSMIC.bang.R); const d = activeDef(t); return !!d && (SELF_T.includes(d.t) ? G.enemies.some(e => !e.dead) : activeCands(t, d).length > 0); }
 function castActive(id) {
   G.curT = towerById(id) || null;
   const t = towerById(id); if (!t) return 'No tower';
   if (t.cosmic) return castCosmic(t);
+  if (t.s && t.s.bt) return btCast(t);
   const d = activeDef(t); if (!d) return t.level < 4 ? 'Abilities unlock at Level 4' : 'No ability';
   if (t.disabledT > 0) return 'Tower is disabled';
   if (t.ultT > 0) return 'Recharging: ' + Math.ceil(t.ultT) + 's';
@@ -3598,7 +3781,7 @@ function setRally(id, x, y) {
 function trackMax(t) { if (t.level > G.stats.maxLevel) { G.stats.maxLevel = t.level; G.stats.maxTower = towerName(t); } }
 
 function refreshTower(t, preview) {
-  const base = t.hero ? heroStats(t) : statsFor(t.fam, t.branch, t.level), m = t.mods || {}, v = k => (CHOICE[k] || KEYSTONE[k] || !PERKS[k]) ? 0 : (m[k] || 0) * PERKS[k].v;
+  const base = t.hero ? heroStats(t) : BTD[t.fam] ? btStats(t) : statsFor(t.fam, t.branch, t.level), m = t.mods || {}, v = k => (CHOICE[k] || KEYSTONE[k] || !PERKS[k]) ? 0 : (m[k] || 0) * PERKS[k].v;
   t.pDmg = v('dmg'); t.pRate = v('rate'); t.pRange = v('range'); t.pCrit = v('crit') + (base.crit ? 0 : 0); t.pCritD = v('critd'); t.pPen = v('pen');
   t.pBoss = v('boss'); t.pAir = v('air'); t.pShield = v('shield'); t.pExec = v('exec'); t.pFirst = v('first'); t.pChill = v('chill');
   t.pBounty = v('bounty'); t.pXp = v('xp'); t.pIncome = v('income');
@@ -4083,6 +4266,7 @@ function layerSplit(e) {
     c.route = e.route; c.anc = (e.anc || []).concat([e.type]); const q = routePoint(c.route, c.d, c); c.x = q.x + (k % 2 ? 3 : -3); c.y = q.y; c.ang = q.ang;
     c.slowM = e.slowM; c.slowT = e.slowT; c.frozenT = e.D.noCold ? 0 : Math.min(e.frozenT || 0, .4); c.stunT = Math.min(e.stunT || 0, .3);
     for (const k2 of ['burn', 'markV', 'markT', 'corrode', 'melt', 'meltT']) if (e[k2]) c[k2] = e[k2];
+    btInherit(e, c);
     kids.push(c);
   }
   hooks.fx('pop', { x: e.x, y: e.y, type: e.type, col: D.col, big: !!D.big, n: kids.length });
@@ -4092,6 +4276,7 @@ function kill(e, src) {
   if (e.dead) return;
   e.dead = true; e.hp = 0;
   sigOnKill(e, src);
+  btOnKill(e, src);
   let reward = e.reward;
   if (e.D.golden) { reward = Math.round((120 + 30 * G.wave) * (G.diff.reward || 1)); G.stats.golden = (G.stats.golden || 0) + 1; hooks.fx('jackpot', { x: e.x, y: e.y, amt: reward }); hooks.sfx('bossDown'); hooks.toast('💰 JACKPOT! Golden Machine destroyed: +' + reward + ' credits', 'good'); }
   if (e.markT > 0 && reward > 0) { reward = Math.round(reward * 1.6); rxFire(e, 'BOUNTY', src); }
@@ -4352,6 +4537,246 @@ function turnTo(t, x, y, dt, rate) {
   return Math.abs(da) < .45;
 }
 function muzzle(t, len) { return { x: t.x + Math.cos(t.ang) * len, y: t.y + Math.sin(t.ang) * len }; }
+/* ================= BTD6-style towers: true tiers, free-flying projectiles with pierce ================= */
+const BTD = DATA.BT || {}, RSU = 4.3, BTLU = DATA.LU || 10;
+function isBT(fam) { return !!BTD[fam]; }
+const TYPEMAP = { sharp: 'phys', shatter: 'phys', explosion: 'blast', cold: 'cryo', glacier: 'normal', fire: 'fire', plasma: 'energy', energy: 'energy', normal: 'normal', acid: 'normal' };
+function btTierLevel(T) { const m = Math.max(T[0], T[1], T[2]); return [1, 2, 3, 5, 7, 10][m]; }
+function btStats(t) {
+  const D = BTD[t.fam], T = (t.tiers || [0, 0, 0]).slice(), s = JSON.parse(JSON.stringify(D.base));
+  for (let n = 1; n <= 5; n++) for (let p = 0; p < 3; p++) if (T[p] >= n) { const U = D.paths[p][n - 1]; try { U.fx(s, T); } catch (e) { if (root.console) console.warn('tier fx', t.fam, p, n, e); } }
+  s.rangeU = s.range; s.range = s.range * RSU; s.range0 = s.range;
+  for (const a of s.atk) { a.rangePx = (a.range || s.rangeU) * RSU; }
+  const a0 = s.atk[0] || {};
+  Object.assign(s, { bt: true, kind: 'bt', ground: true, air: true, detect: !!s.camo, dmg: (a0.dmg || (a0.boom && a0.boom.dmg) || 0) * BTLU, int: a0.cd || 1, type: TYPEMAP[a0.type] || 'phys', level: btTierLevel(T), fam: t.fam });
+  return s;
+}
+function btSync(t) { const T = t.tiers || (t.tiers = [0, 0, 0]); t.level = btTierLevel(T); const m = [0, 1, 2].find(p => T[p] >= 3); t.branch = m == null ? null : m; }
+function btSees(t, e) { if (!isHidden(e)) return true; return !!(t.s.camo || t.btAimT > 0) && e.cloaked && !(e.burrowT > 0); }
+function btElig(t, a, e, x, y, R) {
+  if (e.dead) return false; if (a.noMoab && e.D.big && !a.dotMoab) return false; if (a.moabOnly && !e.D.big) return false;
+  if (!btSees(t, e) && !(a.camoHit && e.cloaked && !(e.burrowT > 0))) return false;
+  return Math.hypot(e.x - x, e.y - y) <= R;
+}
+function btRange(t, a) { return (a.rangePx || t.s.range0) * (t.s.range / (t.s.range0 || 1)) * (t.btAimT > 0 ? 1.25 : 1); }
+function btTargets(t, a, n, R) {
+  R = R || btRange(t, a); const c = [];
+  for (const e of G.enemies) if (btElig(t, a, e, t.x, t.y, R)) c.push(e);
+  if (!c.length) return c; const p = t.prio || 'first';
+  const mk = a.markFirst || (t.fam === 'gunner' && t.s.camo);
+  const key = p === 'last' ? e => -remaining(e) : p === 'strongest' ? e => -(e.hp + e.shield) - (e.D.big ? 1e6 : 0) : p === 'close' ? e => Math.hypot(e.x - t.x, e.y - t.y) : e => remaining(e);
+  c.sort((x, y) => (mk ? ((y.btMark > 0) - (x.btMark > 0)) * 1e9 + ((y.cloaked ? 1 : 0) - (x.cloaked ? 1 : 0)) * (t.fam === 'gunner' ? 1e8 : 0) : 0) + key(x) - key(y));
+  return c.slice(0, n || 1);
+}
+/* fire-rate modifiers that change with the situation (Outlaw paths) */
+function btDynRate(t) { const d = t.s.dyn; if (!d) return 1; let m = 1; const R = t.s.range;
+  const inR = G.enemies.filter(e => !e.dead && btSees(t, e) && Math.hypot(e.x - t.x, e.y - t.y) <= R);
+  if (d.quick && inR.length) { const near = Math.min(...inR.map(e => Math.hypot(e.x - t.x, e.y - t.y))) / RSU; m += Math.min(.5, near * .01); }
+  if (d.stand && inR.length) m += Math.max(0, d.stand - d.standDrop * (inR.length - 1));
+  if (d.wander) { const n = G.towers.filter(o => o !== t && !o.sub && !(o.fam === 'gunner' && o.s.dyn && o.s.dyn.wander) && Math.hypot(o.x - t.x, o.y - t.y) <= R).length; m += Math.max(0, d.wander - .09 * n); }
+  if (d.nomad) m += Math.min(.5, .02 * inR.length);
+  return m; }
+function btHasAbility(t) { return !!(t.s && t.s.bt && t.s.abil); }
+function btUpdate(t, dt) {
+  const s = t.s; t.btcd = t.btcd || []; t.btn = t.btn || [];
+  if (t.btFanT > 0) t.btFanT -= dt; if (t.btTurboT > 0) t.btTurboT -= dt; if (t.btAimT > 0) t.btAimT -= dt; if (t.btBoostT > 0) t.btBoostT -= dt;
+  if (s.aura) for (const e of G.enemies) { if (e.dead || (e.cloaked && !btSees(t, e))) continue; if (e.D.big && !s.aura.moab) continue; if (Math.hypot(e.x - t.x, e.y - t.y) <= s.aura.r * RSU) applySlow(e, e.D.big ? s.aura.moab : s.aura.slow, .3); }
+  if (t.btStorm > 0) { t.btStorm -= dt; t.btStormT = (t.btStormT || 0) - dt; if (t.btStormT <= 0) { t.btStormT = 1; btGlueAll(t, false); } }
+  if (t.btMael > 0) { t.btMael -= dt; t.btMaelA = (t.btMaelA || 0) + dt * 9; t.btMaelC = (t.btMaelC || 0) - dt; if (t.btMaelC <= 0) { t.btMaelC = .05; const m = t.btMaelD; for (let i = 0; i < m.n; i++) { const ang = t.btMaelA + i * 6.283 / m.n; btShot(t, { k: 'proj', dmg: m.dmg, pierce: m.pierce, spd: 260, life: .7, r: 5, type: 'shatter', b: m.ceram ? { ceram: m.ceram } : null, look: 'blade5' }, t.x, t.y, ang); } } }
+  const rate = rateOf(t) * btDynRate(t) * (t.btTurboT > 0 ? (t.btTurboR || 5) : 1) * (t.btBoostT > 0 ? 3 : 1);
+  for (let i = 0; i < s.atk.length; i++) {
+    const a = s.atk[i]; if (a.k === 'orbit') { btOrbit(t, a, dt); continue; }
+    t.btcd[i] = (t.btcd[i] || 0) - dt * rate;
+    if (t.btBurst && t.btBurst[i]) { const B = t.btBurst[i]; B.t -= dt * rate; while (B.t <= 0 && B.n > 0) { B.n--; B.t += B.gap; btFireOnce(t, a, i); } if (B.n <= 0) t.btBurst[i] = null; continue; }
+    if (t.btcd[i] > 0) continue;
+    const cdMul = t.btFanT > 0 ? (t.btFanPl ? .03 : .06) / Math.max(.05, a.cd) : 1;
+    if (btFire(t, a, i)) t.btcd[i] = a.cd * cdMul; else t.btcd[i] = 0;
+  }
+}
+function btFire(t, a, i) {
+  if (a.k === 'global') { if (!G.enemies.some(e => !e.dead)) return false; for (const e of G.enemies) if (!e.dead && !e.D.boss) btHit(t, a, e, 1); hooks.fx('btGlobal', { t, x: t.x, y: t.y }); hooks.sfx('fire', t); return true; }
+  if (a.k === 'mark') { const tg = btTargets(t, a, 1); if (!tg.length) return false; tg[0].btMark = 8; tg[0].btMarkSrc = t.id; hooks.fx('btMark', { t, e: tg[0], x: tg[0].x, y: tg[0].y }); return true; }
+  if (a.burst) { const tg = btTargets(t, a, 1); if (!tg.length) return false; t.btBurst = t.btBurst || []; t.btBurst[i] = { n: a.burst.n - 1, gap: a.burst.gap, t: a.burst.gap }; btFireOnce(t, a, i); return true; }
+  return btFireOnce(t, a, i);
+}
+function btMuzzle(t) { const m = hooks.muzzleOf ? hooks.muzzleOf(t) : null; t._mz = m; return m ? { x: t.x + Math.cos(t.ang) * Math.max(4, m.f), y: t.y + Math.sin(t.ang) * Math.max(4, m.f) } : { x: t.x + Math.cos(t.ang) * 16, y: t.y + Math.sin(t.ang) * 16 }; }
+function btFireOnce(t, a, i) {
+  const k = a.k;
+  if (k === 'freeze' || k === 'ring') { const R = btRange(t, a), tg = btTargets(t, Object.assign({}, a, { camoHit: a.camoHit }), 999, R); if (!tg.length) return false; let n = a.pierce;
+    for (const e of tg) { if (n <= 0) break; if (k === 'freeze' && e.frozenT > 0 && !a.refreeze) continue; btHit(t, a, e, 1); n--; }
+    hooks.fx(k === 'ring' ? 'btRing' : 'btFreeze', { t, x: t.x, y: t.y, r: R, look: a.look }); hooks.sfx('fire', t); return true; }
+  if (k === 'meteor') { const tg = btTargets(t, a, 1, 9999); if (!tg.length) return false; G.bshots.push({ id: nid(), src: t.id, a, x: t.x, y: t.y, vx: 0, vy: -40, ang: -1.57, life: 6, pierce: 1, r: 8, look: a.look, beh: 'home', tgt: tg[0].id, hit: new Map(), spd: 330, fam: t.fam, z: 60 }); hooks.sfx('fire', t); return true; }
+  const tg = btTargets(t, a, 1); if (!tg.length) return false; const e = tg[0];
+  t.ang = Math.atan2(e.y - t.y, e.x - t.x); t.recoil = 1; t.fires = (t.fires || 0) + 1; t.btn[i] = (t.btn[i] || 0) + 1;
+  const m0 = btMuzzle(t);
+  if (k === 'hit') { // hitscan: instant shot on the target, optionally splashing a small area
+    const crit = btCrit(t, a, i, e); const list = a.area ? G.enemies.filter(o => !o.dead && btSees(t, o) && Math.hypot(o.x - e.x, o.y - e.y) <= a.area.r * RSU).slice(0, a.area.n) : [e];
+    let n = a.pierce; for (const o of list) { if (n-- <= 0) break; btHit(t, a, o, crit); }
+    if (a.area && t.s.atk.some(x => x.k === 'mark')) { e.btMark = 8; e.btMarkSrc = t.id; }
+    hooks.fx('btHitscan', { t, x1: m0.x, y1: m0.y, z1: t._mz ? t._mz.h : 24, x2: e.x, y2: e.y, look: a.look, crit: crit > 1 }); hooks.fx('muzzle', { t, x: m0.x, y: m0.y, ang: t.ang }); hooks.sfx('fire', t); return true; }
+  if (k === 'line') { const R = 2000, dx = Math.cos(t.ang), dy = Math.sin(t.ang), w = (a.w || 8) * RSU * .5, crit = btCrit(t, a, i, e); let n = a.pierce;
+    const hits = G.enemies.filter(o => { if (o.dead || !btSees(t, o)) return false; const px = o.x - t.x, py = o.y - t.y, along = px * dx + py * dy, off = Math.abs(px * dy - py * dx); return along > 0 && along < R && off < w + o.r; }).sort((p, q) => ((p.x - t.x) * dx + (p.y - t.y) * dy) - ((q.x - t.x) * dx + (q.y - t.y) * dy));
+    for (const o of hits) { if (n-- <= 0) break; btHit(t, a, o, crit); }
+    hooks.fx('btLine', { t, x1: m0.x, y1: m0.y, z1: t._mz ? t._mz.h : 24, x2: t.x + dx * R, y2: t.y + dy * R, look: a.look }); hooks.sfx('fire', t); return true; }
+  const n = t.btFanT > 0 && t.fam === 'dart' ? Math.max(a.n || 1, 1) : (a.n || 1);
+  if (k === 'radial') { const N = a.n || 8; for (let j = 0; j < N; j++) btShot(t, a, t.x, t.y, t.ang + j * 6.2832 / N); hooks.sfx('fire', t); return true; }
+  if (k === 'shotgun') { if (Math.hypot(e.x - t.x, e.y - t.y) > btRange(t, a)) return false; }
+  const spread = (a.spread || 0) * Math.PI / 180;
+  for (let j = 0; j < n; j++) btShot(t, a, m0.x, m0.y, t.ang + (n > 1 ? (j - (n - 1) / 2) * spread : 0), e);
+  hooks.fx('muzzle', { t, x: m0.x, y: m0.y, ang: t.ang }); hooks.sfx('fire', t);
+  return true;
+}
+function btCrit(t, a, i, e) {
+  if (a.crit) { t.btCritN = (t.btCritN || 0) + 1; if (t.btCritN % a.crit.every === 0) return -a.crit.dmg; }
+  if (a.critD) { const d = Math.hypot(e.x - t.x, e.y - t.y) / RSU; if (Math.random() < a.critD.base + a.critD.per * d) return a.critD.mul; }
+  return 1;
+}
+function btShot(t, a, x, y, ang, e) {
+  const fan = t.btFanT > 0 && t.fam === 'dart', pl = fan && t.btFanPl;
+  const sp = (a.spd || 300) * RSU * (pl ? 2 : 1), sh = { id: nid(), src: t.id, a, x, y, sx: x, sy: y, ang, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, spd: sp, life: a.life || 1, age: 0,
+    pierce: (a.pierce || 1) + (pl ? 3 : 0), r: (a.r || 3) * RSU * .55, look: fan ? (pl ? 'plasma' : 'super') : a.look, hit: new Map(), fam: t.fam, z: t._mz ? t._mz.h : 22, dmgAdd: pl ? 1 : 0, typeOv: pl ? 'normal' : null, n2: t.btN2 = ((t.btN2 || 0) + 1) };
+  if (a.k === 'boomer') { sh.beh = 'boomer'; sh.D = (a.dist || 53) * RSU; sh.T = Math.PI * sh.D * .9 / sp + .2; sh.side = t.prio === 'switch' ? 1 : -1; }
+  else if (a.k === 'kylie') { sh.beh = 'kylie'; sh.D = (a.dist || 60) * RSU; sh.T = 2 * sh.D / sp; }
+  else if (a.bounce) { sh.beh = 'bounce'; }
+  else sh.beh = 'straight';
+  if (a.k === 'kylie' || a.k === 'boomer') { sh.life = sh.T; }
+  G.bshots.push(sh); return sh;
+}
+/* one hit of an attack on a machine. mult < 0 means a fixed crit damage */
+function btHit(t, a, e, mult, sh) {
+  if (!e || e.dead) return false;
+  const big = !!e.D.big;
+  if (a.moabOnly && !big) return false;
+  if (a.noMoab && big && !a.dotMoab) return false;
+  let type = (sh && sh.typeOv) || a.type || 'sharp';
+  if (a.leadOk && type === 'sharp' && e.type === 'tungsten') type = 'normal';
+  const T_ = TYPEMAP[type] || 'phys';
+  if (e.frozenT > 0 && (type === 'sharp') && !a.frozenOk) { hooks.fx('btBlock', { x: e.x, y: e.y }); return true; }
+  const B = a.b || {}; let d = (a.dmg || 0) + ((sh && sh.dmgAdd) || 0);
+  if (t.btTurboT > 0 && t.btTurboD) d += t.btTurboD;
+  if (e.type === 'ceramite') d += B.ceram || 0; if (big) d += B.moab || 0; if (e.fort) d += B.fort || 0; if (e.type === 'tungsten') d += B.lead || 0;
+  if (e.frozenT > 0) d += B.frozen || 0;
+  if (e.btBrit > 0) d += e.btBritAdd || 0;
+  if (e.glueDmg > 0 && d > 0) d += 2;
+  if (mult < 0) d = -mult; else d *= mult || 1;
+  if (e.btMark > 0 && t.fam === 'gunner') d *= 2;
+  if (d > 0) { if (a.decamo && e.cloaked) { e.cloaked = false; e.camo = false; } if (a.decamo) e.regrow = false; deal(e, d * BTLU, T_ === 'normal' ? 'normal' : T_, { src: t, pen: 1 }); }
+  else if (a.decamo && e.cloaked) { e.cloaked = false; e.camo = false; }
+  if (e.dead) { btOnPop(t, a, e); return true; }
+  if (a.frz) btFreeze(t, a, e);
+  if (a.glue) btGlue(t, a, e);
+  if (a.burn) applyBurn(e, { dps: a.burn.dps * BTLU, t: a.burn.t }, t);
+  if (a.brittle) { e.btBrit = a.brittle.t; e.btBritAdd = a.brittle.add; }
+  if (a.stun && !big) applyStun(e, a.stun);
+  if (a.knock && (!big || a.knockMoab)) btKnock(e, (big ? (a.knockMoab || 0) : a.knock) * 4);
+  return true;
+}
+function btOnPop(t, a, e) {
+  if (a.shards && (e.frozenT > 0 || e.btFrzPop)) btShards(t, a.shards, e.x, e.y);
+  if (e.btMark > 0) G.credits += Math.round(e.reward || 1);
+}
+function btKnock(e, units) { if (e.dead || e.D.boss) return; e.d = Math.max(0, e.d - units * RSU * .25); const q = routePoint(e.route, e.d, e); e.x = q.x; e.y = q.y; }
+function btFreeze(t, a, e) {
+  const F = a.frz; if (!F) return; if (e.D.boss) return; if (e.D.big && !F.moab) { applySlow(e, .5, F.t); return; }
+  const coldImm = e.D.resist && e.D.resist.cryo && a.type !== 'normal'; if (coldImm && !F.all) return;
+  if (e.type === 'tungsten' && a.type === 'cold') return;
+  e.frozenT = Math.max(e.frozenT || 0, F.t * (e.type === 'ceramite' && !(t.tiers && Math.max(...t.tiers) >= 3) ? .5 : 1)); e.frzL = F.L || 1; e.btFrzPop = 1;
+  if (a.perma) { e.btPerma = a.perma; }
+  if (a.boom && a.boom.icicle && Math.random() < a.boom.icicle.chance) e.btIcicle = { t: 1.5, dmg: a.boom.icicle.dmg, pierce: a.boom.icicle.pierce, src: t.id };
+  hooks.fx('freeze', { x: e.x, y: e.y, r: e.r });
+}
+function btGlue(t, a, e) {
+  const g = a.glue, big = !!e.D.big;
+  if (big && !g.moabM && !a.dotMoab) return;
+  if (e.glue && e.glue.t > 0 && !a.refreeze && (e.glue.m <= g.m)) { e.glue.t = Math.max(e.glue.t, big ? (g.moabT || g.t) : g.t); return; }
+  e.glue = { m: big ? (g.moabM || 1) : g.m, t: big ? (g.moabT || g.t) : g.t, L: g.L || 3, dot: g.dot || 0, dotI: g.dotI || 2, dotT: g.dotI || 2, ceram: g.ceram || 0, moab: g.moab || 0, moabDot: g.moabDot || 0, src: t.id, puddle: g.puddle || null, popStun: g.popStun || null };
+  hooks.fx('btGlue', { x: e.x, y: e.y, e });
+}
+function btGlueAll(t, first) { for (const e of G.enemies) { if (e.dead || e.D.boss) continue; e.glue = { m: .5, t: 11, L: 5, dot: 0, dotI: 1, dotT: 1, src: t.id }; e.glueDmg = 11; } hooks.fx('btGlueAll', { t }); }
+function btShards(t, S, x, y) { for (let j = 0; j < S.n; j++) { const ang = j * 6.283 / S.n + Math.random() * .5; G.bshots.push({ id: nid(), src: t.id, a: { dmg: S.dmg, pierce: S.pierce, type: 'shatter', frozenOk: 1 }, x, y, ang, vx: Math.cos(ang) * 250 * RSU, vy: Math.sin(ang) * 250 * RSU, spd: 250 * RSU, life: .12, age: 0, pierce: S.pierce, r: 6, look: 'shard', hit: new Map(), fam: t.fam, z: 14, beh: 'straight' }); } }
+/* explosion: hits up to pierce machines in radius; frag / cluster / recursive children */
+function btBoom(t, B, x, y, depth) {
+  const R = B.r * RSU; let n = B.pierce;
+  const list = G.enemies.filter(e => !e.dead && Math.hypot(e.x - x, e.y - y) <= R + e.r * .5 && (btSees(t, e) || !e.cloaked)).sort((p, q) => Math.hypot(p.x - x, p.y - y) - Math.hypot(q.x - x, q.y - y));
+  const a = { dmg: B.dmg, type: B.type, b: B.b, frz: B.frz, stun: B.stun, knock: B.knock, knockMoab: B.knockMoab, burn: B.burn, perma: B.perma, decamo: B.decamo, brittle: B.brittle, shards: B.shards, refreeze: 1, boom: B, noMoab: B.noMoab };
+  for (const e of list) { if (n-- <= 0) break; if (B.knock && e.hp >= e.maxHp && !e.D.big) a.knock = 0; else a.knock = B.knock; btHit(t, a, e, 1); if (B.stunMoab && e.D.big && !e.dead) applyStun(e, B.stunMoab); }
+  hooks.fx('btBoom', { t, x, y, r: R, look: B.frz ? 'ice' : B.type === 'fire' ? 'fire' : 'boom', big: B.r >= 25 }); hooks.sfx(B.frz ? 'frost' : 'explosion');
+  if (depth > 1) return;
+  if (B.frags) for (let j = 0; j < B.frags.n; j++) { const ang = j * 6.283 / B.frags.n; G.bshots.push({ id: nid(), src: t.id, a: { dmg: B.frags.dmg, pierce: B.frags.pierce, type: B.frags.type, b: B.frags.b }, x, y, ang, vx: Math.cos(ang) * 260 * RSU, vy: Math.sin(ang) * 260 * RSU, spd: 260 * RSU, life: .12, age: 0, pierce: B.frags.pierce, r: 5, look: 'frag', hit: new Map(), fam: t.fam, z: 12, beh: 'straight' }); }
+  if (B.cluster) { const C = B.cluster; for (let j = 0; j < C.n; j++) { const ang = j * 6.283 / C.n, d = (B.r + 8) * RSU * .9; G.delayed.push({ t: .12 + j * .015, fn: () => btBoom(t, { r: C.r, dmg: C.dmg, pierce: C.pierce, type: C.type, b: B.b }, x + Math.cos(ang) * d, y + Math.sin(ang) * d, 2) }); } }
+  if (B.rec) { t.btRecN = (t.btRecN || 0) + 1; if (t.btRecN % B.rec.every === 0) for (let j = 0; j < 8; j++) { const ang = j * .785 + .39, d = (B.r + 26) * RSU * .8; G.delayed.push({ t: .32 + j * .02, fn: () => btBoom(t, { r: B.rec.r, dmg: B.rec.dmg, pierce: Math.ceil(B.rec.pierce / 8), type: 'explosion', b: B.b }, x + Math.cos(ang) * d, y + Math.sin(ang) * d, 2) }); } }
+}
+function btOrbit(t, a, dt) { t.btOrb = (t.btOrb || 0) + dt * 2.2; t.btOrbHit = t.btOrbHit || new Map(); const R = a.R * RSU;
+  for (let j = 0; j < a.n; j++) { const ang = t.btOrb + j * 6.283 / a.n, x = t.x + Math.cos(ang) * R, y = t.y + Math.sin(ang) * R * .92;
+    for (const e of G.enemies) { if (e.dead || Math.hypot(e.x - x, e.y - y) > e.r + 14) continue; const k = e.id * 4 + j, last = t.btOrbHit.get(k) || -9; if (G.time - last < a.rehit) continue; t.btOrbHit.set(k, G.time); btHit(t, a, e, 1); } }
+  if (t.btOrbHit.size > 600) t.btOrbHit.clear(); }
+/* free projectiles */
+function btShotsStep(dt) {
+  const minX = -20, maxX = W + 20, minY = -20, maxY = H + 20;
+  for (const sh of G.bshots) {
+    if (sh.done) continue; sh.age += dt; const t = towerById(sh.src); const a = sh.a;
+    if (!t) { sh.done = true; continue; }
+    if (sh.beh === 'boomer') { const f = Math.min(1, sh.age / sh.T), th = f * 6.2832, D = sh.D, ca = Math.cos(sh.ang), sa = Math.sin(sh.ang), lx = D / 2 * (1 - Math.cos(th)), ly = sh.side * D * .42 * Math.sin(th);
+      sh.x = t.x + lx * ca - ly * sa; sh.y = t.y + lx * sa + ly * ca; if (f >= 1) sh.done = true; }
+    else if (sh.beh === 'kylie') { const f = Math.min(1, sh.age / sh.T), g = f < .5 ? f * 2 : 2 - f * 2; sh.x = sh.sx + Math.cos(sh.ang) * sh.D * g; sh.y = sh.sy + Math.sin(sh.ang) * sh.D * g; if (f >= 1) { sh.done = true; if (a.end) btBoom(t, a.end, sh.x + Math.cos(sh.ang) * sh.D, sh.y + Math.sin(sh.ang) * sh.D, 1); } }
+    else if (sh.beh === 'home') { const e = enemyById(sh.tgt) || btTargets(t, Object.assign({}, a, { camoHit: 1 }), 1, 9999)[0]; if (e) { sh.tgt = e.id; const want = Math.atan2(e.y - sh.y, e.x - sh.x); let da = want - sh.ang; while (da > Math.PI) da -= 6.283; while (da < -Math.PI) da += 6.283; sh.ang += Math.max(-5 * dt, Math.min(5 * dt, da)); }
+      sh.x += Math.cos(sh.ang) * sh.spd * dt; sh.y += Math.sin(sh.ang) * sh.spd * dt; sh.z = Math.max(20, sh.z - dt * 30);
+      if (e && Math.hypot(e.x - sh.x, e.y - sh.y) < e.r + 10) { btHit(t, a, e, 1); if (a.end) btBoom(t, a.end, e.x, e.y, 1); sh.done = true; continue; } }
+    else { sh.x += sh.vx * dt; sh.y += sh.vy * dt;
+      if (a.wall && (sh.x < minX + 30 || sh.x > maxX - 30 || sh.y < minY + 30 || sh.y > maxY - 30)) { if (sh.x < minX + 30 || sh.x > maxX - 30) sh.vx = -sh.vx; if (sh.y < minY + 30 || sh.y > maxY - 30) sh.vy = -sh.vy; sh.x = Math.max(minX + 31, Math.min(maxX - 31, sh.x)); sh.y = Math.max(minY + 31, Math.min(maxY - 31, sh.y)); sh.ang = Math.atan2(sh.vy, sh.vx); if (a.split && !sh.child) { btSplit(t, a, sh); sh.done = true; continue; } } }
+    if (sh.age >= sh.life && sh.beh !== 'boomer' && sh.beh !== 'kylie' && sh.beh !== 'home') { sh.done = true; btExpire(t, a, sh); continue; }
+    if (sh.beh === 'home') continue;
+    // collisions
+    for (const e of G.enemies) {
+      if (e.dead || sh.pierce <= 0) continue; const rr = sh.r + e.r * .9; if (Math.abs(e.x - sh.x) > rr || Math.abs(e.y - sh.y) > rr) continue; if (Math.hypot(e.x - sh.x, e.y - sh.y) > rr) continue;
+      if (!btSees(t, e)) continue; if (a.moabOnly && !e.D.big) continue; if (a.noMoab && e.D.big && !a.dotMoab) continue;
+      const last = sh.hit.get(e.id); if (last != null && (!a.rehit || sh.age - last < a.rehit)) continue;
+      if (a.maxHits && (sh.hitN = sh.hitN || {}, (sh.hitN[e.id] = (sh.hitN[e.id] || 0) + 1) > a.maxHits)) continue;
+      sh.hit.set(e.id, sh.age);
+      if (a.boom) { sh.done = true; btBoom(t, a.boom, sh.x, sh.y, 1); if (a.splat) btSplat(t, a, sh.x, sh.y); break; }
+      const crit = sh.crit || 1; btHit(t, a, e, crit, sh); if (a.press && e.D.big) btKnock(e, a.press * .4);
+      if (a.splat) { btSplat(t, a, e.x, e.y); sh.pierce = 0; }
+      if (!a.rehit || !a.maxHits) sh.pierce--; else if (sh.hitN[e.id] === 1) sh.pierce--;
+      if (sh.beh === 'bounce' && sh.pierce > 0) { let best = null, bd = a.bounce.range * RSU; for (const o of G.enemies) { if (o.dead || sh.hit.has(o.id) || !btSees(t, o)) continue; const d = Math.hypot(o.x - sh.x, o.y - sh.y); if (d < bd) { bd = d; best = o; } } if (best) { sh.ang = Math.atan2(best.y - sh.y, best.x - sh.x); sh.vx = Math.cos(sh.ang) * sh.spd; sh.vy = Math.sin(sh.ang) * sh.spd; sh.age = Math.min(sh.age, sh.life * .5); } }
+      if (a.split && !sh.child && sh.pierce <= (a.pierce / 2) && !sh.splitDone) { sh.splitDone = 1; btSplit(t, a, sh); }
+      if (sh.pierce <= 0) { sh.done = true; break; }
+    }
+  }
+  G.bshots = G.bshots.filter(s => !s.done);
+}
+function btExpire(t, a, sh) { if (a.boom) btBoom(t, a.boom, sh.x, sh.y, 1); if (a.split && sh.child === 1 && a.split.again) btSplit(t, a, sh, 2); }
+function btSplit(t, a, sh, gen) { const S = a.split; for (let j = 0; j < S.n; j++) { const ang = sh.ang + j * 6.283 / S.n, sp = sh.spd * .9; G.bshots.push(Object.assign({}, sh, { id: nid(), sx: sh.x, sy: sh.y, ang, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, spd: sp, age: 0, life: S.life, pierce: S.pierce, r: sh.r * .75, hit: new Map(), child: gen || 1, done: false, look: 'jugg', a: Object.assign({}, a, { knock: 0, wall: gen === 2 ? 0 : 1, split: gen === 2 ? null : a.split }) })); } }
+function btSplat(t, a, x, y) { const S = a.splat; let n = S.pierce; for (const e of G.enemies) { if (n <= 0) break; if (e.dead || Math.hypot(e.x - x, e.y - y) > S.r * RSU) continue; if (a.noMoab && e.D.big && !a.dotMoab) continue; btGlue(t, a, e); n--; } hooks.fx('btSplat', { x, y, r: S.r * RSU }); }
+/* per-machine status: goo, brittle, marks, icicles, permafrost */
+function btEnemyTick(e, dt) {
+  if (e.btBrit > 0) e.btBrit -= dt; if (e.btMark > 0) e.btMark -= dt; if (e.glueDmg > 0) e.glueDmg -= dt;
+  const g = e.glue; if (g) { g.t -= dt; if (g.t <= 0) { e.glue = null; } else if (g.dot || g.moabDot) { g.dotT -= dt; if (g.dotT <= 0) { g.dotT += g.dotI; const t = towerById(g.src); const d = (g.dot || 0) + (e.type === 'ceramite' ? g.ceram || 0 : 0) + (e.D.big ? (g.moab || 0) : 0) + (e.D.big && g.moabDot ? g.moabDot * g.dotI : 0); if (d > 0) deal(e, d * BTLU, 'normal', { src: t || null, proc: true }); } } }
+  if (e.btIcicle) { e.btIcicle.t -= dt; if (e.btIcicle.t <= 0 || !(e.frozenT > 0)) e.btIcicle = null; else { const I = e.btIcicle, t = towerById(I.src); if (t) for (const o of G.enemies) if (o !== e && !o.dead && Math.hypot(o.x - e.x, o.y - e.y) < e.r + o.r) { if ((o.icT || 0) > G.time) continue; o.icT = G.time + .2; btHit(t, { dmg: I.dmg, type: 'shatter', frozenOk: 1 }, o, 1); } } }
+  if (e.btPerma && !(e.frozenT > 0)) applySlow(e, e.btPerma, .5);
+}
+function btInherit(p, c) { if (p.frzL > 1 && p.frozenT > 0) { c.frozenT = p.frozenT; c.frzL = p.frzL - 1; } if (p.glue && (p.glue.L > 1)) c.glue = Object.assign({}, p.glue, { L: p.glue.L - 1 }); if (p.btPerma) c.btPerma = p.btPerma; if (p.btMark > 0) c.btMark = p.btMark; if (p.glueDmg > 0) c.glueDmg = p.glueDmg; }
+function btOnKill(e, src) { const g = e.glue; if (g && g.puddle) G.zones.push({ id: nid(), x: e.x, y: e.y, r: 22, dps: g.puddle.dmg * BTLU * .9, t: g.puddle.t, T: g.puddle.t, melt: 0, src: g.src, fam: 'acid' });
+  if (g && g.popStun) { let n = g.popStun.pierce; for (const o of G.enemies) { if (n <= 0) break; if (o === e || o.dead || Math.hypot(o.x - e.x, o.y - e.y) > g.popStun.r * RSU) continue; applyStun(o, o.D.big ? .25 : g.popStun.t); n--; } hooks.fx('btSplat', { x: e.x, y: e.y, r: g.popStun.r * RSU }); }
+  if (e.btMark > 0) G.credits += Math.round(e.reward || 1); }
+/* tower abilities */
+function btCast(t) {
+  const A = t.s.abil; if (!A) return 'No ability'; if (t.ultT > 0) return 'Recharging: ' + Math.ceil(t.ultT) + 's';
+  if (A.fx === 'fan') { const list = G.towers.filter(o => o.fam === 'dart' && !(o.btFanT > 0) && Math.hypot(o.x - t.x, o.y - t.y) < 400).sort((p, q) => Math.hypot(p.x - t.x, p.y - t.y) - Math.hypot(q.x - t.x, q.y - t.y)).slice(0, A.n); if (!list.includes(t)) list.unshift(t); list.forEach(o => { o.btFanT = A.dur; o.btFanPl = !!A.plasma; hooks.fx('btFan', { t: o, x: o.x, y: o.y }); }); }
+  else if (A.fx === 'turbo') { t.btTurboT = A.dur; t.btTurboR = A.rate; t.btTurboD = A.dmg; }
+  else if (A.fx === 'assassin') { const tg = G.enemies.filter(e => !e.dead && e.D.big).sort((p, q) => q.hp - p.hp)[0] || G.enemies.filter(e => !e.dead).sort((p, q) => q.hp - p.hp)[0]; if (!tg) return 'No targets'; G.bshots.push({ id: nid(), src: t.id, a: { dmg: A.dmg, type: 'normal', end: { r: 18, dmg: 2, pierce: 20, type: 'explosion' } }, x: t.x, y: t.y, vx: 0, vy: 0, ang: -1.57, life: 6, pierce: 1, r: 8, look: 'assassin', beh: 'home', tgt: tg.id, hit: new Map(), spd: 700, fam: t.fam, z: 40 }); }
+  else if (A.fx === 'maelstrom') { t.btMael = A.dur; t.btMaelD = A; }
+  else if (A.fx === 'snowstorm') { for (const e of G.enemies) { if (e.dead || e.D.boss) continue; if (e.D.big && !A.moab) { applySlow(e, .5, A.t); continue; } e.frozenT = Math.max(e.frozenT || 0, e.D.big ? A.t * .4 : A.t); e.frzL = 8; } if (A.boost) t.btBoostT = A.t; hooks.fx('btSnow', { t }); }
+  else if (A.fx === 'gluestrike') btGlueAll(t, true);
+  else if (A.fx === 'gluestorm') { t.btStorm = A.dur; t.btStormT = 0; }
+  else return 'No ability';
+  t.ultT = A.cd; t.ultMax = A.cd; t.casts = (t.casts || 0) + 1; hooks.fx('ultCast', { x: t.x, y: t.y, col: A.col || '#ffd23f', name: A.name, t, tpl: A.fx, lesser: true }); hooks.sfx('special');
+  return true;
+}
+function btBuyTier(t, p) { const D = BTD[t.fam], T = t.tiers, nx = T[p] + 1, U = D.paths[p][nx - 1]; T[p] = nx; btSync(t); refreshTower(t); return U; }
+function btTierCost(t, p) { const D = BTD[t.fam], nx = (t.tiers || [0, 0, 0])[p] + 1; if (nx > 5) return 0; return round5(D.paths[p][nx - 1].cost * priceMul()); }
+function btTierInfo(t, p, n) { const U = BTD[t.fam].paths[p][n - 1]; return U ? { name: U.name, desc: U.desc } : { name: '', desc: '' }; }
+function btBlitz() { for (const t of G.towers) if (t.s && t.s.blitz && !((t.btBlitzT || 0) > G.time)) { t.btBlitzT = G.time + 30; for (const e of G.enemies) if (!e.dead && !e.D.boss) deal(e, 1000 * BTLU, 'normal', { src: t }); hooks.fx('btBlitz', { t }); hooks.toast('💣 Bomb Blitz!', 'good'); return true; } return false; }
+
 function updateTower(t, dt) {
   G.curT = t;
   sigTick(t, dt);
@@ -4359,6 +4784,7 @@ function updateTower(t, dt) {
   const s = t.s;
   t.recoil = Math.max(0, t.recoil - dt * 5);
   if (t.disabledT > 0) { t.disabledT -= dt; t.beams = []; t.lines = []; t.spin = Math.max(0, t.spin - dt); return; }
+  if (s.bt) { if (t.ultT > 0) t.ultT -= dt; btUpdate(t, dt); return; }
   if (s.ksOverheat) { t.ohC = (t.ohC || 0) + dt; if (t.ohC >= 12) { t.ohC = 0; t.disabledT = 3; t.overheated = true; hooks.fx('overheat', { x: t.x, y: t.y }); return; } }
   const rateM = rateOf(t);
   t.cd = Math.max(-.05, t.cd - dt * rateM);
@@ -4656,7 +5082,7 @@ function effSpeed(e) {
   if (e.stuckT > 0 && !e.dead) return e.spd;
   if (G.event && G.event.k === 'overdrive' && !e.dead && !(e.stunT > 0 || e.frozenT > 0 || e.heroHold > 0 || (e.blockedBy && !e.air))) return effSpeed0(e) * 1.25;
   if (e.dead || e.stunT > 0 || e.frozenT > 0 || (e.blockedBy && !e.air) || e.heroHold > 0 || (e.holdT > 0 && !e.air)) return 0;
-  return (e.mom || 1) * (e.zSpd || 1) * e.spd * (e.slowT > 0 ? e.slowM : 1) * (e.odT > 0 ? 1.4 : 1) * (e.burrowT > 0 ? e.D.burrow.spd : 1) * (e.D.enrage && e.hp < e.maxHp * e.D.enrage.at ? e.D.enrage.spd : 1) * (e.warT > 0 ? 1.25 : 1) * (e.reactT > 0 ? e.D.reactive.mul : 1) * (e.rageT > 0 ? 1.4 : 1);
+  return (e.mom || 1) * (e.zSpd || 1) * e.spd * (e.slowT > 0 ? e.slowM : 1) * (e.glue && e.glue.t > 0 ? e.glue.m : 1) * (e.odT > 0 ? 1.4 : 1) * (e.burrowT > 0 ? e.D.burrow.spd : 1) * (e.D.enrage && e.hp < e.maxHp * e.D.enrage.at ? e.D.enrage.spd : 1) * (e.warT > 0 ? 1.25 : 1) * (e.reactT > 0 ? e.D.reactive.mul : 1) * (e.rageT > 0 ? 1.4 : 1);
 }
 function gravityPulse(t, s, x, y, sing) {
   const R = s.pulseR;
@@ -4809,6 +5235,7 @@ function updateEnemies(dt) {
     sigDecay(e, dt);
     if (e.regrow && e.anc && e.anc.length && !D.big) { e.regT -= dt; if (e.regT <= 0) { const up = e.anc.pop(), U = ENEMY[up]; if (U && !U.big) { const f = e.maxHp / (D.hp * DATA.LU || 1); e.type = up; e.D = U; e.hp = e.maxHp = U.hp * DATA.LU * f; e.spd = e.spd / D.spd * U.spd; e.r = U.r; e.leak = Math.ceil(U.leak * (G.diff.leak || 1)); hooks.fx('regrow', { x: e.x, y: e.y }); } e.regT = 2.6; } }
     if (e.frozenT > 0) e.frozenT -= dt;
+    btEnemyTick(e, dt);
     e.fz = Math.max(0, e.fz - dt * 12);
     if (e.meltT > 0) e.meltT -= dt; else e.melt = 0;
     if (e.odT > 0) e.odT -= dt;
@@ -4873,7 +5300,7 @@ function updateEnemies(dt) {
     if (v > 0) { let da = p.ang - e.ang; while (da > Math.PI) da -= 6.283; while (da < -Math.PI) da += 6.283; e.ang += da * Math.min(1, dt * 8); }
     e.anim = (e.anim || 0) + v * dt;
     if (e.d >= e.route.len) {
-      e.dead = true; e.leaked = true; G.waveAlive[e.wave]--;
+      e.dead = true; e.leaked = true; G.waveAlive[e.wave]--; btBlitz();
       if (e.D.golden) { hooks.toast('The Golden Machine got away...', 'warn'); hooks.fx('goldEscape', { x: e.x, y: e.y }); continue; }
       if (G.leakShield > 0) { G.leakShield--; hooks.toast('Reactor Shield blocked a leak (' + G.leakShield + ' left)', 'good'); hooks.fx('shieldBlock', { x: REACTOR.x, y: REACTOR.y }); } else { G.integrity = Math.max(0, G.integrity - e.leak); G.stats.leaks += e.leak; }
       hooks.toast('Reactor hit! -' + e.leak + ' integrity', 'bad'); hooks.sfx('leak'); hooks.fx('leak', { x: REACTOR.x, y: REACTOR.y, n: e.leak });
@@ -5390,7 +5817,7 @@ function step(dt) {
   G.zones.forEach(z => z.t -= dt); G.zones = G.zones.filter(z => z.t > 0);
   G.fields.forEach(z => z.t -= dt); G.fields = G.fields.filter(z => z.t > 0);
   updateMineEntities(dt);
-  updateProjectiles(dt);
+  updateProjectiles(dt); if (!G.bshots) G.bshots = []; btShotsStep(dt);
   G.enemies = G.enemies.filter(e => !e.dead);
   countWaves();
   if (G.integrity <= 0) { G.state = 'lost'; hooks.sfx('lose'); hooks.fx('end', { won: false }); }
@@ -6740,6 +7167,13 @@ GI.spark = (c, o) => { spark(c, 0, 0, .8, '#fff6b0'); spark(c, .55, .5, .25, o.c
 
 /* which picture each upgrade gets: 5 per path. "2" = more of it, "*" = powered-up, "@#hex" = colour */
 const ICONS = {
+  dart: [['dart', 'dart2', 'mine@#8a929e', 'mine@#3a3f4a', 'mine2@#c83a2a*'], ['clock', 'clock2', 'fork', 'swarm@#5ab8ff', 'swarm@#ff6ad8*'], ['scope', 'eye', 'lance@#7ae84a', 'target', 'target2*']],
+  boomer: [['boomerang', 'boomerang2', 'saw', 'saw2', 'saw2*'], ['chevron', 'chevron2', 'fist', 'bolt@#ffb03a', 'infinity*'], ['bounce', 'flame@#ff5a2a', 'lance@#d8a86a', 'hammer', 'crown*']],
+  bomb: [['bomb', 'bomb2', 'burst', 'quake', 'rock*'], ['clock', 'missile', 'missile@#ff3a2a', 'target@#ff3a2a', 'skull*'], ['scope', 'shell', 'burst@#b86aff', 'chain', 'comet*']],
+  tack: [['clock', 'clock2', 'ember', 'ring@#ff7a2a', 'sun*'], ['rod', 'rod2', 'saw@#c8d4e4', 'tornado', 'tornado2*'], ['dart', 'dart2', 'burst@#ffd23f', 'gear', 'grid*']],
+  ice: [['snow', 'thermo@#5ab8ff', 'crystal', 'crystal2', 'prism@#bff6ff*'], ['clock@#5ab8ff', 'snow2', 'cloud@#bff6ff', 'tornado@#bff6ff', 'snow2*'], ['target@#5ac8ff', 'rewind@#5ac8ff', 'cannon@#bff6ff', 'hail', 'lance@#bff6ff*']],
+  glue: [['drop@#d8f03a', 'flask@#7ae84a', 'virus@#7ae84a', 'nanite@#7ae84a', 'skull@#7ae84a*'], ['drop2@#d8f03a', 'web@#d8f03a', 'nozzle@#d8f03a', 'missile@#d8f03a', 'cloud@#d8f03a*'], ['clock@#d8f03a', 'lock@#d8f03a', 'honey', 'trap', 'crown@#ffcf3a*']],
+  gunner: [['eye@#ffb03a', 'target@#ffb03a', 'cannon@#ffb03a', 'bullet2', 'sun*'], ['eye', 'scope', 'lance@#ffe8a0', 'flag@#ff3a2a', 'star*'], ['wing', 'chevron@#c8743a', 'burst@#ff7a2a', 'skull@#ff3a2a', 'ghost*']],
   ballistic: [['bullet', 'barrel', 'rail', 'coil', 'rail2*'], ['belt', 'drum', 'gatling', 'gatling2', 'gatling*'], ['shell', 'burst', 'flak', 'flak2', 'shell2*']],
   energy: [['lens', 'lens2', 'prism', 'prism2', 'sun'], ['battery', 'coil', 'bolt', 'bolt2', 'cloud*'], ['orb@#ff6ad8', 'dome@#ff6ad8', 'furnace', 'sun2', 'star*']],
   missile: [['missile', 'scope', 'cannon', 'missile2', 'bomb*'], ['clock', 'eye@#ff4a4a', 'swarm', 'swarm2', 'swarm2*'], ['bolt@#5ad8ff', 'pulse', 'missile@#5ad8ff', 'chip*', 'pulse2*']],
@@ -6989,7 +7423,7 @@ A.drawTower = function (c, t, a, now) {
 A.SPR = { SW, SH, OX, OY, SC }; A.ANIM = ANIM;
 
 /* ---------- path colors & ULTRA looks ---------- */
-const pathCol = (fam, b) => { const U = IS.ULTRA && b != null ? IS.ULTRA[fam + ':' + IS.FAM[fam].branches[b].key] : null; return U ? U.col : IS.FAM[fam].color; };
+const pathCol = (fam, b) => { const Bc = IS.FAM[fam] && b != null && IS.FAM[fam].branches[b]; if (Bc && Bc.col) return Bc.col; const U = IS.ULTRA && b != null ? IS.ULTRA[fam + ':' + IS.FAM[fam].branches[b].key] : null; return U ? U.col : IS.FAM[fam].color; };
 A.pathCol = pathCol;
 const MAT = {
   gold: ['#ffc83a', .62], chrome: ['#e2ebf5', .55], crimson: ['#ff3a4a', .55], sun: ['#ffd84a', .5], crystal: ['#7af0ff', .55], royal: ['#b44aff', .55],
@@ -8609,6 +9043,247 @@ function hardware(tw, L, R) {
 /* ---------- Ultra material: tint every part, light the accents ---------- */
 function ultra(parts, U) { const M = (A.MAT || {})[U && U.mat] || ['#ffcf3a', .6]; return parts.map(q => Object.assign({}, q, { c: q.e ? q.c : mix(q.c.startsWith('#') ? q.c : '#888888', M[0], M[1] * .7), sp: Math.max(q.sp || .35, .8), sh: 70 })); }
 
+/* ---------------- BTD6-STYLE PRIMARY TOWERS (V3): one silhouette per path, tiers 3-5 grow it ---------------- */
+const bspikes4 = (r, p, c, n) => { const o = [ball(r, p, c, { sp: .8, sh: 60 })], L = r * .75, K = n || 8;
+  for (let i = 0; i < K; i++) { const a = i / K * TAU; o.push(cone(r * .3, L, [p[0] - Math.sin(a) * r * .85, p[1] + Math.cos(a) * r * .85, p[2]], '#d8dee8', { r: [0, 0, a], sp: 1, sh: 70 })); }
+  for (const a of [PI / 2, -PI / 2, PI * .25, -PI * .25, PI * .75, -PI * .75]) o.push(cone(r * .3, L, [p[0], p[1] + Math.cos(a) * r * .85, p[2] + Math.sin(a) * r * .85], '#d8dee8', { r: [a, 0, 0], sp: 1, sh: 70 }));
+  return o; };
+const bglaive4 = (R, p, c, rot, teeth) => { const o = [P({ g: 'torus', a: [R, R * .16, 28, 6] }, p, c, Object.assign({ r: rot || [0, 0, 0], sp: 1, sh: 80 }))]; const n = teeth || 6;
+  for (let i = 0; i < n; i++) { const a = i / n * TAU; o.push(fin([[0, 0], [R * .5, R * .12], [R * .55, -R * .1], [0, -R * .2]], .5, [p[0] + Math.cos(a) * R, p[1], p[2] + Math.sin(a) * R], WHITE, { r: [PI / 2, -a - PI / 2, 0], sp: 1, sh: 80 })); }
+  o.push(ball(R * .28, p, c, glowC(c, .8))); return o; };
+const barm4 = (p, len, c, up) => [ball(2.2, p, '#3a3f4a', { sp: .6 }), tube4(1.5, len, p, c, { sp: .7 }, up || 0), ball(1.7, [p[0] + Math.cos(up || 0) * len, p[1] + Math.sin(up || 0) * len, p[2]], '#3a3f4a', { sp: .6 })];
+const bvisor4 = (x, y, w, c) => [box(1.4, 2.6, w + 1.4, [x, y, 0], '#1e222c', { sp: .9 }, .5), box(.7, 1.2, w, [x + .6, y, 0], c, Object.assign({ noOutline: true }, glowC(c, 1)))];
+const bhead4 = (y, c, w, h) => [box(12, h || 8, w || 11, [-1, y + (h || 8) / 2, 0], c, { sp: .5 }), P({ g: 'dome', a: [24], s: [5.6, 3.2, 5.2] }, [-2, y + (h || 8), 0], sh(c, .15), { sp: .6 })];
+const btankV = (r, h, p, fluid, gold) => [cyl(r, h, p, '#e8fff0', glass(fluid)), cyl(r * .78, h * .8, [p[0], p[1] + h * .08, p[2]], fluid, Object.assign({ noOutline: true }, glowC(fluid, .55))), ring(r + .1, .5, [p[0], p[1] + h, p[2]], gold ? GOLD : '#3a3f4a', { sp: .8 }), ring(r + .1, .5, [p[0], p[1], p[2]], gold ? GOLD : '#3a3f4a', { sp: .8 })];
+Object.assign(CAT4, { dart: 'primary', boomer: 'primary', bomb: 'primary', tack: 'primary', ice: 'primary', glue: 'primary', gunner: 'primary' });
+
+/* ---- SPIKE SENTRY (Dart) ---- */
+F4.dart = { rot: () => true, build(T, th) { return build4('dart', T, th, { hull: '#3a6ab8',
+  base(x) { const { y, T } = x, o = bhead4(y, '#3a6ab8'), bl = 12 + T[0] * 2;
+    o.push(...bvisor4(5.2, y + 5.4, 8, '#7ff4ff'), tube4(2.4, 4, [5, y + 3.4, 0], '#2a2e38'), tube4(1.3, bl, [8, y + 3.4, 0], LIGHT, { sp: .9, sh: 60 }), cone(1.2, 3.4, [8 + bl, y + 3.4, 0], '#ffd23f', { r: [0, 0, -PI / 2], sp: 1 }));
+    for (const z of [-3.6, 3.6]) o.push(fin([[0, 0], [-3, 2.4], [-4, 2.4], [-2.4, 0]], .5, [10, y + 3.4, z], '#5aa8ff', { r: [z > 0 ? 0 : PI, 0, 0] }));
+    return { parts: o, slots: { top: [-2, y + 11.4, 0], side: [-1, y + 3, 7], back: [-8, y + 5, 0], guns: [[11 + bl, y + 3.4, 0]] } }; },
+  main: [
+    (n, x) => { const { y, C, gold } = x, o = [], br = n >= 5 ? 5.2 : n >= 4 ? 4.4 : 3.4; // SPIKE LAUNCHER: a catapult arm cradling a spiked orb
+      o.push(box(14, 6, 12, [-3, y + 3, 0], n >= 4 ? '#2a3550' : '#3a6ab8', { sp: .5 }), ...bvisor4(4.2, y + 3.5, 9, n >= 5 ? '#ff5a3a' : '#7ff4ff'));
+      for (const z of [-5, 5]) o.push(box(3, 9, 2, [-3, y + 9, z], STEEL, { sp: .8 }, .5), cyl(1.4, 3, [-3, y + 12.5, z - (z > 0 ? 1.5 : -1.5)], '#2a2e38', { r: [PI / 2, 0, 0] }));
+      o.push(box(17, 2.2, 3, [1, y + 15, 0], '#5a606c', { r: [0, 0, .35], sp: .7 }, .6), P({ g: 'dome', a: [20], s: [br + 1, br * .6, br + 1] }, [9, y + 18 - br * .5, 0], '#2a2e38', { sp: .6 }));
+      o.push(...bspikes4(br, [9.4, y + 18 + br * .3, 0], n >= 5 ? '#c83a2a' : n >= 4 ? '#3a3f4a' : '#8a929e', n >= 4 ? 10 : 8));
+      if (n >= 4) for (const z of [-7, 7]) o.push(...tank4(2, 6, [-8, y, z], '#5a606c'));
+      if (n >= 5) o.push(ring(br + 2.4, .8, [9.4, y + 18 + br * .3, 0], GOLD, Object.assign({ r: [PI / 2, 0, 0], sp: 1 })), ring(br + 2.4, .6, [9.4, y + 18 + br * .3, 0], C[0], Object.assign({ r: [0, 0, 0] }, glowC(C[0], .8))), box(14, 1, 12, [-3, y + 6.4, 0], GOLD, { sp: 1 }, .4));
+      return { parts: o, slots: { top: [-8, y + 8, 0], side: [-3, y + 2, 8], back: [-11, y + 4, 0], guns: [[9.4 + br, y + 18, 0]] } }; },
+    (n, x) => { const { y, C, gold } = x, o = bhead4(y, gold ? '#5a3a7a' : '#3a6ab8', 13), nb = 3, sp = .26; // TRI-BARREL: three fanned launchers, heat fins
+      o.push(...bvisor4(5.2, y + 5.4, 10, n >= 5 ? '#ff6ad8' : '#7ff4ff'));
+      for (let i = 0; i < nb; i++) { const a = (i - 1) * sp, len = 15 + (n >= 4 ? 3 : 0), c = Math.cos(a), s = Math.sin(a), px = 5, pz = (i - 1) * 3;
+        o.push(P(lathe([[1.4, 0], [1.4, len]], 16), [px, y + 3.6, pz], n >= 5 ? '#ffd0f4' : LIGHT, { r: [0, -a, -PI / 2], sp: .9, sh: 60 }), cone(1.3, 3, [px + c * len, y + 3.6, pz + s * len], n >= 5 ? '#ff6ad8' : '#ffd23f', { r: [0, -a, -PI / 2], sp: 1 }));
+        if (n >= 5) o.push(P({ g: 'torus', a: [1.9, .5, 16, 6] }, [px + c * len * .6, y + 3.6, pz + s * len * .6], '#ff6ad8', Object.assign({ r: [0, -a, PI / 2], noOutline: true }, glowC('#ff6ad8', 1)))); }
+      if (n >= 4) for (let k = 0; k < 4; k++) o.push(box(1, 6, 10, [-6 - k * 2, y + 10, 0], n >= 5 ? '#ff6ad8' : STEEL, n >= 5 ? glowC('#ff6ad8', .5) : { sp: .8 }, .3));
+      if (n >= 5) o.push(ball(2.6, [-4, y + 15, 0], '#ff6ad8', glowC('#ff6ad8', 1)), ring(3.6, .5, [-4, y + 15, 0], GOLD, { r: [.4, 0, .3], sp: 1 }));
+      return { parts: o, slots: { top: [-2, y + 12, 0], side: [-1, y + 3, 8], back: [-10, y + 5, 0], guns: [[22, y + 3.6, 0]] } }; },
+    (n, x) => { const { y, C, gold } = x, o = bhead4(y, gold ? '#6a5a3a' : '#2a3a5a', 11), span = 10 + n * 2.4, rail = 18 + n * 3; // RAIL CROSSBOW: bow limbs and a long rail
+      o.push(...bvisor4(5.2, y + 5.4, 8, C[2]), box(rail, 1.8, 2.2, [3 + rail / 2, y + 4, 0], gold ? GOLD : STEEL, { sp: .9, sh: 70 }, .4), box(rail - 4, .6, 1, [4 + rail / 2, y + 5.1, 0], C[2], Object.assign({ noOutline: true }, glowC(C[2], 1))));
+      for (const s of [-1, 1]) { o.push(fin([[0, 0], [-3, span * .55], [-7, span], [-6, span + 1.2], [-1.4, span * .55], [1.4, 0]], 1.2, [10, y + 3.4, 0], gold ? GOLD : '#3a3f4a', { r: [s > 0 ? -PI / 2 : PI / 2, 0, 0], sp: .8 })); o.push(box(.6, .6, span, [2, y + 4, s * span / 2], '#c8f7ff', { noOutline: true, e: .6, ec: C[2] }, .2)); }
+      o.push(cone(1, 4, [3 + rail, y + 4, 0], C[2], Object.assign({ r: [0, 0, -PI / 2] }, glowC(C[2], .9))));
+      if (n >= 4) o.push(...scope4([0, y + 10.5, 0], 9, 1.5, '#ff4a3a'));
+      if (n >= 5) o.push(box(10, 1, 11, [-1, y + 1, 0], GOLD, { sp: 1 }, .4), ball(1.6, [-7, y + 9, 0], C[2], glowC(C[2], 1)));
+      return { parts: o, slots: { top: [-4, y + 11, 0], side: [-2, y + 2, 7], back: [-9, y + 5, 0], guns: [[7 + rail, y + 4, 0]] } }; }
+  ],
+  sec: [
+    (n, S) => [box(4, 2, 3, [S.guns[0][0] - 5, S.guns[0][1] + 1.6, 0], '#5aa8ff', { sp: .6 }, .4)].concat(n >= 2 ? [box(4, 2, 3, [S.guns[0][0] - 10, S.guns[0][1] + 1.6, 0], '#5aa8ff', { sp: .6 }, .4)] : []),
+    (n, S) => [box(5, 4, 3, [S.side[0], S.side[1] + 2, S.side[2]], '#e8a83a', { sp: .6 }, .6)].concat(n >= 2 ? [ring(1.4, .5, [S.side[0] + 3, S.side[1] + 3, S.side[2]], '#ffd23f', glowC('#ffd23f', .9))] : []),
+    (n, S, x) => [cyl(.6, 2.4, S.top, '#3a3f4a'), ...scope4([S.top[0], S.top[1] + 3.4, S.top[2]], 6 + n * 2, 1.1, x.C[2])]
+  ] }); } };
+
+/* ---- ARC THROWER (Boomerang) ---- */
+F4.boomer = { rot: () => true, build(T, th) { return build4('boomer', T, th, { hull: '#b8862a',
+  base(x) { const { y } = x, o = bhead4(y, '#b8862a', 11);
+    o.push(...bvisor4(5.2, y + 5.4, 8, '#ffd23f'), ...barm4([2, y + 4, 6], 7, STEEL, .5), fin([[0, 0], [4, 3], [9, 2], [12, -1], [8, 1], [3, 1.2]], 1, [7, y + 8.4, 6], '#ffe2a0', { sp: 1, sh: 70 }));
+    return { parts: o, slots: { top: [-2, y + 11.4, 0], side: [-1, y + 3, -7], back: [-8, y + 5, 0], guns: [[16, y + 9, 6]] } }; },
+  main: [
+    (n, x) => { const { y, C, gold } = x, o = bhead4(y, gold ? '#6a4a8a' : '#8a6a2a', 12), R = 4 + n * .6; // PLASMA GLAIVES: a spinning toothed disc held high
+      o.push(...bvisor4(5.2, y + 5.4, 9, C[0]), ...barm4([2, y + 6, 6], 6, STEEL, .9), ...bglaive4(R, [6, y + 13, 6], gold ? GOLD : '#c8d4e4', [0, 0, 0], n >= 4 ? 8 : 6));
+      if (n >= 4) o.push(...barm4([2, y + 6, -6], 6, STEEL, .9), ...bglaive4(R * .8, [6, y + 13, -6], '#c8d4e4', [0, 0, 0], 6));
+      if (n >= 5) for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + .5; o.push(...bglaive4(3.2, [Math.cos(a) * 15, y + 6, Math.sin(a) * 15], C[0], [0, 0, 0], 5)); }
+      return { parts: o, slots: { top: [-3, y + 11.4, 0], side: [-1, y + 3, -8], back: [-9, y + 5, 0], guns: [[6 + R, y + 13, 6]] } }; },
+    (n, x) => { const { y, C, gold } = x, o = bhead4(y, gold ? '#8a3a2a' : '#b8862a', 11), hot = n >= 4 ? '#ff7a2a' : C[1]; // BIONIC ARM: a heavy hydraulic throwing arm
+      o.push(...bvisor4(5.2, y + 5.4, 8, hot), ball(4, [0, y + 6, 8], '#3a3f4a', { sp: .7 }), tube4(2.6, 10, [0, y + 6, 8], n >= 5 ? GOLD : '#8a929e', { sp: .9, sh: 70 }, .45), tube4(1.2, 9, [0, y + 3, 9.6], '#c8d0dc', { sp: .9 }, .45));
+      o.push(ball(3, [9, y + 10.4, 8], '#3a3f4a', { sp: .7 }), tube4(2.2, 7, [9, y + 10.4, 8], n >= 5 ? GOLD : '#8a929e', { sp: .9 }, -.2));
+      for (let k = 0; k < 3; k++) o.push(ringX(2.8, .6, [2 + k * 3, y + 7 + k * 1.4, 8], hot, Object.assign({ noOutline: true }, glowC(hot, n >= 4 ? 1 : .5))));
+      o.push(fin([[0, 0], [4, 3], [9, 2], [12, -1], [8, 1], [3, 1.2]], 1, [15, y + 9, 8], n >= 4 ? '#ffb03a' : '#ffe2a0', n >= 4 ? glowC('#ffb03a', .7) : { sp: 1 }));
+      if (n >= 4) o.push(cyl(3, 7, [-8, y, -7], '#3a3f4a'), ball(2.6, [-8, y + 8, -7], hot, glowC(hot, 1)));
+      if (n >= 5) o.push(cyl(3, 7, [-8, y, 7], '#3a3f4a'), ball(2.6, [-8, y + 8, 7], hot, glowC(hot, 1)), box(12, 1, 12, [-1, y + 1, 0], GOLD, { sp: 1 }, .4));
+      return { parts: o, slots: { top: [-2, y + 11.4, 0], side: [-1, y + 3, -7], back: [-10, y + 5, 0], guns: [[27, y + 8, 8]] } }; },
+    (n, x) => { const { y, C, gold } = x, o = bhead4(y, gold ? '#5a2a2a' : '#6a4a2a', 12), L_ = 12 + n * 2, hot = n >= 5 ? '#ff5a2a' : C[2]; // KYLIE: a long straight blade on a launch rail
+      o.push(...bvisor4(5.2, y + 5.4, 9, hot), box(L_ + 4, 1.6, 4, [5 + L_ / 2, y + 3, 0], '#3a3f4a', { sp: .6 }, .4));
+      o.push(box(L_, 1.2, 3.4, [6 + L_ / 2, y + 4.6, 0], n >= 4 ? '#e8eef6' : '#d8a86a', { sp: 1, sh: 80 }, .2), box(L_ - 2, .5, 1, [6 + L_ / 2, y + 5.4, 0], hot, Object.assign({ noOutline: true }, glowC(hot, .9))));
+      if (n >= 4) for (const z of [-7.5, 7.5]) o.push(box(L_ * .8, 3.2, 2.4, [3 + L_ * .4, y + 7, z], '#5a606c', { sp: .7 }, .6), box(L_ * .7, .8, 2.6, [3 + L_ * .4, y + 8.8, z], hot, glowC(hot, .6)));
+      if (n >= 5) o.push(ball(3, [-6, y + 12, 0], '#ff7a2a', glowC('#ff5a2a', 1)), ring(4.2, .6, [-6, y + 12, 0], GOLD, { r: [.3, 0, .5], sp: 1 }));
+      return { parts: o, slots: { top: [-3, y + 11.4, 0], side: [-1, y + 3, -9], back: [-10, y + 5, 0], guns: [[6 + L_, y + 4.6, 0]] } }; }
+  ],
+  sec: [
+    (n, S) => [box(3, 3, 3, [S.top[0], S.top[1] + 1.5, S.top[2]], '#c8d4e4', { sp: .8 }, .6)].concat(n >= 2 ? [ring(2.4, .4, [S.top[0], S.top[1] + 3.4, S.top[2]], '#c8d4e4', { sp: 1 })] : []),
+    (n, S) => [ringX(2.4, .6, [S.side[0], S.side[1] + 2, S.side[2]], '#ffb03a', glowC('#ffb03a', .6))].concat(n >= 2 ? [ringX(2.4, .6, [S.side[0] + 3, S.side[1] + 2, S.side[2]], '#ffb03a', glowC('#ffb03a', .6))] : []),
+    (n, S) => [box(6, 1, 2, [S.back[0], S.back[1] + 2, 0], n >= 2 ? '#ff7a2a' : '#d8a86a', n >= 2 ? glowC('#ff7a2a', .7) : { sp: .8 }, .2)]
+  ] }); } };
+
+/* ---- BLAST CANNON (Bomb) ---- */
+F4.bomb = { rot: () => true, build(T, th) { return build4('bomb', T, th, { hull: '#4a4f5e',
+  base(x) { const { y } = x, o = [box(13, 8, 13, [-3, y + 4, 0], '#4a4f5e', { sp: .5 }), P(lathe([[4.4, 0], [4.8, 10], [5.6, 10], [5.6, 12], [4, 12]], 22), [2, y + 6, 0], '#2a2e38', { r: [0, 0, -PI / 2 + .12], sp: .6 }), ball(3.6, [13, y + 7.4, 0], '#1a1c22', { sp: .9 }), ...bvisor4(3.6, y + 3, 9, '#ff7a2a')];
+    return { parts: o, slots: { top: [-4, y + 8.4, 0], side: [-3, y + 2, 7.5], back: [-10, y + 4, 0], guns: [[15, y + 7.4, 0]] } }; },
+  main: [
+    (n, x) => { const { y, C, gold } = x, o = [], r = 5.6 + n * .7; // MEGA CHARGE: a fat short mortar with a giant shell
+      o.push(box(15, 9, 15, [-4, y + 4.5, 0], gold ? '#5a3a2a' : '#3a3f4a', { sp: .5 }), P(lathe([[r, 0], [r + .4, 12], [r + 1.6, 12], [r + 1.6, 14.6], [r - .8, 14.6]], 24), [0, y + 6, 0], '#22252c', { r: [0, 0, -PI / 2 + .2], sp: .6 }));
+      for (let k = 0; k < 3; k++) o.push(ringX(r + .7, .7, [3 + k * 4, y + 6.6 + k * .9, 0], gold ? GOLD : '#ffb03a', { r: [0, 0, PI / 2 + .2] }));
+      o.push(ball(r * .9, [14, y + 9, 0], '#1a1c22', { sp: 1, sh: 70 }), ...bvisor4(4.2, y + 3, 11, '#ff5a2a'));
+      if (n >= 4) for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; o.push(cone(.9, 3, [14 + Math.cos(a) * r * .8, y + 9 + Math.sin(a) * r * .8, 0], '#ffd23f', { r: [0, 0, a - PI / 2], sp: 1 })); }
+      if (n >= 5) { for (const z of [-8, 8]) o.push(box(6, 12, 2, [-5, y + 6, z], '#5a606c', { sp: .7 }, .5), cone(1.4, 4, [-5, y + 12, z], GOLD, { sp: 1 })); o.push(box(15, 1, 15, [-4, y + 1, 0], GOLD, { sp: 1 }, .4)); }
+      return { parts: o, slots: { top: [-6, y + 9.4, 0], side: [-4, y + 2, 8.5], back: [-12, y + 4, 0], guns: [[14 + r, y + 9, 0]] } }; },
+    (n, x) => { const { y, C, gold } = x, o = [box(14, 8, 14, [-4, y + 4, 0], gold ? '#5a2a2a' : '#4a4f5e', { sp: .5 }), ...bvisor4(3.2, y + 3, 10, '#ff3a2a')], rows = n >= 4 ? 2 : 1, cols = n >= 5 ? 3 : 2; // MISSILE POD
+      const pod = [8, 6 + rows * 4, 4 + cols * 4.4]; o.push(box(pod[0] + 6, pod[1], pod[2], [0, y + 6 + pod[1] / 2, 0], '#3a3f4a', { sp: .5 }, 1), box(1, pod[1] - 1, pod[2] - 1, [7.4, y + 6 + pod[1] / 2, 0], '#1a1c22', {}, .3));
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) o.push(...missile4([5, y + 8.4 + r * 4, (c - (cols - 1) / 2) * 4.4], 0, 9, 1.4, n >= 4 && r === 0 && c === 0 ? '#ff3a2a' : '#ffb03a'));
+      if (n >= 4) o.push(...dish4([-6, y + 6 + pod[1], 0], 4, WHITE, .4), ball(1, [-5, y + 10 + pod[1], 0], '#ff3a2a', glowC('#ff3a2a', 1)));
+      if (n >= 5) o.push(box(14, 1, 14, [-4, y + 1, 0], GOLD, { sp: 1 }, .4), ...missile4([-2, y + 11 + pod[1], 0], .25, 16, 2.4, GOLD));
+      return { parts: o, slots: { top: [-4, y + 8.4 + pod[1], 0], side: [-4, y + 2, 8], back: [-11, y + 4, 0], guns: [[14, y + 8.4, 0]] } }; },
+    (n, x) => { const { y, C, gold } = x, o = [box(13, 8, 13, [-4, y + 4, 0], gold ? '#3a2a5a' : '#4a4f5e', { sp: .5 }), ...bvisor4(3.2, y + 3, 9, C[2])], dr = 5 + n * .5; // CLUSTER DRUM: a revolving bomb drum
+      o.push(cyl(dr, 8, [-2, y + 7, 0], '#3a3f4a', { r: [0, 0, -PI / 2], sp: .6 }), P(lathe([[3.4, 0], [3.6, 10], [4.4, 10], [4.4, 11.4], [3, 11.4]], 20), [6, y + 7, 0], '#22252c', { r: [0, 0, -PI / 2], sp: .6 }));
+      const nb = n >= 4 ? 8 : 6; for (let i = 0; i < nb; i++) { const a = i / nb * TAU; o.push(ball(1.6, [2, y + 7 + Math.cos(a) * dr * .7, Math.sin(a) * dr * .7], i % 2 ? '#1a1c22' : C[2], { sp: .9 })); }
+      if (n >= 4) o.push(ringX(dr + .4, .7, [-2, y + 7, 0], C[2], glowC(C[2], .7)), ringX(dr + .4, .7, [5.6, y + 7, 0], C[2], glowC(C[2], .7)));
+      if (n >= 5) { for (const z of [-8, 8]) o.push(...tank4(2.2, 7, [-7, y, z], '#c83a2a')); o.push(box(13, 1, 13, [-4, y + 1, 0], GOLD, { sp: 1 }, .4), ball(2.4, [-6, y + 13, 0], '#ff5a2a', glowC('#ff5a2a', 1))); }
+      return { parts: o, slots: { top: [-6, y + 12, 0], side: [-4, y + 2, 8], back: [-11, y + 4, 0], guns: [[17.4, y + 7, 0]] } }; }
+  ],
+  sec: [
+    (n, S) => [ball(1.6 + n * .5, [S.top[0], S.top[1] + 1.6, S.top[2]], '#1a1c22', { sp: .9 })],
+    (n, S) => [box(5, 3, 3, [S.side[0], S.side[1] + 2, S.side[2]], '#ffb03a', { sp: .6 }, .5)].concat(n >= 2 ? [...missile4([S.side[0] - 2, S.side[1] + 4.4, S.side[2]], 0, 6, .9, '#ff3a2a')] : []),
+    (n, S) => [tube4(1, 4 + n * 2, [S.back[0], S.back[1] + 3, 0], '#5a606c', {}, .5)].concat(n >= 2 ? [ball(1.1, [S.back[0] - 1, S.back[1] + 1, 3], '#ffd23f'), ball(1.1, [S.back[0] - 1, S.back[1] + 1, -3], '#ffd23f')] : [])
+  ] }); } };
+
+/* ---- NAIL BURST (Tack) — fires all around, so the top never turns ---- */
+const bnozzles4 = (n, R, y, c, len, tip) => { const o = []; for (let i = 0; i < n; i++) { const a = i / n * TAU; o.push(P(lathe([[.9, 0], [.9, len], [1.3, len], [1.3, len + 1]], 10), [Math.cos(a) * R, y, Math.sin(a) * R], c, { r: [0, -a, -PI / 2], sp: .9, sh: 60 }));
+  if (tip) o.push(cone(.7, 1.6, [Math.cos(a) * (R + len + 1), y, Math.sin(a) * (R + len + 1)], tip, { r: [0, -a, -PI / 2], sp: 1 })); } return o; };
+F4.tack = { rot: () => false, build(T, th) { return build4('tack', T, th, { hull: '#c83a5a', k: 1.4,
+  base(x) { const { y } = x, o = [cyl(7, 7, [0, y, 0], '#c83a5a', { sp: .6 }), P({ g: 'dome', a: [24], s: [7, 3.6, 7] }, [0, y + 7, 0], '#e8607a', { sp: .7 }), ...bnozzles4(8, 6.4, y + 3.6, LIGHT, 2.4, '#ffd23f'), ball(1.8, [0, y + 10.6, 0], '#7ff4ff', glowC('#7ff4ff', 1))];
+    return { parts: o, slots: { top: [0, y + 11, 0], side: [0, y + 6, 8], back: [-5, y + 9, 0], guns: [] } }; },
+  main: [
+    (n, x) => { const { y, C, gold } = x, o = [], hot = n >= 5 ? '#ffe24a' : '#ff7a2a'; // THERMAL / PLASMA RING: a reactor drum with a ring of fire
+      o.push(cyl(7.4, 8, [0, y, 0], n >= 5 ? '#5a1a1a' : '#8a2a2a', { sp: .6 }), ...[2, 5].map(h => P({ g: 'torus', a: [7.6, .8, 26, 8] }, [0, y + h, 0], hot, Object.assign({ noOutline: true }, glowC(hot, .8)))));
+      if (n < 4) o.push(...bnozzles4(8, 6.8, y + 6.6, '#ff9a5a', 2.6, hot)); else o.push(P({ g: 'torus', a: [10 + n, 1.2, 36, 8] }, [0, y + 5, 0], hot, Object.assign({ noOutline: true, s: [1, .5, 1] }, glowC(hot, 1))));
+      o.push(P({ g: 'dome', a: [24], s: [6, 5, 6] }, [0, y + 8, 0], '#3a1a1a', { sp: .8 }), ball(2.6, [0, y + 12.4, 0], hot, glowC(hot, 1)));
+      if (n >= 5) { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; o.push(cone(1.4, 7, [Math.cos(a) * 4, y + 12, Math.sin(a) * 4], '#ff5a2a', Object.assign({ r: [Math.sin(a) * .4, 0, -Math.cos(a) * .4] }, glowC('#ff5a2a', .9)))); } o.push(ring(8, .8, [0, y + 8.2, 0], GOLD, { sp: 1 })); }
+      return { parts: o, slots: { top: [0, y + 15, 0], side: [0, y + 3, 9], back: [-6, y + 10, 0], guns: [] } }; },
+    (n, x) => { const { y, C, gold } = x, o = [cyl(6.6, 8, [0, y, 0], gold ? '#c8d4e4' : '#8a3a5a', { sp: .7 }), P({ g: 'dome', a: [24], s: [6.6, 3, 6.6] }, [0, y + 8, 0], '#5a606c', { sp: .8 })]; // BLADE BURST: wide shining blades fanned out
+      const nb = 8, R = 5.6, bl = 5 + n; for (let i = 0; i < nb; i++) { const a = i / nb * TAU + .2; o.push(fin([[0, 0], [bl, .9], [bl + 1.6, 0], [bl, -.9]], .5, [Math.cos(a) * R, y + 5, Math.sin(a) * R], gold ? '#ffffff' : '#c8d4e4', { r: [PI / 2, -a, 0], sp: 1.1, sh: 90 })); }
+      if (n >= 4) { o.push(P({ g: 'torus', a: [4.4, .9, 24, 8] }, [0, y + 10, 0], C[1], Object.assign({ noOutline: true }, glowC(C[1], .7)))); for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; o.push(fin([[0, 0], [6, .8], [7, 0], [6, -.8]], .4, [Math.cos(a) * 2, y + 12, Math.sin(a) * 2], WHITE, { r: [PI / 2, -a, 0], sp: 1.1 })); } }
+      if (n >= 5) o.push(ring(7.4, .8, [0, y + 8.2, 0], GOLD, { sp: 1 }), ball(1.8, [0, y + 13.4, 0], '#e8f0ff', glowC('#e8f0ff', 1)));
+      return { parts: o, slots: { top: [0, y + 13, 0], side: [0, y + 3, 8], back: [-6, y + 9, 0], guns: [] } }; },
+    (n, x) => { const { y, C, gold } = x, o = []; const rows = n >= 5 ? 3 : n >= 4 ? 2 : 2, per = n >= 5 ? 12 : 8; // NAIL SPRAYER / ZONE: stacked nozzle rings
+      o.push(cyl(7.6, 3 + rows * 3.4, [0, y, 0], gold ? '#6a2a4a' : '#c83a5a', { sp: .6 }));
+      for (let r = 0; r < rows; r++) o.push(...bnozzles4(per, 7.2, y + 2.4 + r * 3.4, r % 2 ? STEEL : LIGHT, 2.4, n >= 5 ? GOLD : '#ffd23f').map(q => r % 2 ? Object.assign({}, q, { p: [q.p[0] * Math.cos(.2) - q.p[2] * Math.sin(.2), q.p[1], q.p[0] * Math.sin(.2) + q.p[2] * Math.cos(.2)] }) : q));
+      const top = y + 3 + rows * 3.4; o.push(P({ g: 'dome', a: [24], s: [7.6, 3.4, 7.6] }, [0, top, 0], '#5a606c', { sp: .7 }));
+      if (n >= 4) for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + .4; o.push(tube4(.8, 6, [Math.cos(a) * 4, top + 1.6, Math.sin(a) * 4], '#3a3f4a', {}, PI / 2)); o.push(ball(.9, [Math.cos(a) * 4, top + 7.6, Math.sin(a) * 4], C[2], glowC(C[2], 1))); }
+      if (n >= 5) o.push(ring(8.2, .8, [0, y + 1, 0], GOLD, { sp: 1 }), ball(2.4, [0, top + 4, 0], C[2], glowC(C[2], 1)));
+      return { parts: o, slots: { top: [0, top + 3.4, 0], side: [0, y + 3, 9], back: [-6, top, 0], guns: [] } }; }
+  ],
+  sec: [
+    (n, S) => [P({ g: 'torus', a: [3, .6, 18, 6] }, S.top, '#ff7a2a', glowC('#ff7a2a', n >= 2 ? 1 : .6))],
+    (n, S) => bnozzles4(n >= 2 ? 8 : 4, 4.4, S.top[1] - 2.4, '#c8d4e4', n >= 2 ? 5 : 3, '#e8f0ff'),
+    (n, S) => bnozzles4(n >= 2 ? 6 : 4, 3, S.top[1], STEEL, 1.4, '#ffd23f')
+  ] }); } };
+
+/* ---- CRYO BOT (Ice) ---- */
+F4.ice = { rot: mp => mp === 2, build(T, th) { return build4('ice', T, th, { hull: '#4a9ad8', k: 1.38,
+  base(x) { const { y } = x, ice = '#bff6ff', o = [cyl(6.4, 6, [0, y, 0], '#d8eef8', { sp: .8 }), P({ g: 'dome', a: [24], s: [6.4, 4, 6.4] }, [0, y + 6, 0], '#eaf8ff', glass(ice)), crystal4(2.2, 7, [0, y + 6, 0], ice)];
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; o.push(box(5, .8, 1.2, [Math.cos(a) * 4, y + 9, Math.sin(a) * 4], ice, Object.assign({ r: [0, -a, 0], noOutline: true }, glowC(ice, .7)), .2)); }
+    return { parts: o, slots: { top: [0, y + 13, 0], side: [0, y + 3, 7.4], back: [-6, y + 6, 0], guns: [] } }; },
+  main: [
+    (n, x) => { const { y, C, gold } = x, o = [cyl(6.8, 7, [0, y, 0], '#cfe6f4', { sp: .8 })], ice = n >= 5 ? '#e8fbff' : '#9ff0ff'; // EMBRITTLE: a crystal crown that shatters
+      const nc = n >= 4 ? 7 : 5; for (let i = 0; i < nc; i++) { const a = i / nc * TAU; o.push(crystal4(1.8 + (i % 2) * .6, 9 + (i % 2) * 4 + n, [Math.cos(a) * 3.6, y + 6, Math.sin(a) * 3.6], ice, { r: [Math.sin(a) * .35, 0, -Math.cos(a) * .35] })); }
+      o.push(crystal4(2.8, 14 + n * 2, [0, y + 6, 0], '#ffffff', { e: .5, ec: ice }));
+      if (n >= 5) o.push(ring(8, .8, [0, y + 4, 0], GOLD, { sp: 1 }), ring(5, .6, [0, y + 20, 0], ice, Object.assign({ noOutline: true }, glowC(ice, .9))));
+      return { parts: o, slots: { top: [0, y + 20, 0], side: [0, y + 2, 8], back: [-7, y + 5, 0], guns: [] } }; },
+    (n, x) => { const { y, C, gold } = x, o = [cyl(7, 6, [0, y, 0], '#cfe6f4', { sp: .8 })], ice = '#bff6ff'; // BLIZZARD: a turbine tower blowing snow
+      o.push(cyl(4, 8 + n, [0, y + 6, 0], '#8ab8d8', { sp: .7 }), P({ g: 'torus', a: [6.6, 1.2, 30, 8] }, [0, y + 12 + n, 0], gold ? GOLD : '#eaf8ff', { sp: .9 }));
+      const nb = 6; for (let i = 0; i < nb; i++) { const a = i / nb * TAU; o.push(fin([[0, 0], [5.6, 1.4], [5.8, -.4], [0, -1]], .5, [Math.cos(a) * 1.2, y + 12 + n, Math.sin(a) * 1.2], '#eaf8ff', { r: [PI / 2 + .3, -a, 0], sp: .9 })); }
+      o.push(ball(1.6, [0, y + 13 + n, 0], ice, glowC(ice, 1)));
+      if (n >= 4) for (let i = 0; i < 3; i++) o.push(P({ g: 'torus', a: [8 + i * 2.4, .4, 30, 6] }, [0, y + 5 + i * 2, 0], ice, Object.assign({ noOutline: true, s: [1, .3, 1] }, glowC(ice, .5))));
+      if (n >= 5) o.push(crystal4(2, 8, [0, y + 14 + n, 0], '#ffffff', { e: .7, ec: '#e8fbff' }), ring(7.6, .7, [0, y + 3, 0], GOLD, { sp: 1 }));
+      return { parts: o, slots: { top: [0, y + 17 + n, 0], side: [0, y + 2, 8], back: [-7, y + 5, 0], guns: [] } }; },
+    (n, x) => { const { y, C, gold } = x, o = [], ice = '#9ff0ff', len = 12 + n * 2; // CRYO CANNON: a frost cannon firing ice bombs
+      o.push(egg(7, 6, 6.6, [-1, y + 5.4, 0], '#dff2fc', { sp: .8, sh: 60 }), ringX(6.8, .9, [-1, y + 5.4, 0], gold ? GOLD : '#1a88c8'), tube4(3, len, [4, y + 6, 0], '#7ab8d8', { sp: .7 }));
+      o.push(P(lathe([[3, 0], [4.6, 3.6], [4.2, 4.2], [2.6, 1.2]], 20), [4 + len, y + 6, 0], '#eef6fc', { r: [0, 0, -PI / 2], sp: .8 }), cyl(2.4, .4, [8 + len, y + 6, 0], ice, Object.assign({ r: [0, 0, -PI / 2] }, glowC(ice, 1))));
+      if (n >= 4) for (let i = 0; i < 4; i++) o.push(crystal4(1, 4, [5 + i * len / 4, y + 9, (i % 2 ? 1 : -1) * 1.4], ice, { r: [0, 0, -.4] }));
+      if (n >= 5) { for (const z of [-7, 7]) o.push(...tank4(2.2, 8, [-5, y, z], '#d8f4ff')); o.push(crystal4(2, 10, [8 + len, y + 6, 0], '#ffffff', { r: [0, 0, -PI / 2], e: .6, ec: ice })); }
+      return { parts: o, slots: { top: [-1, y + 11.4, 0], side: [-1, y + 2, 7.5], back: [-8, y + 4, 0], guns: [[8 + len, y + 6, 0]] } }; }
+  ],
+  sec: [
+    (n, S) => [crystal4(1.4, 4 + n * 1.5, [S.side[0], S.side[1] + 2, S.side[2]], '#c8f7ff')],
+    (n, S) => [P({ g: 'torus', a: [3.2, .5, 20, 6] }, [S.back[0], S.back[1] + 3, S.back[2]], '#eaf8ff', glowC('#bff6ff', n >= 2 ? .9 : .4))],
+    (n, S) => [ringX(2, .5, [S.side[0] - 2, S.side[1] + 2, -S.side[2]], '#1a88c8')].concat(n >= 2 ? [crystal4(1, 3, [S.top[0] + 2, S.top[1] - 2, 2], '#c8f7ff')] : [])
+  ] }); } };
+
+/* ---- GOO GUNNER (Glue) ---- */
+F4.glue = { rot: () => true, build(T, th) { return build4('glue', T, th, { hull: '#6a8a2a',
+  base(x) { const { y } = x, goo = '#d8f03a', o = bhead4(y, '#6a8a2a', 11);
+    o.push(...bvisor4(5.2, y + 5.4, 8, goo), ...btankV(2.6, 8, [-6, y + 2, 6], goo), tube4(1.8, 10, [5, y + 3.6, 0], '#5a606c'), P(lathe([[1.8, 0], [2.6, 2], [2.2, 2.6]], 14), [15, y + 3.6, 0], '#3a3f4a', { r: [0, 0, -PI / 2] }), ball(1.2, [17.6, y + 3.6, 0], goo, glowC(goo, .8)));
+    return { parts: o, slots: { top: [-2, y + 11.4, 0], side: [-1, y + 3, -7], back: [-9, y + 5, 0], guns: [[18, y + 3.6, 0]] } }; },
+  main: [
+    (n, x) => { const { y, C, gold } = x, acid = n >= 5 ? '#a8ff3a' : '#5aff4a', o = bhead4(y, '#3a5a2a', 12); // ACID: corrosive vats feeding a dripping nozzle
+      o.push(...bvisor4(5.2, y + 5.4, 9, acid), tube4(2.2, 12, [5, y + 4, 0], '#3a3f4a'), P(lathe([[2.2, 0], [3.4, 3], [2.8, 3.6]], 14), [17, y + 4, 0], '#2a2e38', { r: [0, 0, -PI / 2] }), ball(1.6, [20.6, y + 4, 0], acid, glowC(acid, 1)));
+      for (const z of [-7, 7]) o.push(...btankV(2.8, 8 + n, [-6, y + 1, z], acid, gold));
+      if (n >= 4) o.push(...btankV(2.2, 6, [-11, y + 1, 0], acid, gold), ball(.8, [20.6, y + 2, 0], acid, glowC(acid, 1)));
+      if (n >= 5) o.push(tube4(2.2, 12, [5, y + 8, 0], '#3a3f4a'), ball(1.6, [17.6, y + 8, 0], acid, glowC(acid, 1)), box(12, 1, 11, [-1, y + 1, 0], GOLD, { sp: 1 }, .4));
+      return { parts: o, slots: { top: [-2, y + 12, 0], side: [-1, y + 3, -9], back: [-12, y + 5, 0], guns: [[21, y + 4, 0]] } }; },
+    (n, x) => { const { y, C, gold } = x, goo = '#d8f03a', o = bhead4(y, gold ? '#8a7a2a' : '#6a8a2a', 12); // GOO HOSE / STRIKE: a pressurised hose and a missile rack
+      o.push(...bvisor4(5.2, y + 5.4, 9, goo), box(10, 7, 6, [-4, y + 11, 0], '#3a3f4a', { sp: .6 }, .8), P({ g: 'torus', a: [3.6, 1.2, 20, 8] }, [-4, y + 11, 3.4], '#8ab83a', { r: [PI / 2, 0, 0], sp: .7 }));
+      o.push(tube4(1.6, 16, [4, y + 4, 0], '#8ab83a', { sp: .7 }), P(lathe([[1.6, 0], [2.4, 3], [1.8, 4.4]], 14), [20, y + 4, 0], '#3a3f4a', { r: [0, 0, -PI / 2] }), ball(1.2, [24.4, y + 4, 0], goo, glowC(goo, 1)));
+      if (n >= 4) for (const z of [-7, 7]) o.push(...missile4([-6, y + 8, z], .35, 9, 1.4, goo));
+      if (n >= 5) o.push(...missile4([-8, y + 14, 0], .6, 12, 2, GOLD), box(12, 1, 12, [-1, y + 1, 0], GOLD, { sp: 1 }, .4));
+      return { parts: o, slots: { top: [-4, y + 15, 0], side: [-1, y + 3, -9], back: [-10, y + 5, 0], guns: [[24.4, y + 4, 0]] } }; },
+    (n, x) => { const { y, C, gold } = x, goo = n >= 5 ? '#ffe23a' : '#f0d83a', o = bhead4(y, gold ? '#8a6a2a' : '#7a7a2a', 12), r = 4 + n * .6; // SUPER GOO: a huge amber tank
+      o.push(...bvisor4(5.2, y + 5.4, 9, goo), ...btankV(r, 10 + n * 1.4, [-5, y + 7, 0], goo, gold), tube4(2, 12, [5, y + 4, 0], '#3a3f4a'), P(lathe([[2, 0], [3.2, 3], [2.4, 4]], 14), [17, y + 4, 0], '#3a3f4a', { r: [0, 0, -PI / 2] }), ball(1.8, [21, y + 4, 0], goo, glowC(goo, 1)));
+      if (n >= 4) o.push(P({ g: 'torus', a: [r + 1, .5, 20, 6] }, [-5, y + 12, 0], goo, glowC(goo, .7)));
+      if (n >= 5) o.push(ring(r + 1.4, .7, [-5, y + 18 + n, 0], GOLD, { sp: 1 }), box(12, 1, 12, [-1, y + 1, 0], GOLD, { sp: 1 }, .4));
+      return { parts: o, slots: { top: [-5, y + 19 + n, 0], side: [-1, y + 3, -8], back: [-11, y + 5, 0], guns: [[22, y + 4, 0]] } }; }
+  ],
+  sec: [
+    (n, S) => [ball(.9 + n * .3, [S.guns[0] ? S.guns[0][0] : S.side[0], (S.guns[0] ? S.guns[0][1] : S.side[1]) - 1.6, 0], '#5aff4a', glowC('#5aff4a', 1))],
+    (n, S) => [P({ g: 'torus', a: [2.2, .7, 16, 6] }, [S.side[0], S.side[1] + 2, S.side[2]], '#8ab83a', { r: [PI / 2, 0, 0] })].concat(n >= 2 ? [ball(1.4, [S.side[0] + 2, S.side[1] + 4, S.side[2]], '#d8f03a', glowC('#d8f03a', .8))] : []),
+    (n, S) => btankV(1.6, 3 + n * 1.5, S.top, '#f0d83a')
+  ] }); } };
+
+/* ---- OUTLAW UNIT (Desperado) ---- */
+const brevolver4 = (p, len, c, gold) => [box(6, 4.4, 2.6, [p[0], p[1], p[2]], gold ? GOLD : '#3a3f4a', { sp: .7 }, .6), cyl(2.2, 3, [p[0] + 1, p[1] + .2, p[2] - 1.5], '#5a606c', { r: [PI / 2, 0, 0], sp: .8 }), tube4(1, len, [p[0] + 3, p[1] + 1, p[2]], c || STEEL, { sp: .9, sh: 70 }), box(2, 4, 1.6, [p[0] - 3, p[1] - 3, p[2]], '#6a3a2a', { r: [0, 0, -.3] }, .4)];
+F4.gunner = { rot: () => true, build(T, th) { return build4('gunner', T, th, { hull: '#8a5a3a',
+  base(x) { const { y } = x, o = bhead4(y, '#8a5a3a', 11);
+    o.push(box(14, 1, 15, [-1, y + 11.6, 0], '#5a3a22', { sp: .4 }, .4), P({ g: 'dome', a: [20], s: [4.6, 3.4, 4.6] }, [-1, y + 11.6, 0], '#6a4428', { sp: .4 }), ...bvisor4(5.2, y + 5.4, 8, '#ffd23f'), ...brevolver4([7, y + 3, 5], 9));
+    return { parts: o, slots: { top: [-1, y + 15, 0], side: [-1, y + 3, -7], back: [-8, y + 5, 0], guns: [[19, y + 4, 5]] } }; },
+  main: [
+    (n, x) => { const { y, C, gold } = x, o = bhead4(y, gold ? '#8a6a2a' : '#7a4a2a', 12), sun = '#ffb03a'; // HAND CANNON / TWIN SIXES / BLAZING SUN
+      o.push(box(15, 1, 16, [-1, y + 12.6, 0], '#5a3a22', { sp: .4 }, .4), P({ g: 'dome', a: [20], s: [5, 3.6, 5] }, [-1, y + 12.6, 0], '#6a4428'), ...bvisor4(5.2, y + 5.4, 9, n >= 5 ? sun : '#ffd23f'));
+      o.push(...brevolver4([7, y + 3, 6], 11 + n, n >= 5 ? GOLD : STEEL, gold)); if (n >= 4) o.push(...brevolver4([7, y + 3, -6], 11 + n, n >= 5 ? GOLD : STEEL, gold));
+      if (n >= 5) { o.push(ball(3, [-6, y + 18, 0], sun, glowC(sun, 1))); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; o.push(cone(.8, 3, [-6 + Math.cos(a) * 3.4, y + 18 + Math.sin(a) * 3.4, 0], '#ffe24a', Object.assign({ r: [0, 0, a - PI / 2] }, glowC('#ffe24a', .9)))); } }
+      return { parts: o, slots: { top: [-1, y + 16, 0], side: [-1, y + 3, -9], back: [-9, y + 5, 0], guns: [[21 + n, y + 4, 6]] } }; },
+    (n, x) => { const { y, C, gold } = x, o = bhead4(y, gold ? '#8a6a2a' : '#5a4a3a', 11), len = 18 + n * 3; // DEADEYE RIFLE: long rifle and a big scope
+      o.push(box(14, 1, 15, [-1, y + 11.6, 0], '#3a2a1a', { sp: .4 }, .4), ...bvisor4(5.2, y + 5.4, 8, n >= 4 ? '#ff3a2a' : '#ffd23f'));
+      o.push(box(10, 3, 3, [3, y + 4, -4], gold ? GOLD : '#6a3a2a', { sp: .7 }, .6), tube4(1.1, len, [8, y + 4.6, -4], gold ? GOLD : STEEL, { sp: .9, sh: 70 }), ringX(1.5, .4, [8 + len, y + 4.6, -4], '#2a2e38'), ...scope4([8, y + 7.6, -4], 8 + n, 1.4, n >= 4 ? '#ff3a2a' : '#7ff4ff'));
+      o.push(...brevolver4([6, y + 3, 5], 8));
+      if (n >= 4) o.push(...dish4([-6, y + 11.6, 0], 3, '#ff3a2a', .3));
+      if (n >= 5) o.push(P({ g: 'torus', a: [5, .6, 20, 6] }, [-1, y + 16, 0], GOLD, { r: [.3, 0, .2], sp: 1 }), ball(1.6, [-1, y + 16, 0], '#ffd23f', glowC('#ffd23f', 1)));
+      return { parts: o, slots: { top: [-1, y + 14, 0], side: [-1, y + 3, 8], back: [-9, y + 5, 0], guns: [[8 + len, y + 4.6, -4]] } }; },
+    (n, x) => { const { y, C, gold } = x, o = bhead4(y, gold ? '#3a2a4a' : '#6a4a3a', 12), ghost = '#b8a8ff'; // ENFORCER SHOTGUN: double-barrel with drums
+      o.push(box(15, 1, 16, [-1, y + 12.6, 0], '#3a2a1a', { sp: .4 }, .4), ...bvisor4(5.2, y + 5.4, 9, n >= 5 ? ghost : '#ff7a2a'));
+      o.push(box(9, 4, 6, [3, y + 4, -1], gold ? '#4a3a5a' : '#6a3a2a', { sp: .6 }, .6)); for (const z of [-2.4, .4]) o.push(tube4(1.6, 12 + n, [7, y + 5, z], n >= 5 ? '#d8d0ff' : STEEL, { sp: .9 }));
+      o.push(...brevolver4([6, y + 3, 6], 9 + (n >= 4 ? 3 : 0)));
+      if (n >= 4) o.push(box(6, 2, 5, [-6, y + 9, 0], '#3a3f4a', {}, .5), ...[-1.6, 0, 1.6].map(z => ball(.8, [-3, y + 10.4, z], '#ffd23f')));
+      if (n >= 5) { o.push(P({ g: 'dome', a: [24], s: [9, 7, 9] }, [-1, y, 0], ghost, { alpha: .3, noOutline: true, e: .5, ec: ghost })); o.push(ball(2, [-1, y + 16.4, 0], ghost, glowC(ghost, 1))); }
+      return { parts: o, slots: { top: [-1, y + 16, 0], side: [-1, y + 3, -9], back: [-10, y + 5, 0], guns: [[19 + n, y + 5, -1]] } }; }
+  ],
+  sec: [
+    (n, S) => [box(3, 1.2, 3, [S.top[0] + 3, S.top[1] - 1, S.top[2]], '#ffd23f', { sp: .9 }, .3)].concat(n >= 2 ? [box(2, 1.2, 2, [S.top[0] - 3, S.top[1] - 1, S.top[2]], '#ffd23f', { sp: .9 }, .3)] : []),
+    (n, S) => scope4([S.top[0], S.top[1] + 1, S.top[2]], 4 + n * 1.5, .9, '#7ff4ff'),
+    (n, S) => [box(4, 3, 2, [S.back[0], S.back[1], 4], '#6a3a2a', {}, .4)].concat(n >= 2 ? [box(4, 3, 2, [S.back[0], S.back[1], -4], '#6a3a2a', {}, .4)] : [])
+  ] }); } };
+for (const k of ['dart', 'boomer', 'bomb', 'tack', 'ice', 'glue', 'gunner']) { F3[k] = F3.ballistic; if (A.F && A.F.ballistic) A.F[k] = A.F.ballistic; A.THEME[k] = Object.assign({}, A.THEME.ballistic, { hull: (IS.FAM[k] || {}).color || '#5a6a8a' }); }
+
 /* ---------- variant cache: body sprite + lazily filled turret frames ---------- */
 const NF = 32, KPX = 2.4, VAR = new Map();
 function colorOf(x) { return typeof x === 'string' && x[0] === '#' ? x : '#888888'; }
@@ -9273,6 +9948,7 @@ function vhAt(x, y, def) { let best = null, bd = 18 * 18; const G = IS.G; if (G)
 function mzScreen(tw, fb) { const m = tw && IS.hooks.muzzleOf ? IS.hooks.muzzleOf(tw) : null; if (!m) return fb; const a = tw.ang, q = P(tw.x + Math.cos(a) * m.f, tw.y + Math.sin(a) * m.f); return { x: q.x, y: q.y - m.h - (tw.high ? 0 : 0) }; }
 IS.hooks.fx = function (k, d) {
   { const T_ = (d && d.t) || (IS.G && IS.G.curT); MZH = T_ && T_._mz ? T_._mz.h : 24; }
+  if (BTFX[k]) { BTFX[k](d); return; }
   if (SHOT_KEYS.has(k)) { const PT = IS.G && IS.G.curT; if (PT && PT.branch != null) { const fn = SHOTX[k][PT.fam + ':' + PT.branch]; if (fn) { let d2 = d; const zz = d.z1 != null ? d.z1 : (PT._mz ? PT._mz.h : null); if (zz != null && d.pts && d.pts.length) { const dz = (zz - 24) / Q; d2 = Object.assign({}, d, { pts: d.pts.slice() }); d2.pts[0] = ORI ? { x: d.pts[0].x - dz, y: d.pts[0].y } : { x: d.pts[0].x, y: d.pts[0].y - dz }; }
       else if (zz != null && (d.x1 != null || d.x != null)) { const dz = (zz - 24) / Q; d2 = Object.assign({}, d); if (d.x1 != null) { if (ORI) d2.x1 = d.x1 - dz; else d2.y1 = d.y1 - dz; } else { if (ORI) d2.x = d.x - dz; else d2.y = d.y - dz; } } if (fn(d2, PT) === true) return; } } }
   switch (k) {
@@ -9790,6 +10466,7 @@ function drawStatus(c, e, cy, hidden) {
   if (chilled && !(e.frozenT > 0)) { c.save(); c.globalAlpha = .26; c.beginPath(); c.ellipse(0, cy * .55, R0 * 1.05, R0 * 1.15, 0, 0, TAU); c.fillStyle = '#9fe8ff'; c.fill(); c.restore();
     for (let i = 0; i < 3; i++) { const a = now * 1.2 + i * TAU / 3, x = Math.cos(a) * R0 * .95, y = 2 + Math.sin(a) * R0 * .35, k = 3.2; c.beginPath(); c.moveTo(x, y - k * 1.6); c.lineTo(x + k, y); c.lineTo(x, y + k * .8); c.lineTo(x - k, y); c.closePath(); c.fillStyle = '#e8fbff'; c.fill(); c.strokeStyle = '#4aa8d8'; c.lineWidth = 1; c.stroke(); }
     if (Math.random() < .06) part({ x: e.x + (Math.random() - .5) * e.r * 2, y: e.y, z: (e._z || 0) + e.r * 2, vz: -12, life: .9, size: 1.6, col: '#ffffff', k: 'star' }); }
+  if (e.glue && e.glue.t > 0) { c.save(); c.globalAlpha = .6; c.beginPath(); c.ellipse(0, cy * .35, R0 * 1.15, R0 * .75, 0, 0, TAU); c.fillStyle = e.glue.dot || e.glue.moabDot ? '#7ae84a' : e.glue.m === 0 ? '#ffcf3a' : '#d8f03a'; c.fill(); c.globalAlpha = .9; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc((i - 1) * R0 * .6, cy * .35 + R0 * .5 + Math.sin(now * 3 + i) * 1.5, 2.2, 0, TAU); c.fill(); } c.restore(); }
   if (e.frozenT > 0) { const w = R0 * 1.3, h = R0 * 2.5; c.save(); c.beginPath(); c.roundRect(-w, -h + 4, w * 2, h, 5); c.fillStyle = 'rgba(185,240,255,.5)'; c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(20,40,60,.7)'; c.stroke(); c.lineWidth = 1.6; c.strokeStyle = '#f0fdff'; c.stroke();
     c.globalAlpha = .8; c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath(); c.moveTo(-w + 5, -h + 10); c.lineTo(-w + 5, -h * .45); c.moveTo(-w + 10, -h + 9); c.lineTo(-w + 16, -h + 9); c.stroke();
     c.globalAlpha = .55; c.strokeStyle = '#6ac8e8'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(w * .2, -h + 4); c.lineTo(w * .05, -h * .6); c.lineTo(w * .35, -h * .4); c.moveTo(w * .05, -h * .6); c.lineTo(-w * .25, -h * .35); c.stroke(); c.restore(); }
@@ -10317,6 +10994,62 @@ function drawProj0(c, p, G) {
     if (Math.random() < .7) part({ x: p.x, y: p.y, z, life: .5 + L * .03, size: r * .8, grow: 5, col: '#a8a49e', k: 'smoke', drag: 1 });
   }
 }
+
+/* ---------------- BTD6-style tower shots (G.bshots) and effects ---------------- */
+function bScreenAng(a) { return ORI ? Math.atan2(Math.cos(a) * Q, -Math.sin(a)) : Math.atan2(Math.sin(a) * Q, Math.cos(a)); }
+function spikeBall(c, x, y, r, col, rot, n) { c.save(); c.translate(x, y); c.rotate(rot); c.beginPath(); for (let k = 0; k < (n || 10) * 2; k++) { const a = k / ((n || 10) * 2) * TAU, q = k % 2 ? r * .62 : r; k ? c.lineTo(Math.cos(a) * q, Math.sin(a) * q) : c.moveTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); c.fillStyle = '#d8dee8'; c.fill(); c.strokeStyle = OL; c.lineWidth = 1.4; c.stroke(); c.restore(); orb(c, x, y, r * .62, col); }
+function drawBShot(c, s, G) {
+  const q = P(s.x, s.y), pr = Math.min(1, s.age * 4), z = s.beh === 'home' ? s.z : s.beh === 'boomer' || s.beh === 'kylie' || s.look === 'orbit' ? 16 : (s.z || 22) * (1 - pr) + 12 * pr, x = q.x, y = q.y - z, a = bScreenAng(s.ang), ux = Math.cos(a), uy = Math.sin(a), L = s.look;
+  c.beginPath(); c.ellipse(q.x, q.y, 3.4, 1.7, 0, 0, TAU); c.fillStyle = 'rgba(0,0,0,.2)'; c.fill();
+  const dart = (len, w, col, tip) => { c.beginPath(); c.moveTo(x - ux * len, y - uy * len); c.lineTo(x, y); c.strokeStyle = OL; c.lineWidth = w + 1.6; c.lineCap = 'round'; c.stroke(); c.strokeStyle = col; c.lineWidth = w; c.stroke(); poly(c, [[x + ux * 4, y + uy * 4], [x - uy * w * .9, y + ux * w * .9], [x + uy * w * .9, y - ux * w * .9]], tip, { lw: .8 }); };
+  switch (L) {
+    case 'dart': dart(9, 1.8, '#c8d4e4', '#ffd23f'); poly(c, [[x - ux * 9, y - uy * 9], [x - ux * 12 - uy * 2.4, y - uy * 12 + ux * 2.4], [x - ux * 12 + uy * 2.4, y - uy * 12 - ux * 2.4]], '#5aa8ff', { lw: .6 }); return;
+    case 'super': glow(c, x, y, 8, '#5ab8ff', .9); dart(10, 2.4, '#e8f4ff', '#5ab8ff'); return;
+    case 'plasma': glow(c, x, y, 11, '#ff6ad8', 1); c.beginPath(); c.moveTo(x - ux * 14, y - uy * 14); c.lineTo(x, y); c.strokeStyle = '#ff6ad8'; c.lineWidth = 4; c.lineCap = 'round'; c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.stroke(); return;
+    case 'bolt': case 'bolt5': { const g = L === 'bolt5'; if (g) glow(c, x, y, 10, '#7ae84a', .9); dart(15, g ? 2.8 : 2, g ? '#ffe27a' : '#8ab83a', g ? '#ffffff' : '#c8f7ff'); return; }
+    case 'spikeball': case 'jugg': case 'jugg5': { const r = L === 'spikeball' ? 5.5 : s.child ? 5 : L === 'jugg5' ? 9 : 7.5; if (L === 'jugg5') glow(c, x, y, r * 2, '#ff5a3a', .6); spikeBall(c, x, y, r, L === 'jugg5' ? '#c83a2a' : L === 'jugg' ? '#3a3f4a' : '#8a929e', now * 9, 9); return; }
+    case 'rang': case 'glaive': { if (L === 'glaive') { glow(c, x, y, 9, '#c8d4e4', .5); saw(c, x, y, 6.4, now * 26, '#e8eef6'); return; }
+      c.save(); c.translate(x, y); c.rotate(now * 22); c.beginPath(); c.moveTo(-7, 2); c.quadraticCurveTo(0, -6, 7, 2); c.quadraticCurveTo(0, -2, -7, 2); c.fillStyle = '#ffe2a0'; c.fill(); stroke(c, 1.2); c.restore(); return; }
+    case 'kylie': case 'heavy': case 'heavy5': { const big = L !== 'kylie', w = big ? 14 : 10; if (L === 'heavy5') glow(c, x, y, 18, '#ff5a2a', .7); c.save(); c.translate(x, y); c.rotate(now * 18); rr(c, -w, -2.2, w * 2, 4.4, 2); c.fillStyle = big ? '#8a929e' : '#e8eef6'; c.fill(); stroke(c, 1.3); c.fillStyle = L === 'heavy5' ? '#ff7a2a' : '#ff5a2a'; c.fillRect(-w * .6, -.7, w * 1.2, 1.4); c.restore(); return; }
+    case 'bomb': case 'bigbomb': case 'crush': case 'blitz': case 'icebomb': case 'icebomb5': { const r = L === 'bigbomb' || L === 'crush' ? 6.4 : L === 'icebomb5' ? 5.4 : 4.4, ice = L.startsWith('ice');
+      if (ice) { glow(c, x, y, r * 2.4, '#bff6ff', .9); orb(c, x, y, r, '#cff4ff'); gem(c, x, y + 1, r * .5, r * 1.4, '#ffffff'); return; }
+      orb(c, x, y, r, L === 'crush' ? '#5a2a22' : '#22252c'); c.beginPath(); c.moveTo(x + r * .4, y - r * .8); c.lineTo(x + r * .9, y - r * 1.5); c.strokeStyle = '#c8a46a'; c.lineWidth = 1.4; c.stroke(); glow(c, x + r * .9, y - r * 1.5, 3.4, '#ffb03a', 1);
+      if (Math.random() < .5) part({ x: s.x, y: s.y, z, life: .35, size: 2, grow: 4, col: '#b8b4ae', k: 'smoke', drag: 1 }); return; }
+    case 'missile': case 'missile5': case 'assassin': case 'meteor': {
+      if (L === 'meteor') { const r = 9; glow(c, x, y, r * 2.6, '#ff6a1a', .9); orb(c, x, y, r, '#6a3a2a'); glow(c, x - ux * 6, y - uy * 6, 9, '#ffb03a', .8); if (Math.random() < .9) part({ x: s.x, y: s.y, z, life: .5, size: 4, grow: 6, col: '#ff8a3a', k: 'glow' }); return; }
+      c.save(); c.translate(x, y); c.rotate(a); const k = L === 'assassin' ? 1.4 : L === 'missile5' ? 1.2 : 1; c.scale(k, k); glow(c, -9, 0, 7, '#ffb04a', .9); rr(c, -8, -2.4, 12, 4.8, 2.2); c.fillStyle = '#e8ecf2'; c.fill(); stroke(c, 1.1); poly(c, [[4, -2.4], [8, 0], [4, 2.4]], L === 'assassin' || L === 'missile5' ? '#ff3a2a' : '#ffb03a', { lw: .8 }); c.restore();
+      if (Math.random() < .8) part({ x: s.x, y: s.y, z, life: .4, size: 2.6, grow: 6, col: '#c8c4be', k: 'smoke', drag: 1 }); return; }
+    case 'tack': case 'hottack': case 'tack3': case 'tack5': { const hot = L === 'hottack'; if (hot) glow(c, x, y, 6, '#ff7a2a', .9); dart(6, 1.6, hot ? '#ff9a5a' : L === 'tack5' ? '#ffe27a' : '#d8dee8', hot ? '#ffd23f' : '#c8d4e4'); return; }
+    case 'blade': case 'blade5': { c.save(); c.translate(x, y); c.rotate(a); poly(c, [[7, 0], [0, -2.6], [-6, 0], [0, 2.6]], L === 'blade5' ? '#ffffff' : '#c8d4e4', { lw: 1 }); c.restore(); if (L === 'blade5') glow(c, x, y, 6, '#e8f0ff', .5); return; }
+    case 'frag': case 'shard': case 'pellet': { const col = L === 'shard' ? '#bff6ff' : L === 'pellet' ? '#ffcf5a' : '#ffd27a'; c.beginPath(); c.moveTo(x - ux * 5, y - uy * 5); c.lineTo(x, y); c.strokeStyle = col; c.lineWidth = 2; c.lineCap = 'round'; c.stroke(); return; }
+    case 'glob': case 'glob5': case 'hose': { const col = s.fam === 'glue' && (IS.towerById(s.src) || {}).tiers && IS.towerById(s.src).tiers[0] >= 2 ? '#7ae84a' : '#d8f03a'; glow(c, x, y, 7, col, .5); c.beginPath(); c.ellipse(x, y, L === 'hose' ? 3.4 : 4.4, 3.4, a, 0, TAU); c.fillStyle = col; c.fill(); stroke(c, 1.1); c.beginPath(); c.arc(x - 1.2, y - 1.2, 1, 0, TAU); c.fillStyle = '#fff'; c.fill(); return; }
+    default: orb(c, x, y, 3, '#d8dee8');
+  }
+}
+function drawBTowerExtras(c, tw) { const s = tw.s; if (!s || !s.bt) return;
+  const ob = s.atk.find(a => a.k === 'orbit'); if (ob) for (let j = 0; j < ob.n; j++) { const ang = (tw.btOrb || 0) + j * TAU / ob.n, R_ = ob.R * 4.3, q = P(tw.x + Math.cos(ang) * R_, tw.y + Math.sin(ang) * R_ * .92); glow(c, q.x, q.y - 18, 12, '#c8d4e4', .5); saw(c, q.x, q.y - 18, 8, now * 20, '#ffe27a'); }
+  if (tw.btFanT > 0) { const q = P(tw.x, tw.y); glow(c, q.x, q.y - 30, 28, tw.btFanPl ? '#ff6ad8' : '#5ab8ff', .5 + .2 * Math.sin(now * 12)); }
+  if (tw.btTurboT > 0) { const q = P(tw.x, tw.y); glow(c, q.x, q.y - 30, 26, '#ffb03a', .55 + .2 * Math.sin(now * 14)); }
+  if (s.aura) { const q = P(tw.x, tw.y), r = s.aura.r * 4.3; c.save(); c.globalAlpha = .12 + .04 * Math.sin(now * 2); c.beginPath(); c.ellipse(q.x, q.y, r, r * Q, 0, 0, TAU); c.fillStyle = '#bff6ff'; c.fill(); c.globalAlpha = .4; c.setLineDash([5, 7]); c.lineDashOffset = -now * 20; c.strokeStyle = '#e8fbff'; c.lineWidth = 1.6; c.stroke(); c.restore(); }
+}
+const BTFX = {
+  btHitscan(d) { const gold = d.look === 'sun' || d.look === 'golden', col = d.look === 'rifle' ? '#ffe8a0' : d.look === 'phantom' ? '#b8a8ff' : gold ? '#ffcf3a' : '#fff2c0'; vfx({ k: 'line', x1: d.x1, y1: d.y1, z1: d.z1 || MZH, x2: d.x2, y2: d.y2, z2: vhAt(d.x2, d.y2, 12), col, w: d.look === 'rifle' ? 2.2 : 1.4, glow: true, life: .08 });
+    burst(d.x2, d.y2, vhAt(d.x2, d.y2, 12), d.crit ? 10 : 3, { sp: 100, up: .3, life: .25, size: 1.8, col: [col, '#fff'], k: 'spark' }); if (d.crit) R.ftext(d.x2, d.y2, 'CRIT!', '#ff5a3a', 12, 36); if (d.look === 'sun') burst(d.x2, d.y2, 10, 4, { sp: 60, up: .6, life: .5, size: 3, col: ['#ff7a2a', '#ffd23f'], k: 'glow' }); },
+  btLine(d) { vfx({ k: 'rail', x1: d.x1, y1: d.y1, z1: d.z1 || MZH, x2: d.x2, y2: d.y2, z2: d.z1 || MZH, w: 4, col: '#ffcf3a', life: .35 }); shake = Math.max(shake, 3); },
+  btRing(d) { const big = d.look === 'ring5'; vfx({ k: 'ring', x: d.x, y: d.y, z: 14, r0: 10, r1: d.r, col: big ? '#ffe24a' : '#ff7a2a', w: big ? 7 : 5, life: .25 }); if (Math.random() < .5) burst(d.x, d.y, 10, 6, { sp: d.r * 2, up: .2, life: .3, size: 3, col: ['#ff7a2a', '#ffd23f'], k: 'glow' }); },
+  btFreeze(d) { vfx({ k: 'ring', x: d.x, y: d.y, z: 6, r0: 8, r1: d.r, col: '#e8fbff', w: 4, life: .4 }); vfx({ k: 'flash', x: d.x, y: d.y, z: 8, r: d.r * .8, col: '#bff6ff', life: .18 }); burst(d.x, d.y, 10, 14, { sp: d.r * 1.6, up: .3, life: .6, size: 2.6, col: ['#ffffff', '#bff6ff'], k: 'ice', g: 60 }); },
+  btGlobal(d) { R.flash = .18; R.flashCol = '#d8f8ff'; for (const e of IS.G.enemies) if (!e.dead && Math.random() < .5) burst(e.x, e.y, 12, 3, { sp: 40, up: .4, life: .5, size: 2.4, col: ['#ffffff', '#bff6ff'], k: 'ice' }); },
+  btBoom(d) { if (d.look === 'ice') { vfx({ k: 'ring', x: d.x, y: d.y, r0: 4, r1: d.r, col: '#e8fbff', w: 3, life: .35 }); burst(d.x, d.y, 10, 12, { sp: d.r * 2.4, up: .4, life: .6, size: 3, col: ['#ffffff', '#9ff0ff'], k: 'ice', g: 80 }); return; }
+    explosion(d.x, d.y, d.r, d.look === 'fire' ? '#ff5a2a' : '#ff8a2a', d.big ? 6 : 1, 6); if (d.big) { shake = Math.max(shake, 4); comic(d.x, d.y, 'BOOM!'); } },
+  btMark(d) { vfx({ k: 'ring', x: d.x, y: d.y, z: 20, r0: 30, r1: 8, col: '#ff3a2a', w: 3, life: .5 }); R.ftext(d.x, d.y, 'MARKED', '#ff5a3a', 10, 40); },
+  btGlue(d) { burst(d.x, d.y, 10, 4, { sp: 40, up: .3, life: .45, size: 2.6, col: ['#d8f03a', '#a8c82a'], k: 'glow', g: 100 }); },
+  btSplat(d) { vfx({ k: 'ring', x: d.x, y: d.y, r0: 4, r1: d.r, col: '#d8f03a', w: 3, life: .3 }); burst(d.x, d.y, 10, 8, { sp: d.r * 2, up: .5, life: .5, size: 3, col: ['#d8f03a', '#a8c82a'], k: 'glow', g: 200 }); },
+  btBlock(d) { if (Math.random() < .3) R.ftext(d.x, d.y, 'FROZEN', '#bff6ff', 9, 36); },
+  btFan(d) { vfx({ k: 'pillar', x: d.x, y: d.y, w: 24, col: '#5ab8ff', life: .6 }); },
+  btSnow(d) { R.flash = .5; R.flashCol = '#e8fbff'; shake = Math.max(shake, 6); comic(d.t.x, d.t.y, 'FREEZE!', '#bff6ff'); for (const e of IS.G.enemies) if (!e.dead) burst(e.x, e.y, 14, 4, { sp: 40, up: .6, life: .7, size: 3, col: ['#ffffff', '#bff6ff'], k: 'ice' }); },
+  btGlueAll(d) { R.flash = .3; R.flashCol = '#e8ff8a'; comic(d.t.x, d.t.y, 'SPLAT!', '#d8f03a'); for (const e of IS.G.enemies) if (!e.dead) burst(e.x, e.y, 10, 4, { sp: 50, up: .5, life: .6, size: 3, col: ['#d8f03a', '#a8c82a'], k: 'glow', g: 200 }); },
+  btBlitz(d) { R.flash = .6; R.flashCol = '#ffb03a'; shake = 14; comic(d.t.x, d.t.y, 'BOMB STORM!', '#ff8a2a'); for (const e of IS.G.enemies) if (!e.dead || Math.random() < .3) explosion(e.x, e.y, 40, '#ff8a2a', 4, 6); }
+};
 
 /* ---------------- vfx & particles draw ---------------- */
 function drawVfx(c, dt) {
@@ -10972,6 +11705,8 @@ R.draw = function (t, dt, ui) {
   }
   for (const h of G.holes) drawHole(c, h, t);
   for (const p of G.projectiles) drawProj(c, p, G);
+  if (G.bshots) for (const p of G.bshots) drawBShot(c, p, G);
+  for (const tw of G.towers) if (tw.s && tw.s.bt) drawBTowerExtras(c, tw);
   for (const tw of G.towers) if (tw.drones) for (const d of tw.drones) drawDrone(c, tw, d);
   for (const e of G.enemies) if (e.air) drawEnemy(c, e);
   for (const e of IS.G.enemies) if (!e.dead && e.weakT > 0 && !e.weakHit) { const q = P(e.x, e.y), z = (e._z || 0) + e.r * 1.6 + 24, pu = .5 + .5 * Math.sin(now * 10), y = q.y - z;
@@ -11434,7 +12169,7 @@ function bufs() { if (NB) return NB; const sr = ac.sampleRate, n = sr * 2; const
 function vEnv(g, t, a, peak, dec, hold) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); if (hold) g.gain.setValueAtTime(peak, t + a + hold); g.gain.exponentialRampToValueAtTime(0.0001, t + a + (hold || 0) + dec); }
 let CUR = null;
 function dest(o) { bufs(); if (CUR) { if (o && o.dist) { if (!CUR.d) { CUR.d = ac.createWaveShaper(); CUR.d.curve = DIST.curve; CUR.d.connect(CUR.g); } return CUR.d; } return CUR.g; } return o && o.dist ? DIST : FIREG; }
-const NORM = {"ballistic:b":1.15,"ballistic:0":0.95,"ballistic:1":2.3,"ballistic:2":0.75,"energy:b":5.21,"energy:0":2.67,"energy:1":2.82,"energy:2":4.74,"missile:b":5.07,"missile:0":0.77,"missile:1":9,"missile:2":4.67,"cryo:b":5.88,"cryo:0":5.88,"cryo:1":2.13,"cryo:2":9,"drone:b":2.07,"drone:0":2.04,"drone:1":0.89,"drone:2":9,"flame:b":3.57,"flame:0":5.59,"flame:1":4.85,"flame:2":0.79,"scatter:b":1.14,"scatter:0":0.75,"scatter:1":1.03,"scatter:2":1.2,"sonic:b":0.83,"sonic:0":0.72,"sonic:1":3.72,"sonic:2":8.89,"mines:b":9,"mines:0":9,"mines:1":9,"mines:2":9,"gauss:b":1.09,"gauss:0":0.82,"gauss:1":1.13,"gauss:2":0.96,"chrono:b":9,"chrono:0":1.99,"chrono:1":6.71,"chrono:2":9,"salvage:b":2.18,"salvage:0":5.79,"salvage:1":3.72,"salvage:2":0.75,"orbital:b":8.83,"orbital:0":3.12,"orbital:1":0.77,"orbital:2":4.68,"photon:b":9,"photon:0":7.2,"photon:1":6.82,"photon:2":0.81,"harpoon:b":3.97,"harpoon:0":3.73,"harpoon:1":2.96,"harpoon:2":9,"acid:b":6.86,"acid:0":8.57,"acid:1":0.8,"acid:2":7.88,"storm:b":1.35,"storm:0":1.32,"storm:1":9,"storm:2":7.72,"needle:b":9,"needle:0":8.63,"needle:1":8.19,"needle:2":6.39,"aegis:b":3.7,"aegis:0":3.6,"aegis:1":0.79,"aegis:2":9,"welder:b":9,"welder:0":9,"welder:1":3.01,"welder:2":4.42,"disc:b":9,"disc:0":9,"disc:1":6.06,"disc:2":5.76,"void:b":2.11,"void:0":2.06,"void:1":2.74,"void:2":0.79,"hive:b":9,"hive:0":9,"hive:1":5.1,"hive:2":7.26,"meteor:b":8.94,"meteor:0":0.8,"meteor:1":4.98,"meteor:2":3.07,"command:b":2.13,"command:0":9,"command:1":9,"command:2":0.79};
+const NORM = {"dart:b":6.31,"dart:0":0.6,"dart:1":5.73,"dart:2":5.56,"boomer:b":7.2,"boomer:0":8.64,"boomer:1":6.17,"boomer:2":0.72,"bomb:b":0.57,"bomb:0":0.43,"bomb:1":0.69,"bomb:2":0.49,"tack:b":5.3,"tack:0":4.72,"tack:1":7.29,"tack:2":2.94,"ice:b":9,"ice:0":4.22,"ice:1":7.39,"ice:2":0.58,"glue:b":9,"glue:0":7.8,"glue:1":9,"glue:2":0.84,"gunner:b":1.28,"gunner:0":1.16,"gunner:1":0.97,"gunner:2":0.79,"ballistic:b":1.15,"ballistic:0":0.95,"ballistic:1":2.3,"ballistic:2":0.75,"energy:b":5.21,"energy:0":2.67,"energy:1":2.82,"energy:2":4.74,"missile:b":5.07,"missile:0":0.77,"missile:1":9,"missile:2":4.67,"cryo:b":5.88,"cryo:0":5.88,"cryo:1":2.13,"cryo:2":9,"drone:b":2.07,"drone:0":2.04,"drone:1":0.89,"drone:2":9,"flame:b":3.57,"flame:0":5.59,"flame:1":4.85,"flame:2":0.79,"scatter:b":1.14,"scatter:0":0.75,"scatter:1":1.03,"scatter:2":1.2,"sonic:b":0.83,"sonic:0":0.72,"sonic:1":3.72,"sonic:2":8.89,"mines:b":9,"mines:0":9,"mines:1":9,"mines:2":9,"gauss:b":1.09,"gauss:0":0.82,"gauss:1":1.13,"gauss:2":0.96,"chrono:b":9,"chrono:0":1.99,"chrono:1":6.71,"chrono:2":9,"salvage:b":2.18,"salvage:0":5.79,"salvage:1":3.72,"salvage:2":0.75,"orbital:b":8.83,"orbital:0":3.12,"orbital:1":0.77,"orbital:2":4.68,"photon:b":9,"photon:0":7.2,"photon:1":6.82,"photon:2":0.81,"harpoon:b":3.97,"harpoon:0":3.73,"harpoon:1":2.96,"harpoon:2":9,"acid:b":6.86,"acid:0":8.57,"acid:1":0.8,"acid:2":7.88,"storm:b":1.35,"storm:0":1.32,"storm:1":9,"storm:2":7.72,"needle:b":9,"needle:0":8.63,"needle:1":8.19,"needle:2":6.39,"aegis:b":3.7,"aegis:0":3.6,"aegis:1":0.79,"aegis:2":9,"welder:b":9,"welder:0":9,"welder:1":3.01,"welder:2":4.42,"disc:b":9,"disc:0":9,"disc:1":6.06,"disc:2":5.76,"void:b":2.11,"void:0":2.06,"void:1":2.74,"void:2":0.79,"hive:b":9,"hive:0":9,"hive:1":5.1,"hive:2":7.26,"meteor:b":8.94,"meteor:0":0.8,"meteor:1":4.98,"meteor:2":3.07,"command:b":2.13,"command:0":9,"command:1":9,"command:2":0.79};
 function playFire(key, tier, out) { bufs(); const g = ac.createGain(); g.gain.value = (NORM[key] || 1) * (.85 + tier * .05); g.connect(out || FIREG); CUR = { g }; try { SND2[key](tier); } finally { CUR = null; } }
 // oscillator voice: frequency sweep, optional FM/vibrato and filter
 function O(type, f0, f1, dur, vol, dl, o) { o = o || {}; const t = ac.currentTime + (dl || 0), os = ac.createOscillator(), g = ac.createGain(); os.type = type; os.frequency.setValueAtTime(f0, t); if (f1 && f1 !== f0) os.frequency[o.lin ? 'linearRampToValueAtTime' : 'exponentialRampToValueAtTime'](Math.max(20, f1), t + (o.sweep || dur));
@@ -11482,6 +12217,13 @@ const AR = {
   horn: (s, f) => { const k = K(s); [1, 1.5, 2].forEach((r, i) => O('sawtooth', f * r, f * r, .32 + s * .04, (.05 - i * .012) * k, i * .01, { lp: [900, 2200], a: .03, vib: [5, 2] })); }
 };
 const SND2 = {
+  'dart:b': s => { AR.whoosh(0, 1400, 3200, .1); AR.clank(0, 1400); AR.tick(2200); }, 'dart:0': s => { AR.thump(s, 70); AR.whoosh(s, 400, 1200, .3); AR.clank(0, 380); }, 'dart:1': s => { for (let i = 0; i < 3; i++) AR.whoosh(0, 1500 + i * 300, 3400, .08); }, 'dart:2': s => { AR.clank(s, 900); AR.whoosh(s, 2400, 5200, .08); O('sine', 1800, 900, .06, .08, 0); },
+  'boomer:b': s => AR.whoosh(s, 700, 1800, .3), 'boomer:0': s => { AR.saw(s, 900); AR.whoosh(0, 900, 2200, .25); }, 'boomer:1': s => { AR.whoosh(0, 1100, 2600, .12); AR.clank(0, 600); }, 'boomer:2': s => { AR.whoosh(s, 500, 1300, .35); AR.thump(Math.min(2, s), 80); },
+  'bomb:b': s => AR.boom(s, 110), 'bomb:0': s => { AR.boom(s + 1, 70); AR.thump(s, 50); }, 'bomb:1': s => { AR.whoosh(s, 400, 1800, .3); AR.boom(Math.max(0, s - 2), 100); }, 'bomb:2': s => { AR.boom(s, 100); for (let i = 0; i < 3; i++) AR.thump(0, 130 + i * 20); },
+  'tack:b': s => { for (let i = 0; i < 2; i++) AR.whoosh(0, 1800, 4000, .06); AR.clank(0, 1200); }, 'tack:0': s => AR.flame(s, s >= 4), 'tack:1': s => { AR.saw(s, 1300); AR.clank(0, 1500); }, 'tack:2': s => { AR.mg(s, 1.3); AR.whoosh(0, 1800, 4000, .05); },
+  'ice:b': s => AR.ice(s), 'ice:0': s => { AR.ice(s); AR.bell(0, 2600); }, 'ice:1': s => { AR.ice(s); Nz('white', 'bandpass', 3000, 900, .5, .12, 0, { q: .8, a: .05 }); }, 'ice:2': s => { AR.thump(s, 90); AR.ice(0); },
+  'glue:b': s => { AR.bubble(s); Nz('white', 'bandpass', 1200, 700, .12, .2, 0, { q: 1.2 }); }, 'glue:0': s => { AR.bubble(s); Nz('white', 'highpass', 4000, 2000, .25, .08, .02, { a: .02 }); }, 'glue:1': s => { AR.bubble(0); Nz('white', 'bandpass', 1400, 800, .2, .15, 0, { q: 1 }); }, 'glue:2': s => { AR.bubble(s); AR.thump(0, 70); },
+  'gunner:b': s => AR.gun(s, 2800, 1.1), 'gunner:0': s => AR.gun(s + 1, 2000, .9), 'gunner:1': s => { AR.gun(s + 1, 1600, .75); AR.rail && s >= 4 && AR.rail(0); }, 'gunner:2': s => { AR.gun(s + 1, 1300, .7); AR.boom(0, 140); },
   'ballistic:b': s => AR.gun(s, 2600), 'ballistic:0': s => AR.rail(s), 'ballistic:1': s => AR.mg(s, 1 + (s > 3 ? .15 : 0)), 'ballistic:2': s => { AR.gun(s, 1500, .8); AR.boom(Math.max(0, s - 2), 120); },
   'energy:b': s => AR.laser(s, 1400, 420, 'square'), 'energy:0': s => { AR.laser(s, 2200, 1700, 'sine'); AR.bell(s, 1760); }, 'energy:1': s => AR.zap(s, .16), 'energy:2': s => AR.plasma(s, 85),
   'missile:b': s => AR.whoosh(s, 500, 2200, .35), 'missile:0': s => { AR.boom(s, 80); AR.whoosh(s, 300, 1000, .25); }, 'missile:1': s => { for (let i = 0; i < 2 + (s >> 1); i++) Nz('white', 'bandpass', 900, 3200, .2, .14, i * .05, { q: 1.6, a: .01 }); }, 'missile:2': s => { AR.whoosh(s, 600, 2000, .3); O('sine', 300, 1200, .25, .08, 0, { vib: [30, 40] }); },
@@ -11631,7 +12373,7 @@ const IS = window.IS, R = window.R, SND = window.SND;
 const $ = s => document.querySelector(s);
 const esc = v => String(v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 /* tower categories, BTD-style colour coding in the shop */
-const TCAT = { ballistic: 'primary', scatter: 'primary', needle: 'primary', disc: 'primary', flame: 'primary', mines: 'primary', missile: 'military', gauss: 'military', harpoon: 'military', orbital: 'military', meteor: 'military', drone: 'military', energy: 'magic', cryo: 'magic', sonic: 'magic', chrono: 'magic', photon: 'magic', acid: 'magic', storm: 'magic', void: 'magic', welder: 'magic', salvage: 'support', aegis: 'support', hive: 'support', command: 'support' };
+const TCAT = { ballistic: 'primary', scatter: 'primary', needle: 'primary', disc: 'primary', flame: 'primary', mines: 'primary', missile: 'military', gauss: 'military', harpoon: 'military', orbital: 'military', meteor: 'military', drone: 'military', energy: 'magic', cryo: 'magic', sonic: 'magic', chrono: 'magic', photon: 'magic', acid: 'magic', storm: 'magic', void: 'magic', welder: 'magic', salvage: 'support', aegis: 'support', hive: 'support', command: 'support' }; Object.assign(TCAT, IS.TCAT || {});
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
 const UI = { sel: null, buildPick: null, specPick: null, sellArm: 0, aim: null, aimPos: null, rally: null, speed: 1, paused: false, sig: '', ended: false };
@@ -12285,7 +13027,7 @@ function hideOverlay() { ov.classList.remove('on'); ov.innerHTML = ''; }
 
 /* ---------- shop column (right side), tap or drag a tower onto the map ---------- */
 UI.place = null; UI.placePos = null;
-function famLocked(k) { const G = IS.G; if (IS.FAM[k] && IS.FAM[k].hero) return false; return !!(G && ((G.unlocked && !G.unlocked.has(k)) || (G.rules.only && !G.rules.only.includes(k)))); }
+function famLocked(k) { const G = IS.G; if (IS.FAM[k] && IS.FAM[k].hero) return false; return !!(G && ((G.unlocked && !G.unlocked.has(k) && !(IS.FAM[k] && IS.FAM[k].bt)) || (G.rules.only && !G.rules.only.includes(k)))); }
 function renderShop(force) {
   const G = IS.G; if (!G) return;
   const hk = G.heroPick && !IS.heroOf() ? 'h_' + G.heroPick : null;
@@ -12794,7 +13536,7 @@ function weeklyInfo() {
   let a = h >>> 0; const rnd = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
   const map = storyMaps()[Math.floor(rnd() * storyMaps().length)], pool = IS.DAILY_MODS.filter(m => m.id !== 'nocards'), mods = [];
   while (mods.length < 4 && pool.length) { const m = pool.splice(Math.floor(rnd() * pool.length), 1)[0]; if (mods.some(x => Object.keys(x.rules).some(k => k in m.rules))) continue; mods.push(m); }
-  const fams = IS.FAM_KEYS.filter(f => f !== 'ballistic').sort(() => rnd() - .5).slice(0, 7).concat('ballistic');
+  const fams = IS.FAM_KEYS.filter(f => f !== 'dart' && !IS.FAM[f].hero).sort(() => rnd() - .5).slice(0, 7).concat('dart');
   const rules = { only: fams }; for (const m of mods) for (const k in m.rules) { const v = m.rules[k]; if (k === 'hp' || k === 'spd' || k === 'reward') rules[k] = (rules[k] || 1) * v; else rules[k] = v; }
   PROF.weekly = PROF.weekly || {};
   return { key, map, mods, fams, rules, done: !!PROF.weekly[key] };
@@ -12925,7 +13667,7 @@ function hubHome() {
   const left = [rb('scr-settings', HICON.gear, '', 'sm'), rb('codex', HICON.book, '', 'sm'), rb('records', HICON.trophy, '', 'sm'), featOpen('locker') ? rb('locker', HICON.palette, '', 'sm') : rb('help', HICON.help, '', 'sm')].join('');
   const evN = (featOpen('daily') && !dailyInfo().done ? 1 : 0) + (featOpen('weekly') ? 1 : 0);
   const bottom = [
-    rb('towers', '<canvas width="132" height="132" data-ico="ballistic"></canvas>', 'TOWERS', 'big'),
+    rb('towers', '<canvas width="132" height="132" data-ico="dart"></canvas>', 'TOWERS', 'big'),
     rb('scr-heroes', `<canvas width="132" height="132" data-hero="${PROF.hero}"></canvas>`, 'HEROES', 'big'),
     featOpen('expedition') ? rb('expedition', HICON.map, 'EXPEDITION', 'big' + (PROF.run ? ' live' : '')) : '',
     `<div class="playw">${res ? `<button class="hres" data-o="resume-run">▶ RESUME · wave ${res.state.wave}</button>` : ''}${rb(PROF.tut ? 'scr-play' : 'go', '<svg viewBox="0 0 100 100"><path d="M34 22l46 28-46 28z" fill="#fff" stroke="#14301a" stroke-width="7" stroke-linejoin="round"/></svg>', 'PLAY', 'play')}</div>`,
@@ -13094,7 +13836,7 @@ function paintScene(cv) { const TAU = Math.PI * 2, OL = '#16200f';
   const place = (fam, tiers, x, y, sz) => { try { const t = { id: 9, fam, branch: null, level: 1, tiers: [0, 0, 0], ang: Math.atan2(-.2, 1), recoil: 0, spin: 0, spinAng: .4, charge: .7, cd: 0, disabledT: 0, drones: [], perks: [] }; const m = tiers.indexOf(Math.max(...tiers)); t.tiers = tiers; if (Math.max(...tiers) >= 3) { t.branch = m; t.level = [0, 0, 0, 5, 7, 10][tiers[m]]; } else t.level = 1 + tiers.reduce((a, b) => a + b, 0); t.s = IS.statsFor(fam, t.branch, t.level); const S_ = Math.round(sz), im = R.towerPortrait(t, S_, S_, .02, .02, 420); shadow(x, y, S_ * .3); c.drawImage(im, x - S_ / 2, y - S_ * .94); } catch (e) {} };
   place('missile', [0, 3, 1], W * .15, H * .58, U * .22);
   place('energy', [0, 4, 0], W * .68, H * .54, U * .2);
-  place('ballistic', [1, 4, 0], W * .29, H * .71, U * .26);
+  place('dart', [0, 2, 4], W * .29, H * .71, U * .26);
   place('cryo', [3, 1, 0], W * .65, H * .75, U * .24);
   // hero in front of the reactor
   try { const hc = document.createElement('canvas'); hc.width = hc.height = Math.round(U * .3); R.drawHeroIcon(hc, PROF.hero); shadow(W * .45, H * .74, U * .07); c.drawImage(hc, W * .45 - hc.width / 2, H * .74 - hc.height * .93); } catch (e) {}
@@ -13255,8 +13997,8 @@ function coverage(preview) {
 }
 /* ---------- tutorial (first run) ---------- */
 const TUT = [
-  { t: 'Tap the Ballistic tower in the shop. It is a great first tower.', at: () => ({ el: '.shc[data-k="ballistic"]' }), done: G => !!UI.place || G.towers.length > 0 },
-  { t: 'Now tap the glowing spot next to the road to place it. You can also drag towers straight onto the map.', at: () => UI.place ? { w: coachSpot(0) } : { el: '.shc[data-k="ballistic"]' }, done: G => G.towers.length > 0 },
+  { t: 'Tap the Spike Sentry in the shop. It is a great first tower.', at: () => ({ el: '.shc[data-k="dart"]' }), done: G => !!UI.place || G.towers.length > 0 },
+  { t: 'Now tap the glowing spot next to the road to place it. You can also drag towers straight onto the map.', at: () => UI.place ? { w: coachSpot(0) } : { el: '.shc[data-k="dart"]' }, done: G => G.towers.length > 0 },
   { t: 'Press the green play button. Machines walk the road toward your reactor, and each one that gets through costs integrity.', at: () => ({ el: '#bNext' }), done: G => G.wave >= 1 },
   { t: 'Destroying machines earns credits. Tap your tower, then tap a green upgrade.', at: () => $('.bpnx[data-act="tier"]') ? { el: '.bpnx[data-act="tier"]' } : G0() && G0().towers[0] ? { w: G0().towers[0] } : null, done: G => G.towers.some(t => t.level >= 2) },
   { t: 'One tower cannot cover everything. Pick another tower from the shop and place it further down the road.', at: () => UI.place ? { w: coachSpot(1) } : { el: '.shc:not(.lk)' }, done: G => G.towers.length >= 2 || G.wave >= 4 },
@@ -13412,7 +14154,7 @@ function expStart() {
   if (PROF.run) return expMap();
   const un = PROF.unlocked.slice(), rnd = seeded(Date.now() % 1e9), pick4 = list => { const l = list.filter(f => un.includes(f)); while (l.length < 4) { const f = un[Math.floor(rnd() * un.length)]; if (!l.includes(f)) l.push(f); } return l.slice(0, 4); };
   const wild = []; while (wild.length < 4 && wild.length < un.length) { const f = un[Math.floor(rnd() * un.length)]; if (!wild.includes(f)) wild.push(f); }
-  UI.expPacks = [{ name: 'Firepower', desc: 'Raw damage and armor piercing', t: pick4(['ballistic', 'missile', 'gauss', 'flame']) }, { name: 'Control', desc: 'Slow, stun and chain machines', t: pick4(['cryo', 'sonic', 'energy', 'drone']) }, { name: 'Wildcard', desc: 'Four random towers you own', t: wild }];
+  UI.expPacks = [{ name: 'Firepower', desc: 'Raw damage and armor piercing', t: pick4(['dart', 'missile', 'gauss', 'bomb']) }, { name: 'Control', desc: 'Slow, stun and chain machines', t: pick4(['cryo', 'sonic', 'energy', 'drone']) }, { name: 'Wildcard', desc: 'Four random towers you own', t: wild }];
   UI.expRelics = IS.RELICS.filter(r => r.rar === 'common').sort(() => rnd() - .5).slice(0, 3);
   UI.expPack = UI.expPack == null ? 0 : UI.expPack; UI.expRelic = UI.expRelic == null ? 0 : UI.expRelic;
   const st = PROF.expStats;
